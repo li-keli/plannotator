@@ -1,4 +1,5 @@
 import { CodeViewMinimap } from './minimap/CodeViewMinimap';
+import { useBlameGutter } from './useBlameGutter';
 import type { MinimapNote } from './minimap/DiffMinimapSlot';
 import { COMPACT_FILE_HEADER_HEIGHT, COMPACT_HUNK_SEPARATOR_HEIGHT, FILE_HEADER_HEIGHT, HUNK_SEPARATOR_HEIGHT } from '../utils/diffChromeMetrics';
 import React, { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -3081,6 +3082,7 @@ const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
     for (const node of itemNodeRef.current.values()) if (node.shadowRoot) keepHostLineMarks(node.shadowRoot, lineMarks, onHostLineMarkRef.current);
   }, [lineMarks, onHostLineMark]);
 
+  /** 在虚拟列表交还文件节点前清理旧行标注，重绘后按当前文件重新关联。 */
   const handlePostRender = useStableCallback(
     (
       node: HTMLElement,
@@ -3089,6 +3091,8 @@ const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
       context: CodeViewItem<DiffAnnotationMetadata>,
     ) => {
       if (context.type !== 'diff') return;
+      const file = itemIdToFileRef.current.get(context.id);
+      renderBlame(node, _instance, phase === 'unmount' || file?.status === 'added' ? undefined : file?.path);
       if (!hasFirstCodePainted()) requestAnimationFrame(() => setTimeout(markFirstCodePainted, 0));
       if (phase === 'unmount') {
         clearItemSearchHighlights(node);
@@ -4877,6 +4881,11 @@ const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
   }, [itemMetrics, syncHeaderMetrics]);
 
   const reviewState = useReviewStateOptional();
+  // 宿主自行提供内容时没有对应的审查服务端；引导章节与普通对比共享同一个快照。
+  const { render: renderBlame, popup: blamePopup } = useBlameGutter(
+    readOnly || fetchFileContent || disableLineNumbers || !contextExpansionAvailable ? undefined : reviewState?.snapshotId,
+    reviewBase,
+  );
   const steadyReviewStateRef = useRef(reviewState);
   if (!reviewStateMatchesIgnoringFocus(steadyReviewStateRef.current, reviewState)) steadyReviewStateRef.current = reviewState;
   const steadyReviewState = steadyReviewStateRef.current;
@@ -4942,6 +4951,7 @@ const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
         const viewer = editEnabled ? <EditProvider createEditor={editSession.createEditor}>{codeView}</EditProvider> : codeView;
         return steadyReviewState ? <ReviewStateProvider value={steadyReviewState}>{viewer}</ReviewStateProvider> : viewer;
       })()}
+      {blamePopup}
       {diffOverflow !== 'wrap' && <DiffBottomBar root={scrollEl} />}
       {minimapOn && (
         <CodeViewMinimap

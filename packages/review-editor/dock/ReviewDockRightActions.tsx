@@ -6,6 +6,7 @@ import { DiffLayoutToggle } from '@plannotator/ui/components/DiffLayoutToggle';
 import { useReviewStateOptional } from './ReviewStateContext';
 import { REVIEW_ALL_FILES_PANEL_ID } from './reviewPanelTypes';
 import { useEveryDiffPaneTooNarrowForSplit } from '../workspace/splitFallback';
+import { BlameControls } from '../components/BlameControls';
 
 const ICON_BUTTON = 'h-7 w-7 flex items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
 
@@ -14,6 +15,7 @@ export interface ReviewDiffControlsProps {
   allChangesShown?: boolean;
 }
 
+/** 在普通审查顶部提供折叠、布局、历史标注和差异显示选项；紧凑触屏布局不显示此组。 */
 export const ReviewDockRightActions: React.FC<ReviewDiffControlsProps> = (props) => {
   const storedDiffStyle = useConfigValue('diffStyle');
   const state = useReviewStateOptional();
@@ -69,6 +71,7 @@ export const ReviewDockRightActions: React.FC<ReviewDiffControlsProps> = (props)
         </button>
       )}
       <DiffLayoutToggle value={diffStyle} onChange={setDiffStyle} splitTooNarrow={splitTooNarrow} className={ICON_BUTTON} />
+      <BlameControls className={ICON_BUTTON} />
       <DiffDisplayOptionsPopover
         actions={collapseAction}
         minimapOption

@@ -83,14 +83,18 @@ async function renderGuide(compact = false) {
 }
 
 describe('GuideScreen top-bar diff controls', () => {
-  test.skipIf(!hasDom)('an open guide draws Split/Unified, Collapse all and the gear in the bar, and the toggle writes diffStyle', async () => {
+  test.skipIf(!hasDom)('an open guide draws layout, collapse, history and display controls, and the toggle writes diffStyle', async () => {
     await renderGuide();
 
     const group = bar!.querySelector('[data-guide-diff-controls]')!;
     expect(group).not.toBeNull();
-    // The Inbox's order: Split/Unified, Collapse all, gear.
-    const buttons = Array.from(group.querySelectorAll('button'));
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Switch to Split view', 'Collapse all files', 'Diff display options']);
+    // 用控件标识检查顺序，不依赖界面语言。
+    const buttons = group.querySelectorAll('button');
+    expect(buttons).toHaveLength(4);
+    expect(buttons[0].hasAttribute('data-diff-layout-toggle')).toBe(true);
+    expect(buttons[1].hasAttribute('data-guide-collapse-all')).toBe(true);
+    expect(buttons[2].hasAttribute('data-blame-controls')).toBe(true);
+    expect(buttons[3].hasAttribute('data-diff-display-options')).toBe(true);
     // The owner's order: Close · Approve | these | Annotations · Ask AI · Review Agents | ☰. The divider after them
     // separates them from the tool icons that follow in the bar.
     expect(group.nextElementSibling?.hasAttribute('data-guide-diff-controls-divider')).toBe(true);
@@ -103,7 +107,7 @@ describe('GuideScreen top-bar diff controls', () => {
 
     const collapse = bar!.querySelector<HTMLButtonElement>('[data-guide-collapse-all]')!;
     await act(async () => collapse.click());
-    expect(collapse.getAttribute('aria-label')).toBe('Expand all files');
+    expect(collapse.getAttribute('aria-label')).toBe('展开所有文件');
   });
 
   test.skipIf(!hasDom)('a compact touch layout draws none of them', async () => {

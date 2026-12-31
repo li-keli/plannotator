@@ -26,6 +26,7 @@ import type { SemDiffClient } from '../semDiff/semDiffClient';
 import type { SemanticChoices } from '../semDiff/semanticChoices';
 import { heldOldLines } from '../semDiff/semanticDrawing';
 import { useSingleFileSemantic } from './useSingleFileSemantic';
+import { useBlameGutter } from './useBlameGutter';
 // Lazy: the rendered views bring the text highlighter (which needs a DOM at
 // import), so it loads the first time a file is shown as Changes or Read.
 // (The single-file build inlines the chunk; no diagram engine is in it:
@@ -647,6 +648,16 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
     paused: !!bodyOverride,
   });
 
+  const { render: renderBlame, popup: blamePopup } = useBlameGutter(
+    disableLineNumbers || !contextExpansionAvailable || status === 'added' ? undefined : imageSnapshotId ?? reviewSnapshotId,
+    reviewBase,
+  );
+  /** 保留语义绘制保护，同时让历史标注跟随单文件的重绘和卸载。 */
+  const onDiffRendered = useCallback((node: HTMLElement, instance: object, phase: string) => {
+    guardSemantic(node, instance, phase);
+    renderBlame(node, instance, phase === 'unmount' ? undefined : filePath);
+  }, [guardSemantic, renderBlame, filePath]);
+
   const chooseMarkdownView = useCallback((view: MarkdownFileView) => {
     // The line selection and its composer live in the diff a rendered view
     // replaces; drop them rather than leave a selection nothing shows.
@@ -1205,6 +1216,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
 
   return (
     <div className="relative h-full flex flex-col">
+      {blamePopup}
       <FileHeader
         filePath={filePath}
         patch={patch}
@@ -1382,7 +1394,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
                     onTokenClick={handleTokenClick}
                     onTokenEnter={handleTokenEnter}
                     onTokenLeave={handleTokenLeave}
-                    onPostRender={guardSemantic}
+                    onPostRender={onDiffRendered}
                   />
                 </div>
               </div>

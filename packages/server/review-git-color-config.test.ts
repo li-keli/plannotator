@@ -21,8 +21,10 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseDiffToFiles } from "../core/diff-files";
 import { gitColorFreeEnvironment } from "@plannotator/shared/review-core";
+import { handleReviewBlameRequest } from "@plannotator/shared/review-blame";
+import { reconstructPatch } from "../shared/pr-gitlab";
 import { startReviewServer as startBunReviewServer } from "./review";
-import { getVcsContext as getBunVcsContext, runVcsDiff as runBunVcsDiff } from "./vcs";
+import { gitRuntime, getVcsContext as getBunVcsContext, runVcsDiff as runBunVcsDiff } from "./vcs";
 import { startReviewServer as startPiReviewServer } from "../../apps/pi-extension/server";
 import {
   getVcsContext as getPiVcsContext,
@@ -167,6 +169,75 @@ describe("code review with color forced on in the user's git config (#1661)", ()
     expect(run("git", repo, ["diff"])).toContain("\x1b[");
   });
 
+  test("unstaged history follows index line offsets and omits lines not yet committed", async () => {
+    sandboxConfig();
+    const repo = initGitRepo();
+    // 索引顶部新增一行，原第 2 行现在是第 3 行，工作区随后再修改这行。
+    writeFileSync(join(repo, "a.txt"), "staged\nline1\nline2 changed\nline3\n");
+    run("git", repo, ["add", "a.txt"]);
+    writeFileSync(join(repo, "a.txt"), "staged\nline1\nworking copy\nline3\n");
+    const diff = await runBunVcsDiff("unstaged", "main", repo);
+    const result = await handleReviewBlameRequest({
+      params: new URLSearchParams("path=a.txt&start=1&end=4"),
+      patch: diff.patch, snapshotId: () => "current", git: gitRuntime,
+      context: await getBunVcsContext(repo, "git"), staticPatch: false,
+      diffType: "unstaged", base: "main", scope: "layer",
+      platform: {
+        /** 暂存区的行只能由本地仓库定位，不能查询托管平台。 */
+        async runCommand() { throw new Error("本地历史不应访问平台"); },
+      },
+    });
+    expect(result.body).toMatchObject({ ranges: [
+      { start: 2, end: 2, summary: "init" },
+      { start: 3, end: 3, summary: "feat: change a" },
+      { start: 4, end: 4, summary: "init" },
+    ] });
+  });
+
+  test("GitLab history uses the pre-rename path and the requested old lines without exposing private fields", async () => {
+    sandboxConfig();
+    const patch = reconstructPatch([{
+      old_path: "src/old.ts", new_path: "src/new.ts", renamed_file: true, new_file: false, deleted_file: false,
+      diff: "@@ -7,2 +7 @@\n-old\n-text\n+new\n",
+    }]);
+    const sha = "a".repeat(40);
+    const source = ["1", "2", "3", "4", "5", "6", "private source", "text", "9"];
+    /** 模拟支持区间、旧版忽略区间、旧版返回截断数据三种平台行为。 */
+    const lookup = (response: "range" | "whole" | "truncated") => handleReviewBlameRequest({
+      params: new URLSearchParams("path=src/new.ts&oldPath=elsewhere&start=7&end=8"),
+      patch, snapshotId: () => "current", git: gitRuntime, staticPatch: false, diffType: "branch", base: "main", scope: "layer",
+      pr: {
+        platform: "gitlab", host: "gitlab.example.org", projectPath: "group/repo", iid: 1, author: "dev",
+        title: "rename", baseBranch: "main", headBranch: "feature", baseSha: "b".repeat(40),
+        mergeBaseSha: sha, headSha: "c".repeat(40), url: "https://gitlab.example.org/group/repo/-/merge_requests/1",
+      },
+      platform: {
+        /** 只为原文件的合并基线返回对应两行；错误路径或范围不能误命中。 */
+        async runCommand(_cmd, args) {
+          const url = new URL(args[1]!, "https://gitlab.example.org/");
+          if (url.pathname === "/projects/group%2Frepo/repository/files/src%2Fold.ts/raw" && url.searchParams.get("ref") === sha) {
+            return { exitCode: 0, stderr: "", stdout: source.join("\n") + "\n" };
+          }
+          if (url.pathname !== "/projects/group%2Frepo/repository/files/src%2Fold.ts/blame"
+            || url.searchParams.get("ref") !== sha || url.searchParams.get("range[start]") !== "7"
+            || url.searchParams.get("range[end]") !== "8") return { exitCode: 1, stderr: "", stdout: "" };
+          const commit = { author_name: "Other", author_email: "other@example.invalid", authored_date: "2026-01-01T00:00:00Z", title: "base" };
+          return { exitCode: 0, stderr: "", stdout: JSON.stringify([
+            { commit: { ...commit, id: sha }, lines: response === "range" ? source.slice(6, 7) : source.slice(0, 7) },
+            { commit: { ...commit, id: "d".repeat(40) }, lines: response === "whole" ? source.slice(7) : source.slice(7, 8) },
+          ]) };
+        },
+      },
+    });
+    const result = await lookup("range");
+    expect(result.body).toMatchObject({ ranges: [
+      { start: 7, end: 7, sha, time: Date.UTC(2026, 0, 1), mine: false },
+      { start: 8, end: 8, sha: "d".repeat(40) },
+    ] });
+    expect(JSON.stringify(result.body)).not.toMatch(/private source|other@example.invalid/);
+    expect((await lookup("whole")).body).toEqual(result.body);
+    expect((await lookup("truncated")).status).toBe(404);
+  });
   test("agent jobs' environment keeps the git they run themselves color-free", () => {
     // Review and guide jobs spawn an agent that runs `git diff` through
     // its own pipe; the job environment carries the color-off settings.
@@ -235,6 +306,15 @@ describe("code review with color forced on in the user's git config (#1661)", ()
         const expanded = await fetch(`${server.url}/api/file-content?path=a.txt`)
           .then((r) => r.json()) as { oldContent: string | null; newContent: string | null };
         expect(expanded).toEqual({ oldContent: "line1\nline2\nline3\n", newContent: "line1\nline2 changed\nline3\n" });
+
+        // 旧第 2 行来自 main 的初始提交，不能错标为当前 HEAD 的改动，也不能泄露作者邮箱。
+        const blame = `${server.url}/api/review-blame?path=a.txt&start=2&end=2`;
+        const history = await fetch(`${blame}&snapshot=${encodeURIComponent(switched.snapshotId)}`).then((r) => r.json());
+        expect(history).toMatchObject({ ranges: [{ start: 2, end: 2, summary: "init", mine: true }] });
+        expect(JSON.stringify(history)).not.toContain("color-test@example.invalid");
+        expect((await fetch(`${blame}&snapshot=stale`)).status).toBe(409);
+        expect((await fetch(`${server.url}/api/review-blame?path=c.txt&start=1&end=1`)).status).toBe(404);
+        expect((await fetch(`${server.url}/api/review-blame?path=missing.txt&start=1&end=1`)).status).toBe(404);
       } finally {
         await fetch(`${server.url}/api/feedback`, {
           method: "POST",

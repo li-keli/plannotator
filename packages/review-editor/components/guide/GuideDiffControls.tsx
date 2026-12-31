@@ -3,6 +3,7 @@ import { DiffLayoutToggle } from '@plannotator/ui/components/DiffLayoutToggle';
 import { DiffDisplayOptionsPopover } from '@plannotator/ui/components/DiffDisplayOptions';
 import type { GuideHostValue } from '@plannotator/guide-viewer/host';
 import { useReviewState } from '../../dock/ReviewStateContext';
+import { BlameControls } from '../BlameControls';
 
 /** Fold or open every guide file's diff: what the guide host's `collapseAll` takes. */
 export type GuideCollapseAll = NonNullable<GuideHostValue['collapseAll']>;
@@ -16,13 +17,15 @@ export const nextGuideCollapseAll = (was: GuideCollapseAll | null): GuideCollaps
 const BUTTON = 'p-1.5 rounded-md transition-colors text-muted-foreground hover:text-foreground hover:bg-muted flex items-center';
 
 /**
+ * 引导审查在顶部显示布局、折叠、历史标注和差异显示选项。
+ *
  * The diff controls in the top bar while a guided review is open (approval
  * "diff-controls-headers": in a full-window review, Split/Unified sits in the
  * top bar only), after Close and Approve and before the tool icons, with a
  * divider after them (the owner's order: Close · Approve | diff controls |
  * Annotations · Ask AI · Review Agents | Options). The guide hides the dock, and with it the dock strip's
- * controls (ReviewDockRightActions), so the guide draws its own, in the Inbox's
- * order: Split/Unified, Collapse all (more than one file), the Diff display
+ * controls (ReviewDockRightActions), so the guide draws its own:
+ * Split/Unified, Collapse all (more than one file), history, the Diff display
  * gear. Split/Unified writes the same setting as the dock strip
  * (`onDiffStyleChange`), so the choice holds everywhere. Collapse all folds or
  * opens the guide's file cards and is not remembered. A compact touch layout
@@ -63,6 +66,7 @@ export const GuideDiffControls: React.FC<{
             </svg>
           </button>
         )}
+        <BlameControls className={BUTTON} />
         <DiffDisplayOptionsPopover triggerClassName={`${BUTTON} data-popup-open:bg-muted data-popup-open:text-foreground`} triggerTitleSide="bottom" />
       </div>
       <div className="w-px h-5 bg-border/50 mx-1 hidden lg:block" data-guide-diff-controls-divider="" />

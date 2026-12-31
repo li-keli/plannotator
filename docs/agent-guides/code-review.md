@@ -1041,6 +1041,10 @@ The board lives inside Reviews (the owner's pick, take C): there is no sidebar r
 
 An older agent's `plannotator review draw …` or `review drawings …` is taken by the review parse exactly as it always was (the feature never shipped, so it has no words of its own). The HTTP routes are gone with it: `/api/inbox/reviews/:msg/drawings` is the unknown route. A review's html diagram (an old guide's `overview.diagram`, or a chapter's `sections[].diagram`) keeps the drawing rules in `@plannotator/core/shape` (`checkInboxDrawing`), and the Inbox's review does not draw it. A chapter's Mermaid diagram is offered with Code review on (the brief, and the review skills' chapter lines, which name Mermaid only).
 
+### Old-line history (OMP)
+
+The history menu in the dock and guided review, or a right-click on a line number, toggles author labels on the old side. Off by default. Compact shows the author, standard adds the date; the scope switches between changed lines and all old lines. `useBlameGutter` follows Pierre's virtual rows in split and unified views. Unified context uses the code cell's `data-alt-line`, not the displayed new number. Only visible ranges are requested, with reads shared across chapters of the same snapshot. No history is shown for added files or on readers without a review snapshot.
+
 ## Ask AI Provider Defaults
 
 Ask AI providers are detected independently from installed/authenticated local CLIs, then the UI picks a default from the detected Plannotator origin. The mapping lives in `packages/core/agents.ts` (re-exported via the `packages/shared/agents.ts` shim) and is applied by `packages/ui/utils/aiProvider.ts`:

@@ -75,6 +75,7 @@ import {
 import { runtime as jjRuntime } from "./jj";
 import { canonicalizeJjCommitDiffType } from "@plannotator/shared/jj-core";
 import { resolvePoolCwd } from "@plannotator/shared/worktree-pool";
+import { handleReviewBlameRequest } from "@plannotator/shared/review-blame";
 import {
   REVIEW_IMAGE_ENDPOINT,
   REVIEW_IMAGE_READ_CONCURRENCY,
@@ -461,7 +462,7 @@ export interface ReviewServerResult {
  *
  * Handles:
  * - Remote detection and port configuration
- * - API routes (/api/diff, /api/feedback)
+ * - API routes (/api/diff, /api/review-blame, /api/feedback)
  * - Port conflict retries
  */
 export async function startReviewServer(
@@ -3917,6 +3918,17 @@ export async function startReviewServer(
             return Response.json(result.body, { status: result.status });
           }
 
+          // 历史标注只能查当前补丁，比较基线与旧文件展开保持一致。
+          if (url.pathname === "/api/review-blame" && req.method === "GET") {
+            const result = await handleReviewBlameRequest({
+              params: url.searchParams, patch: currentPatch, snapshotId: currentSnapshotId,
+              git: gitRuntime, platform: prCommandRuntime, staticPatch: isStaticPatchMode,
+              context: gitContext, repo: repoInfo, workspace, diffType: currentDiffType as DiffType,
+              base: resolveReviewBase(url.searchParams.get("base") ?? currentBase),
+              pr: prMetadata, scope: currentPRDiffScope, prCwd: isPRMode ? resolvePRLocalCwd() : undefined,
+            });
+            return Response.json(result.body, { status: result.status });
+          }
           // API: Get file content for expandable diff context
           if (url.pathname === "/api/file-content" && req.method === "GET") {
             // No working tree behind a static patch: the patch IS the whole
