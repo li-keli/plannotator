@@ -1,5 +1,6 @@
 // @generated — DO NOT EDIT. Source: packages/shared/review-blame.ts
-import { classifyForgeHost } from './forge-refs.ts';
+import { classifyForgeHost, normalizeForgeHost } from './forge-refs.ts';
+import { unquoteGitPath } from "./diff-paths.ts";
 import { apiArgs, encodeProject, fetchGlFileContent } from "./pr-gitlab.ts";
 import { resolvePRFullStackBaseRef } from "./pr-stack.ts";
 import { encodeApiFilePath, type GitlabMRMetadata, type PRDiffScope, type PRMetadata, type PRRuntime } from "./pr-types.ts";
@@ -28,6 +29,10 @@ export interface ReviewBlameRange {
   mine: boolean;
   /** 能确定托管平台时提供的提交详情链接。 */
   url?: string;
+  /** 可定位到该段源码的固定版本文件地址，不包含行号锚点。 */
+  fileUrl?: string;
+  /** 该段首行在归属提交里的行号（从 1 开始）；远程只提供基线坐标时省略。 */
+  sourceStart?: number;
 }
 
 /** 两个评审服务为单次历史查询提供的当前差异与只读数据源。 */
@@ -62,29 +67,33 @@ interface ReviewBlameRequest {
   prCwd?: string | null;
 }
 
-/** 从 Git 增量输出还原旧行范围，按文件行号排序。
+/** 从 Git 增量输出还原旧行范围和归属提交中的文件坐标，按旧行号排序。
  *
  * 同一提交只有首块带作者信息，后续块复用它。索引里尚未提交的行没有历史，不能标作 HEAD 或本人提交。
  */
-function parseBlame(output: string, email: string): ReviewBlameRange[] {
+function parseBlame(output: string, email: string, blob: string | undefined): ReviewBlameRange[] {
   const commits = new Map<string, ReviewBlameRange>();
   const ranges: ReviewBlameRange[] = [];
   let range: ReviewBlameRange | undefined;
   for (const line of output.split("\n")) {
     if (!range) {
-      const header = /^([\da-f]{40,64}) \d+ (\d+) (\d+)$/.exec(line);
+      const header = /^([\da-f]{40,64}) (\d+) (\d+) (\d+)$/.exec(line);
       if (!header) continue;
       const sha = header[1]!;
-      const start = Number(header[2]);
-      const end = start + Number(header[3]) - 1;
+      const start = Number(header[3]);
+      const end = start + Number(header[4]) - 1;
       const previous = commits.get(sha);
       range = previous ? { ...previous, start, end } : { start, end, sha, author: "", time: 0, summary: "", mine: false };
+      // 每个块独立记录原行号，同一提交的不同块可能因中间插入代码而偏移。
+      range.sourceStart = Number(header[2]);
     } else if (line.startsWith("author ")) range.author = line.slice(7);
     else if (line.startsWith("author-mail <")) range.mine = !!email && line.slice(13, -1).toLowerCase() === email;
     else if (line.startsWith("author-time ")) range.time = Number(line.slice(12)) * 1000;
     else if (line.startsWith("summary ")) range.summary = line.slice(8);
     else if (line.startsWith("filename ")) {
       if (!/^0+$/.test(range.sha)) {
+        // filename 是本次提交时的路径，不一定等于 MR 的旧路径。
+        if (blob) range.fileUrl = blob + range.sha + "/" + unquoteGitPath(line.slice(9)).split("/").map(encodeURIComponent).join("/");
         commits.set(range.sha, range);
         ranges.push(range);
       }
@@ -94,11 +103,11 @@ function parseBlame(output: string, email: string): ReviewBlameRange[] {
   return ranges.sort((a, b) => a.start - b.start);
 }
 
-/** 读取本地旧版本指定行的提交归属，Git 找不到该版本时返回空结果。
+/** 读取本地旧版本指定行的提交归属及原文件链接，Git 找不到该版本时返回空结果。
  *
  * 未暂存差异的左侧是索引而非 HEAD；通过标准输入给 Git 原始索引内容，让它处理行号偏移。
  */
-async function localBlame(git: ReviewGitRuntime, cwd: string | undefined, path: string, rev: string, start: number, end: number, email: string) {
+async function localBlame(git: ReviewGitRuntime, cwd: string | undefined, path: string, rev: string, start: number, end: number, email: string, blob: string | undefined) {
   const args = ["blame", "--incremental", "-L", `${start},${end}`];
   let stdin: string | undefined;
   if (rev === ":0") {
@@ -117,7 +126,7 @@ async function localBlame(git: ReviewGitRuntime, cwd: string | undefined, path: 
     }
   }
   const result = await git.runGit([...args, "--", path], { cwd, stdin, interaction: "forbid" });
-  return result.exitCode === 0 ? parseBlame(result.stdout, email) : [];
+  return result.exitCode === 0 ? parseBlame(result.stdout, email, blob) : [];
 }
 
 /** 通过 GitLab 的行区间接口读取单层 MR 旧版本，不向平台发送本机身份。
@@ -219,18 +228,24 @@ export async function handleReviewBlameRequest(request: ReviewBlameRequest) {
     // 邮箱仅在服务端进行比较；不把 Git 输出、平台原始对象或命令错误返回浏览器。
     const identity = await git.runGit(["config", "--get", "user.email"], { cwd });
     const email = identity.stdout.trim().toLowerCase();
-    let ranges = pr && !cwd ? [] : await localBlame(git, cwd, oldPath, rev, +start, +end, email);
+    const repo = request.repo;
+    // 本地远端可能是 SSH 别名，页面链接使用托管平台的 Web 域名。
+    const host = normalizeForgeHost(repo?.host);
+    const forge = host && classifyForgeHost(host);
+    const link = pr?.platform === "gitlab" ? `https://${pr.host}/${pr.projectPath}/-/commit/`
+      : pr?.platform === "github" ? `https://${pr.host}/${pr.owner}/${pr.repo}/commit/`
+      : forge === "github" ? `https://${host}/${repo!.display}/commit/`
+      : forge === "gitlab" ? `https://${host}/${repo!.display}/-/commit/` : undefined;
+    const blob = link?.replace(/\/commit\/$/, "/blob/");
+    let ranges = pr && !cwd ? [] : await localBlame(git, cwd, oldPath, rev, +start, +end, email, blob);
     if (!ranges.length && pr?.platform === "gitlab" && request.scope === "layer") {
       ranges = await gitlabBlame(request.platform, pr, oldPath, rev, +start, +end, email);
+      // GitLab Blame API 不返回归属提交里的原始坐标，只能使用查询时的固定基线和旧文件路径。
+      const fileUrl = blob + rev + "/" + oldPath.split("/").map(encodeURIComponent).join("/");
+      for (const range of ranges) range.fileUrl = fileUrl;
     }
     if (snapshot !== null && snapshot !== request.snapshotId()) return stale;
     if (!ranges.length) return unavailable;
-    const repo = request.repo;
-    const forge = repo?.host && classifyForgeHost(repo.host);
-    const link = pr?.platform === "gitlab" ? `https://${pr.host}/${pr.projectPath}/-/commit/`
-      : pr?.platform === "github" ? `https://${pr.host}/${pr.owner}/${pr.repo}/commit/`
-      : forge === "github" ? `https://${repo!.host}/${repo!.display}/commit/`
-      : forge === "gitlab" ? `https://${repo!.host}/${repo!.display}/-/commit/` : undefined;
     if (link) for (const range of ranges) range.url = link + range.sha;
     return { status: 200, body: { ranges } };
   } catch {
