@@ -34,6 +34,9 @@ jobs:
           mkdir "$out"
           archive=$(npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
           tar xzf "$RUNNER_TEMP/$archive" -C "$out" --strip-components=1
+          # 独立发布分支不含仓库根目录，需随插件保留上游授权及本版增量许可。
+          cp ../../LICENSE-MIT ../../LICENSE-APACHE "$out/"
+          cmp ../../LICENSE.MITNC-1.1 "$out/LICENSE.MITNC-1.1"
           cd "$out"
           for file in index.ts generated/diff-files.ts server/pr.ts plannotator.html review-editor.html; do
             test -s "$file"

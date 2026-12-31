@@ -116,4 +116,5 @@ omp plugin upgrade @plannotator/pi-extension
 
 - **上游版本**：基于 [Plannotator v0.29.63](https://github.com/backnotprop/plannotator/tree/v0.29.63)，完整能力与通用配置说明见 [上游文档](https://github.com/backnotprop/plannotator#readme)。
 - **分支说明**：`main` 保留上游代码，`omp-zh` 用于本版开发。请勿直接修改 `omp-release`，该分支由 [发布流程](.github/workflows/omp-release.yml)自动生成；发布产物 `package.json` 中的 `ompSourceCommit` 字段指向对应的源码提交。
-- **许可证**：[MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)。
+- **中文维护版新增代码**：`li-keli` 在本分支中拥有版权的原创代码及修改部分采用 [MITNC-1.1（MIT + No Capture）](LICENSE.MITNC-1.1)。这是源码可用许可，不是标准 MIT 许可。在同时包含上游代码和本版改动的文件中，它只适用于上述增量。
+- **上游和第三方代码**：Plannotator 上游代码保留 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 授权，另有声明的组件按各自许可执行。此前已授予的权利不受影响。

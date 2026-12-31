@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Plannotator Pi extension - interactive plan review with annotations, annotate agent messages, and review code/PRs",
   "author": "backnotprop",
-  "license": "MIT OR Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE.MITNC-1.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/backnotprop/plannotator.git",

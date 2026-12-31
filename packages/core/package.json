@@ -1,7 +1,7 @@
 {
   "name": "@plannotator/core",
   "version": "0.25.44",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE.MITNC-1.1",
   "type": "module",
   "exports": {
     "./agents": "./agents.ts",
