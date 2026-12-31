@@ -6,6 +6,19 @@
   <a href="README.md">English</a> | 简体中文
 </p>
 
+## OMP 中文维护版
+
+个人维护分支 `omp-zh` 基于 [Plannotator v0.29.63](https://github.com/backnotprop/plannotator/releases/tag/v0.29.63)。`main` 保留上游代码，以下改动只在维护分支提供。
+
+| 功能 | 使用方式 |
+| --- | --- |
+| 简体中文界面 | 方案批注、代码评审、设置和插件提示直接显示中文。译文已写入源码，[中文词典](locales/zh-CN.json) 用于维护对照，不是运行时语言包。 |
+| 旧版自托管 GitLab | 使用 `/plannotator-review <MR 地址>`。只有 `raw_diffs` 和 `diffs` 都返回 404 时才改用 `changes`，不改变 GitLab.com 的处理方式。 |
+| SVG 图形预览 | 在方案中使用标记为 `svg` 的 Markdown 代码块即可预览图形。渲染独立于 HTML 预览，支持主题色，无法渲染时可查看源码。 |
+| OMP 执行清单 | 审核通过后使用 `/plannotator-progress` 切换精简、展开或隐藏。隐藏只影响显示，不会停止进度同步。 |
+
+**本地构建：** 在 `omp-zh` 分支的仓库根目录依次执行 `bun install --frozen-lockfile` 和 `bun run build:pi`。执行清单使用 OMP 的终端组件。构建不会自动替换已安装的插件；下方的官方安装方式也不会安装此维护版。
+
 <p align="center">
   <sub>本文为社区翻译，最新内容以英文版 <a href="README.md">README</a> 为准。</sub>
 </p>

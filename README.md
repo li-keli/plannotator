@@ -6,6 +6,10 @@
   English | <a href="README.zh-CN.md">简体中文</a> | <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+## OMP 中文维护版
+
+`omp-zh` 基于官方 `v0.29.63`，新增简体中文界面、旧版自托管 GitLab 兼容、SVG 图形预览和可折叠的 OMP 执行清单。见[功能说明与本地构建](README.zh-CN.md#omp-中文维护版)。下方为上游说明，官方安装命令不会安装此分支。
+
 
 <p align="center">
   <strong>Everything you need to annotate and stay in the loop with your agents</strong><br/>
