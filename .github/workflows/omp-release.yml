@@ -1,0 +1,61 @@
+name: Publish OMP plugin
+
+on:
+  push:
+    branches: [omp-zh]
+  workflow_dispatch:
+
+# 同一时间只有一个构建可以更新发布分支。
+concurrency: omp-release
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.repository == 'li-keli/plannotator' && github.ref == 'refs/heads/omp-zh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun test packages/ui/components/html-embed/HtmlEmbedBlock.test.tsx
+      - run: bun run build:viewer-pin && bun run build:pi
+      - name: 按插件清单打包并检查运行资源
+        working-directory: apps/pi-extension
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/plugin"
+          mkdir "$out"
+          archive=$(npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          tar xzf "$RUNNER_TEMP/$archive" -C "$out" --strip-components=1
+          cd "$out"
+          for file in index.ts generated/diff-files.ts server/pr.ts plannotator.html review-editor.html; do
+            test -s "$file"
+          done
+          # Git 安装以包根目录为入口，不需要源码工作区的开发依赖和构建命令。
+          jq --arg sha "$GITHUB_SHA" 'del(.scripts,.devDependencies,.repository.directory) | .repository.url="git+https://github.com/li-keli/plannotator.git" | .ompSourceCommit=$sha' package.json > manifest.json
+          mv manifest.json package.json
+      - name: 将独立插件快照追加到 omp-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          # 不覆盖较新的源码构建；首次发布创建无源码历史的独立分支。
+          if [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/omp-zh" --jq .sha) != "$GITHUB_SHA" ]]; then exit 0; fi
+          parent=()
+          if git ls-remote --heads origin refs/heads/omp-release | grep -q refs/heads/omp-release; then
+            git fetch --depth=1 origin refs/heads/omp-release
+            parent=(-p FETCH_HEAD)
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/plugin.index"
+          git -C "$RUNNER_TEMP/plugin" --git-dir="$GITHUB_WORKSPACE/.git" --work-tree="$RUNNER_TEMP/plugin" add -f --all -- .
+          snapshot=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Publish OMP plugin from $GITHUB_SHA")
+          git push origin "$snapshot:refs/heads/omp-release"
