@@ -23,7 +23,8 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - run: bun test packages/ui/components/html-embed/HtmlEmbedBlock.test.tsx
+      # Viewer 测试必须启用 DOM，否则整个用例组会被跳过。
+      - run: DOM_TESTS=1 bun test packages/ui/components/html-embed/HtmlEmbedBlock.test.tsx
       - run: bun run build:viewer-pin && bun run build:pi
       - name: 按插件清单打包并检查运行资源
         working-directory: apps/pi-extension
