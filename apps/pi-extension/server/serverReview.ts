@@ -354,7 +354,10 @@ export interface ReviewServerResult {
 	hostControl: HostControl;
 }
 
+/** 启动评审服务，将打开页面时的宿主模型交给审阅任务选择器。 */
 export async function startReviewServer(options: {
+	/** OMP 当前模型的 provider/id；未选模型时为空，非 OMP 宿主不传。 */
+	ompCurrentModel?: string;
 	/** Tests only: how many paths All files sends whole before serving one folder at a time. */
 	repoFilesLazyThreshold?: number;
 	/** Tests only: how often a polled live listing looks (default `REPO_LIVE_POLL_MS`). */
@@ -1380,6 +1383,7 @@ export async function startReviewServer(options: {
 
 	const agentJobs = createAgentJobHandler({
 		mode: "review",
+		ompCurrentModel: options.ompCurrentModel,
 		getServerUrl: () => agentApiUrl,
 		getCwd: resolveAgentCwd,
 		getServerSession: () => serverSession,

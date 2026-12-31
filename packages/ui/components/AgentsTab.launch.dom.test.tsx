@@ -104,6 +104,71 @@ async function render(props: Partial<React.ComponentProps<NonNullable<typeof tab
 const q = (sel: string) => host.querySelector(sel) as HTMLElement | null;
 
 describe.if(hasDom)('Agents tab launch pad', () => {
+  // 同名模型必须按 provider 区分；两个面板的选择重开后也不能互相覆盖。
+  test('OMP follows the host after capabilities arrive and keeps separate review and guide picks', async () => {
+    const launched: unknown[] = [];
+    const props = {
+      capabilities: {
+        ...capabilities,
+        providers: [...capabilities.providers, {
+          id: 'omp', name: 'Oh My Pi', available: true, currentModel: 'first/same',
+          models: [
+            { id: 'first/same', label: 'first/Same', thinking: ['high'] },
+            { id: 'second/same', label: 'second/Same', thinking: ['max'] },
+          ],
+        }],
+      },
+      onLaunch: (params: unknown) => { launched.push(params); },
+    };
+    await render({ capabilities: null });
+    await render(props);
+    await act(async () => q('[data-launch-row="guide"] [aria-expanded]')!.click());
+    await act(async () => q('[data-launch-row="review"] [aria-expanded]')!.click());
+    const review = q('[data-launch-details="review"]')!;
+    expect(review.querySelector('[aria-label="Oh My Pi"]')?.getAttribute('aria-checked')).toBe('true');
+    await act(async () => q('[data-launch-details="guide"] [aria-label="思考"] [aria-checked="false"]')!.click());
+    await act(async () => review.querySelector<HTMLButtonElement>('[data-option-picker] button')!.click());
+    const second = Array.from(review.querySelectorAll<HTMLButtonElement>('[aria-pressed]')).find((b) => b.textContent === 'second/Same');
+    await act(async () => second!.click());
+    await act(async () => review.querySelector<HTMLButtonElement>('[aria-label="思考"] [aria-checked="false"]')!.click());
+    await act(async () => root!.unmount());
+    root = null;
+    await render(props);
+    await act(async () => q('[data-launch-start="review"]')!.click());
+    await act(async () => q('[data-launch-start="guide"]')!.click());
+    expect(launched).toMatchObject([
+      { provider: 'omp', model: 'second/same', thinking: 'max' },
+      { provider: 'guide', engine: 'omp', model: 'first/same', thinking: 'high' },
+    ]);
+  });
+
+  // 老版本保存的 Pi 选择优先；OMP 模型不再提供旧档位时不能偷偷传给 CLI。
+  test('OMP respects legacy engine picks and omits unsupported thinking', async () => {
+    storage!.setItem('plannotator.agents', JSON.stringify({
+      reviewEngine: 'pi', pi: { model: '', thinking: 'low' },
+      // 当前机器没有 Cursor，导读应回到 OMP 而不是其他可用 CLI。
+      guideEngine: 'cursor',
+      guideOmp: { model: 'other/model', thinking: 'max' },
+    }));
+    const launched: unknown[] = [];
+    await render({
+      capabilities: {
+        ...capabilities,
+        providers: [
+          ...capabilities.providers,
+          { id: 'pi', name: 'Pi', available: true },
+          { id: 'omp', name: 'Oh My Pi', available: true, currentModel: '', models: [{ id: 'other/model', label: 'other/Model' }] },
+        ],
+      },
+      onLaunch: (params) => { launched.push(params); },
+    });
+    await act(async () => q('[data-launch-start="review"]')!.click());
+    await act(async () => q('[data-launch-start="guide"]')!.click());
+    expect(launched[0]).toMatchObject({ provider: 'pi', thinking: 'low' });
+    expect(launched[1]).toMatchObject({ provider: 'guide', engine: 'omp', model: 'other/model' });
+    expect(launched[1]).not.toHaveProperty('thinking');
+  });
+
   test('one click on Start launches a guide with the defaults, with no dialog in between', async () => {
     const launched: unknown[] = [];
     await render({ onLaunch: (p) => { launched.push(p); return null; } });

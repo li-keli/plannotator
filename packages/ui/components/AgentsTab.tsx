@@ -21,16 +21,16 @@ export const REVIEW_ENGINE_LABEL: Record<ReviewEngine, string> = GUIDE_ENGINE_LA
 
 export type AgentLaunchResult = AgentJobInfo | null | void;
 
-const RERUNNABLE = new Set(['claude', 'codex', 'cursor', 'opencode', 'pi', 'copilot', 'antigravity', 'guide']);
+const RERUNNABLE = new Set(['claude', 'codex', 'cursor', 'opencode', 'pi', 'omp', 'copilot', 'antigravity', 'guide']);
 
+/** 任务记录使用与选择器相同的模型名；目录不再提供该模型时保留原始标识。 */
 export function jobModelName(job: AgentJobInfo, catalogs: Pick<ModelCatalogs, 'claude' | 'codex'>, capabilities?: AgentCapabilities | null): string | null {
   const engine = job.provider === 'guide' ? job.engine : job.provider;
   if (!job.model) return engine === 'claude' || engine === 'codex' ? null : "默认";
   if (engine === 'claude') return modelLabel([...catalogs.claude.models, ...CLAUDE_FALLBACK_MODELS], job.model);
   if (engine === 'codex') return modelLabel([...catalogs.codex.models, ...CODEX_FALLBACK_MODELS], job.model);
   if (engine === 'cursor' && job.model.toLowerCase() === 'auto') return "自动";
-  // Antigravity's model ids are its session's own; its picker's name for one reads better.
-  if (engine === 'antigravity') return capabilities?.providers.find((p) => p.id === 'antigravity')?.models?.find((m) => m.id === job.model)?.label ?? job.model;
+  if (engine === 'antigravity' || engine === 'omp') return capabilities?.providers.find((p) => p.id === engine)?.models?.find((m) => m.id === job.model)?.label ?? job.model;
   return job.model;
 }
 

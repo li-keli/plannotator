@@ -126,7 +126,7 @@ export function LaunchPad({
       )}
       {!config.guide.available && !config.review.available && (
         <p className="py-1.5 text-[12px] leading-5 text-muted-foreground" data-launch-none="">
-          此设备上没有智能体 CLI。请安装 Claude Code、Codex、Cursor、OpenCode、Pi 或 Copilot，即可在此开始审阅。
+          此设备上没有智能体 CLI。请安装 Claude Code、Codex、Cursor、OpenCode、Pi、Oh My Pi 或 Copilot，即可在此开始审阅。
         </p>
       )}
       {config.guide.available && (
@@ -154,13 +154,14 @@ export function LaunchPad({
   );
 }
 
+/** 显示引擎标识及生效的模型和档位；OMP 对应的宿主名是 oh-my-pi。 */
 export function LaunchSummaryLine({ summary, engine }: { summary: string; engine?: string }) {
   const [engineName, model, ...rest] = summary.split(' · ');
   if (!model) return <span className="block text-[12px] text-muted-foreground" data-launch-summary="">{summary}</span>;
   return (
     <span className="flex flex-wrap items-center gap-x-1 text-[12px] leading-5 text-muted-foreground" data-launch-summary="" title={summary}>
       <span className="inline-flex flex-none items-center [&_.ib-mk]:inline-flex [&_.ib-mk]:size-3.5 [&_svg]:size-3.5" title={engineName} aria-label={engineName} role="img" data-launch-engine={engine ?? engineName}>
-        <HostMark host={engine ?? engineName.toLowerCase()} />
+        <HostMark host={engine === 'omp' ? 'oh-my-pi' : engine ?? engineName.toLowerCase()} />
       </span>
       <span data-launch-model="">{model}</span>
       {rest.map((part) => (

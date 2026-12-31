@@ -189,6 +189,52 @@ describe("Pi on Windows: the job's prompt moves to stdin for a .cmd shim", () =>
   });
 });
 
+describe("OMP marker reviews", () => {
+  const omp = MARKER_ENGINES.omp;
+
+  test("keeps same-name models distinct and launches the selected provider with its own thinking level", () => {
+    const models = omp.parseModels(JSON.stringify({ models: [
+      { selector: "a/vendor/chat", provider: "a", name: "Chat", thinking: null },
+      { selector: "b/vendor/chat", provider: "b", name: "Chat", thinking: ["low", "max"] },
+    ] }));
+    expect(models[0]!.label).not.toBe(models[1]!.label);
+    expect(models[0]!.thinking).toBeUndefined();
+    expect(models[1]!.thinking).toEqual(["low", "max"]);
+    const { command } = buildMarkerCommand(omp, "review", models[1]!.id, "/repo", { thinking: models[1]!.thinking![1] });
+    expect(command[0]).toBe("omp");
+    expect(command[command.indexOf("--model") + 1]).toBe("b/vendor/chat");
+    expect(command[command.indexOf("--thinking") + 1]).toBe("max");
+    expect(command).not.toContain("--no-approve");
+    expect(command).not.toContain("--exclude-tools");
+    expect(command).toContain("--no-tools");
+    expect(command[command.indexOf("--tools") + 1]).toBe("read,grep,glob,bash");
+    expect(omp.promptOnStdin!(command)?.stdin).toBe("review");
+  });
+
+  test("discards a failed attempt's marker even if a retry returns no marker", () => {
+    const failed = ndjson({ type: "message_end", message: {
+      role: "assistant", stopReason: "error", content: [{ type: "text", text: markerBlock(validReview) }],
+    } });
+    const retry = failed + ndjson({ type: "auto_retry_start" }) + ndjson({ type: "message_end", message: {
+      role: "assistant", stopReason: "stop", content: [{ type: "text", text: "Incomplete" }],
+    } });
+    expect(reduceMarkerStream(failed, omp).providerError).toBe("OMP request failed");
+    expect(reduceMarkerStream(retry, omp).providerError).toBeNull();
+    expect(parseMarkerStreamOutput(retry, omp, NONCE)).toBeNull();
+  });
+
+  test("reads only completed assistant text, not reasoning, streamed deltas or the echoed prompt", () => {
+    const text = markerBlock(validReview);
+    const stdout = ndjson({ type: "message_end", message: { role: "user", content: [{ type: "text", text }] } }) +
+      ndjson({ type: "message_update", assistantMessageEvent: { type: "text_delta", delta: text } }) +
+      ndjson({ type: "message_end", message: {
+        role: "assistant", stopReason: "stop", content: [{ type: "thinking", thinking: "private" }, { type: "text", text }],
+      } });
+    expect(reduceMarkerStream(stdout, omp).canonicalText).toBe(text);
+    expect(parseMarkerStreamOutput(stdout, omp, NONCE)).toEqual(validReview);
+  });
+});
+
 describe("buildMarkerCommand: copilot", () => {
   test("json output, non-interactive denial posture, read-only shell allowlist, prompt via -p", () => {
     const { command, stdinPrompt } = buildMarkerCommand(MARKER_ENGINES.copilot, "review this", "claude-sonnet-5", "/repo");

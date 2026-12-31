@@ -30,7 +30,7 @@ export type AgentLaunchParams = {
   model?: string;
   reasoningEffort?: string;
   effort?: string;
-  /** Pi's unified reasoning level (`--thinking off|minimal|low|medium|high|xhigh`). */
+  /** Pi 的思考等级、OMP 所选模型支持的档位或 Antigravity 的会话档位；省略表示引擎默认。 */
   thinking?: string;
   fastMode?: boolean;
   reviewProfileId?: string;

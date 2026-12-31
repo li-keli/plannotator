@@ -2,6 +2,7 @@ import type { AgentCapabilities } from '@plannotator/ui/types';
 import type { AgentLaunchParams } from '@plannotator/ui/hooks/useAgentJobs';
 import { useEffect } from 'react';
 import { useAgentSettings } from '@plannotator/ui/hooks/useAgentSettings';
+import { markerModelChoices, markerModelInUse, ompThinkingChoices, type OmpThinkingChoices } from '@plannotator/ui/hooks/useLaunchConfig';
 import { useModelCatalogs, type ModelCatalogs } from '@plannotator/ui/hooks/useModelCatalogs';
 import type { ReviewEngine } from '@plannotator/ui/hooks/useAgentSettings';
 import { REVIEW_ENGINE_LABEL } from '@plannotator/ui/components/AgentsTab';
@@ -29,10 +30,16 @@ export interface GuideLaunchState {
   cursorOptions: GuideModelOption[];
   opencodeOptions: GuideModelOption[];
   piOptions: GuideModelOption[];
+  /** 包含 CLI 默认值和完整 provider/model 的 OMP 目录。 */
+  ompOptions: GuideModelOption[];
+  /** 仅包含当前 OMP 模型实际接受的档位及生效值。 */
+  ompThinking: OmpThinkingChoices;
   copilotOptions: GuideModelOption[];
   effectiveCursorModel: string;
   effectiveOpencodeModel: string;
   effectivePiModel: string;
+  /** 导读实际使用的 OMP selector；空串让 CLI 自选。 */
+  effectiveOmpModel: string;
   effectiveCopilotModel: string;
   /** Whether a guide launch can be attempted at all on this machine. */
   canLaunch: boolean;
@@ -60,7 +67,7 @@ export function useGuideLaunch(
   { loadModels = true }: { loadModels?: boolean } = {},
 ): GuideLaunchState {
   const catalogs = useModelCatalogs(capabilities);
-  const settings = useAgentSettings(catalogs);
+  const settings = useAgentSettings(catalogs, capabilities?.providers.find((p) => p.id === 'omp'));
   const {
     guideEngine,
     guideClaudeModel,
@@ -78,9 +85,9 @@ export function useGuideLaunch(
     capabilities?.providers.some((p) => p.id === id && p.available) ?? false;
   const guideAvailable = providerAvailable('guide');
   const availableEngines = GUIDE_ENGINES.filter(providerAvailable);
-  // A persisted engine can be unavailable on this machine — fall back to the
-  // first available one rather than a dead selection.
-  const engine: ReviewEngine = providerAvailable(guideEngine) ? guideEngine : (availableEngines[0] ?? guideEngine);
+  // 与智能体面板一致：旧引擎不可用时优先选回打开评审的 OMP。
+  const fromOmp = capabilities?.providers.some((p) => p.id === 'omp' && p.currentModel !== undefined && p.available);
+  const engine: ReviewEngine = providerAvailable(guideEngine) ? guideEngine : fromOmp ? 'omp' : (availableEngines[0] ?? guideEngine);
   const loadCatalog = catalogs.load;
   useEffect(() => {
     if (loadModels) loadCatalog(engine);
@@ -104,6 +111,10 @@ export function useGuideLaunch(
   const cursorOptions = markerModels('cursor', CURSOR_FALLBACK);
   const opencodeOptions = markerModels('opencode', OPENCODE_FALLBACK);
   const piOptions = markerModels('pi', PI_FALLBACK);
+  // 与智能体面板共用目录和档位解析，重新生成也不会带上已失效的值。
+  const ompOptions = markerModelChoices(capabilities, 'omp');
+  const effectiveOmpModel = markerModelInUse(settings.savedModels.guideOmp, ompOptions);
+  const ompThinking = ompThinkingChoices(capabilities, effectiveOmpModel, settings.guideOmpThinking);
   const copilotOptions = markerModels('copilot', COPILOT_FALLBACK);
 
   // A stale saved model id is reconciled at read time: if it's not in the
@@ -153,22 +164,30 @@ export function useGuideLaunch(
               ...(effectivePiModel ? { model: effectivePiModel } : {}),
               thinking: guidePiThinking,
             }
-          : engine === 'copilot'
+          : engine === 'omp'
             ? {
                 provider: 'guide',
                 label: "引导式审阅",
-                engine: 'copilot',
-                ...(effectiveCopilotModel ? { model: effectiveCopilotModel } : {}),
-              }
-            : {
-                provider: 'guide',
-                label: "引导式审阅",
                 engine,
-                model: engine === 'claude' ? guideClaudeModel : guideCodexModel,
-                ...(engine === 'claude'
-                  ? { effort: guideClaudeEffort }
-                  : { reasoningEffort: guideCodexReasoning }),
-              };
+                ...(effectiveOmpModel ? { model: effectiveOmpModel } : {}),
+                ...(ompThinking.value ? { thinking: ompThinking.value } : {}),
+              }
+            : engine === 'copilot'
+              ? {
+                  provider: 'guide',
+                  label: "引导式审阅",
+                  engine: 'copilot',
+                  ...(effectiveCopilotModel ? { model: effectiveCopilotModel } : {}),
+                }
+              : {
+                  provider: 'guide',
+                  label: "引导式审阅",
+                  engine,
+                  model: engine === 'claude' ? guideClaudeModel : guideCodexModel,
+                  ...(engine === 'claude'
+                    ? { effort: guideClaudeEffort }
+                    : { reasoningEffort: guideCodexReasoning }),
+                };
 
   // Claude/Codex launches wait for their catalog to settle so a launch never
   // uses an unresolved pick (the catalog always settles; fallback on failure).
@@ -183,6 +202,9 @@ export function useGuideLaunch(
     cursorOptions,
     opencodeOptions,
     piOptions,
+    ompOptions,
+    ompThinking,
+    effectiveOmpModel,
     copilotOptions,
     effectiveCursorModel,
     effectiveOpencodeModel,

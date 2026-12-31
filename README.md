@@ -1,10 +1,16 @@
 # Plannotator · OMP 中文版
 
-给 Oh My Pi（OMP）用的中文维护版。基于 [Plannotator v0.29.63](https://github.com/backnotprop/plannotator/tree/v0.29.63)，主要解决四个日常问题：界面读起来费劲、方案里的 SVG 只显示代码、执行清单占满终端、旧版 GitLab 打不开评审。
+给 Oh My Pi（OMP）用的中文维护版。基于 [Plannotator v0.29.63](https://github.com/backnotprop/plannotator/tree/v0.29.63)，支持用 OMP 的模型审阅代码，另有中文界面、SVG 预览、可折叠清单和旧版 GitLab 兼容。
 
 [安装与更新](#安装与更新) · [迁移与回滚](README.zh-CN.md) · [构建记录](https://github.com/li-keli/plannotator/actions/workflows/omp-release.yml) · [上游文档](https://github.com/backnotprop/plannotator#readme)
 
 ## 这个版本改了什么
+
+### 用 OMP 的模型审阅代码
+
+在「智能体」中展开「引导式审阅」或「审阅智能体」，选择 **OMP**。本机需要能运行 `omp`，并已在 OMP 中配置模型。模型列表来自 OMP，不受 Codex CLI 列表限制。同名模型按提供方区分，推理档位随模型变化。
+
+从 OMP 打开时，首次默认使用当前会话模型。两个入口分别记住选择。每次审阅都会启动独立的 OMP 进程，复用本机授权，不会把审阅消息发进当前对话，也不会切换当前对话的模型。
 
 ### 简体中文界面
 

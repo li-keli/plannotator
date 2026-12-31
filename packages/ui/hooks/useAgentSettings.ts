@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveEffortChoice, resolveModelChoice } from '@plannotator/core/model-catalog';
 import { getItem, setItem } from '../utils/storage';
 import type { ModelCatalog, ModelCatalogs } from './useModelCatalogs';
+import type { AgentCapability } from '../types';
 
 const COOKIE_KEY = 'plannotator.agents';
 
@@ -124,23 +125,36 @@ interface AntigravitySection {
 
 export type AgentMode = 'review' | 'guide';
 export type AgentEngine = 'claude' | 'codex';
-export type ReviewEngine = AgentEngine | 'cursor' | 'opencode' | 'pi' | 'copilot' | 'antigravity';
+/** 两类审阅可选择的引擎；Oh My Pi 与 Pi 的偏好独立。 */
+export type ReviewEngine = AgentEngine | 'cursor' | 'opencode' | 'pi' | 'omp' | 'copilot' | 'antigravity';
+
+/** 只保存用户在当前审阅面板为 OMP 做出的选择，不固化宿主提供的模型。 */
+interface OmpSection {
+  /** 完整 provider/model；缺省跟随宿主，空串表示明确使用 CLI 默认。 */
+  model?: string;
+  /** 模型报告的思考档位；空串表示交给 OMP 决定。 */
+  thinking: string;
+}
 
 interface AgentSettingsState {
   selectedMode?: AgentMode;
-  reviewEngine: ReviewEngine;
+  /** 未选择时由当前宿主决定，避免首次渲染就写入 Claude。 */
+  reviewEngine?: ReviewEngine;
   // Selected review profile is tracked per review engine so each agent can have
   // its own default (e.g. Claude runs one review, Cursor another) — mirrors how
   // `model` is per-engine. The current value is reviewProfileByEngine[reviewEngine].
   reviewProfileByEngine: Record<ReviewEngine, string>;
   // Guide runs on the wide union: marker engines (cursor/opencode) generate
   // guides via the marker-block JSON contract, same as marker review jobs.
-  guideEngine: ReviewEngine;
+  /** 导读独立记住明确选择，未选择时跟随宿主。 */
+  guideEngine?: ReviewEngine;
   claude: ClaudeSection;
   codex: CodexSection;
   cursor: CursorSection;
   opencode: OpencodeSection;
   pi: PiSection;
+  /** 代码审阅的 OMP 偏好。 */
+  omp: OmpSection;
   copilot: CopilotSection;
   antigravity: AntigravitySection;
   guideClaude: ClaudeSection;
@@ -152,30 +166,32 @@ interface AgentSettingsState {
   guideCursor: CursorSection;
   guideOpencode: OpencodeSection;
   guidePi: PiSection;
+  /** 导读的 OMP 偏好。 */
+  guideOmp: OmpSection;
   guideCopilot: CopilotSection;
 }
 
 const BUILTIN_DEFAULT_PROFILE = 'builtin:default';
-const REVIEW_ENGINES: ReviewEngine[] = ['claude', 'codex', 'cursor', 'opencode', 'pi', 'copilot', 'antigravity'];
+const REVIEW_ENGINES: ReviewEngine[] = ['claude', 'codex', 'cursor', 'opencode', 'pi', 'omp', 'copilot', 'antigravity'];
 
 const initialState: AgentSettingsState = {
   selectedMode: 'review',
-  reviewEngine: 'claude',
   reviewProfileByEngine: {
     claude: BUILTIN_DEFAULT_PROFILE,
     codex: BUILTIN_DEFAULT_PROFILE,
     cursor: BUILTIN_DEFAULT_PROFILE,
     opencode: BUILTIN_DEFAULT_PROFILE,
     pi: BUILTIN_DEFAULT_PROFILE,
+    omp: BUILTIN_DEFAULT_PROFILE,
     copilot: BUILTIN_DEFAULT_PROFILE,
     antigravity: BUILTIN_DEFAULT_PROFILE,
   },
-  guideEngine: 'claude',
   claude: { model: DEFAULT_CLAUDE_MODEL, perModel: {} },
   codex: { model: DEFAULT_CODEX_MODEL, perModel: {} },
   cursor: { model: DEFAULT_CURSOR_MODEL },
   opencode: { model: DEFAULT_OPENCODE_MODEL },
   pi: { model: DEFAULT_PI_MODEL, thinking: DEFAULT_PI_THINKING },
+  omp: { thinking: '' },
   copilot: { model: DEFAULT_COPILOT_MODEL },
   antigravity: { model: DEFAULT_ANTIGRAVITY_MODEL, effort: DEFAULT_ANTIGRAVITY_EFFORT },
   guideClaude: { model: DEFAULT_GUIDE_CLAUDE_MODEL, perModel: {} },
@@ -183,6 +199,7 @@ const initialState: AgentSettingsState = {
   guideCursor: { model: DEFAULT_GUIDE_CURSOR_MODEL },
   guideOpencode: { model: DEFAULT_GUIDE_OPENCODE_MODEL },
   guidePi: { model: DEFAULT_GUIDE_PI_MODEL, thinking: DEFAULT_GUIDE_PI_THINKING },
+  guideOmp: { thinking: '' },
   guideCopilot: { model: DEFAULT_GUIDE_COPILOT_MODEL },
 };
 
@@ -198,17 +215,12 @@ function parseModelSection<P>(
   };
 }
 
-function parseEngine(value: unknown): AgentEngine {
-  return value === 'codex' ? 'codex' : 'claude';
-}
-
-function parseReviewEngine(value: unknown): ReviewEngine {
-  if (value === 'cursor') return 'cursor';
-  if (value === 'opencode') return 'opencode';
-  if (value === 'pi') return 'pi';
-  if (value === 'copilot') return 'copilot';
-  if (value === 'antigravity') return 'antigravity';
-  return parseEngine(value);
+/** 读取单个面板的偏好，保留“未选模型”和“明确选默认”的区别。 */
+function parseOmpSection(section?: OmpSection): OmpSection {
+  return {
+    model: typeof section?.model === 'string' ? section.model : undefined,
+    thinking: typeof section?.thinking === 'string' ? section.thinking : '',
+  };
 }
 
 function parseMode(value: unknown): AgentMode | undefined {
@@ -231,6 +243,7 @@ export function parseReviewProfileByEngine(parsed: {
   return out;
 }
 
+/** 从现有偏好恢复两个面板，旧版没有 OMP 字段时不继承 Pi 的设置。 */
 function readCookie(): AgentSettingsState {
   const raw = getItem(COOKIE_KEY);
   if (!raw) return initialState;
@@ -238,9 +251,10 @@ function readCookie(): AgentSettingsState {
     const parsed = JSON.parse(raw);
     return {
       selectedMode: parseMode(parsed.selectedMode) ?? initialState.selectedMode,
-      reviewEngine: parseReviewEngine(parsed.reviewEngine),
+      // 未记住引擎时让宿主决定；旧版已保存的选择继续生效。
+      reviewEngine: REVIEW_ENGINES.find((engine) => engine === parsed.reviewEngine),
       reviewProfileByEngine: parseReviewProfileByEngine(parsed),
-      guideEngine: parseReviewEngine(parsed.guideEngine),
+      guideEngine: REVIEW_ENGINES.find((engine) => engine === parsed.guideEngine),
       claude: parseModelSection(parsed.claude, DEFAULT_CLAUDE_MODEL),
       codex: parseModelSection(parsed.codex, DEFAULT_CODEX_MODEL),
       cursor: {
@@ -260,6 +274,8 @@ function readCookie(): AgentSettingsState {
         model: typeof parsed.antigravity?.model === 'string' ? parsed.antigravity.model : DEFAULT_ANTIGRAVITY_MODEL,
         effort: typeof parsed.antigravity?.effort === 'string' ? parsed.antigravity.effort : DEFAULT_ANTIGRAVITY_EFFORT,
       },
+      omp: parseOmpSection(parsed.omp),
+      guideOmp: parseOmpSection(parsed.guideOmp),
       guideClaude: parseModelSection(parsed.guideClaude, DEFAULT_GUIDE_CLAUDE_MODEL),
       guideCodex: parseModelSection(parsed.guideCodex, DEFAULT_GUIDE_CODEX_MODEL),
       guideCursor: {
@@ -308,8 +324,12 @@ export function effectiveFast(catalog: ModelCatalog | undefined, savedModel: str
   return entry ? entry.fastMode === true : fast;
 }
 
-export function useAgentSettings(catalogs?: ModelCatalogs) {
+/** 提供两类审阅的偏好；仅 OMP 宿主报告 currentModel，空串表示没有当前模型。 */
+export function useAgentSettings(catalogs?: ModelCatalogs, omp?: AgentCapability) {
   const [state, setState] = useState<AgentSettingsState>(readCookie);
+  // 能力可能晚于面板挂载到达；默认值只在读取时推导，不写回 cookie。
+  const defaultEngine = omp?.available && omp.currentModel !== undefined ? 'omp' : 'claude';
+  const reviewEngine = state.reviewEngine ?? defaultEngine;
   // Serialized form of the state this instance knows is already persisted
   // and broadcast. The persist effect compares VALUES against this instead
   // of using a "was the last update remote?" boolean: a boolean conflates
@@ -359,13 +379,13 @@ export function useAgentSettings(catalogs?: ModelCatalogs) {
     setState((s) => ({ ...s, reviewEngine: engine }));
   }, []);
 
-  // Writes the review for the CURRENTLY selected engine, so each engine keeps its own.
-  const setReviewProfileId = useCallback((id: string) => {
+  /** 审阅技能按当前显示的引擎保存，包括宿主默认和不可用引擎的替代项。 */
+  const setReviewProfileId = useCallback((id: string, engine = reviewEngine) => {
     setState((s) => ({
       ...s,
-      reviewProfileByEngine: { ...s.reviewProfileByEngine, [s.reviewEngine]: id },
+      reviewProfileByEngine: { ...s.reviewProfileByEngine, [engine]: id },
     }));
-  }, []);
+  }, [reviewEngine]);
 
   const setGuideEngine = useCallback((engine: ReviewEngine) => {
     setState((s) => ({ ...s, guideEngine: engine }));
@@ -415,6 +435,18 @@ export function useAgentSettings(catalogs?: ModelCatalogs) {
 
   const setPiThinking = useCallback((thinking: string) => {
     setState((s) => ({ ...s, pi: { ...s.pi, thinking } }));
+  }, []);
+
+  /** 只更新指定面板；切换模型时不沿用另一模型的思考档位。 */
+  const setOmpModel = useCallback((kind: AgentMode, model: string) => {
+    const key = kind === 'guide' ? 'guideOmp' : 'omp';
+    setState((s) => ({ ...s, [key]: { model, thinking: '' } }));
+  }, []);
+
+  /** 仅保存当前面板的思考偏好；发起时还需匹配当前模型实际提供的档位。 */
+  const setOmpThinking = useCallback((kind: AgentMode, thinking: string) => {
+    const key = kind === 'guide' ? 'guideOmp' : 'omp';
+    setState((s) => ({ ...s, [key]: { ...s[key], thinking } }));
   }, []);
 
   const setCopilotModel = useCallback((model: string) => {
@@ -535,6 +567,7 @@ export function useAgentSettings(catalogs?: ModelCatalogs) {
       cursor: state.cursor.model,
       opencode: state.opencode.model,
       pi: state.pi.model,
+      omp: state.omp.model ?? omp?.currentModel ?? '',
       copilot: state.copilot.model,
       antigravity: state.antigravity.model,
       guideClaude: state.guideClaude.model,
@@ -542,12 +575,18 @@ export function useAgentSettings(catalogs?: ModelCatalogs) {
       guideCursor: state.guideCursor.model,
       guideOpencode: state.guideOpencode.model,
       guidePi: state.guidePi.model,
+      guideOmp: state.guideOmp.model ?? omp?.currentModel ?? '',
       guideCopilot: state.guideCopilot.model,
     },
     selectedMode: state.selectedMode,
-    reviewEngine: state.reviewEngine,
-    reviewProfileId: state.reviewProfileByEngine[state.reviewEngine] ?? BUILTIN_DEFAULT_PROFILE,
-    guideEngine: state.guideEngine,
+    reviewEngine,
+    reviewProfileByEngine: state.reviewProfileByEngine,
+    reviewProfileId: state.reviewProfileByEngine[reviewEngine],
+    guideEngine: state.guideEngine ?? defaultEngine,
+    ompThinking: state.omp.thinking,
+    guideOmpThinking: state.guideOmp.thinking,
+    setOmpModel,
+    setOmpThinking,
     claudeModel,
     claudeEffort,
     codexModel,

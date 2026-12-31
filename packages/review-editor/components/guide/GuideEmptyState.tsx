@@ -83,6 +83,8 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
     setGuideOpencodeModel,
     setGuidePiModel,
     setGuidePiThinking,
+    setOmpModel,
+    setOmpThinking,
     setGuideCopilotModel,
   } = launch.settings;
 
@@ -255,6 +257,9 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
     cursorOptions,
     opencodeOptions,
     piOptions,
+    ompOptions,
+    ompThinking,
+    effectiveOmpModel,
     copilotOptions,
     effectiveCursorModel,
     effectiveOpencodeModel,
@@ -281,7 +286,9 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
             ? { value: effectiveOpencodeModel, options: opencodeOptions, onChange: setGuideOpencodeModel }
             : engine === 'copilot'
               ? { value: effectiveCopilotModel, options: copilotOptions, onChange: setGuideCopilotModel }
-              : { value: effectivePiModel, options: piOptions, onChange: setGuidePiModel };
+              : engine === 'omp'
+                ? { value: effectiveOmpModel, options: ompOptions, onChange: (model) => setOmpModel('guide', model) }
+                : { value: effectivePiModel, options: piOptions, onChange: setGuidePiModel };
 
   const canLaunch = launch.canLaunch && !launching;
 
@@ -433,7 +440,7 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
 
       {!guideAvailable || availableEngines.length === 0 ? (
         <p className="mt-8 text-xs text-muted-foreground/70">
-          导读式审阅需要本机有可用的智能体 CLI（Claude、Codex、Cursor、OpenCode、Pi 或 Copilot）。
+          导读式审阅需要本机有可用的智能体 CLI（Claude、Codex、Cursor、OpenCode、Pi、Oh My Pi 或 Copilot）。
         </p>
       ) : (
         <>
@@ -454,6 +461,9 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
               )}
               {engine === 'codex' && effortSelectOptions(catalogs.codex.models, guideCodexModel).length > 0 && (
                 <InlinePicker label={"推理"} value={guideCodexReasoning} options={effortSelectOptions(catalogs.codex.models, guideCodexModel)} onChange={setGuideCodexReasoning} />
+              )}
+              {engine === 'omp' && ompThinking.options.length > 0 && (
+                <InlinePicker label={"思考"} {...ompThinking} onChange={(value) => setOmpThinking('guide', value)} />
               )}
               {engine === 'pi' && (
                 <InlinePicker label={"思考"} value={guidePiThinking} options={PI_THINKING} onChange={setGuidePiThinking} />

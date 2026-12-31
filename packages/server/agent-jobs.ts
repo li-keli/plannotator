@@ -92,6 +92,7 @@ const SERVER_BUILT_PROVIDERS: ReadonlySet<string> = new Set([
   "cursor",
   "opencode",
   "pi",
+  "omp",
   "copilot",
   "antigravity",
 ]);
@@ -209,6 +210,7 @@ async function discoverMarkerModels(engine: MarkerEngine, program: string): Prom
       stderr: "ignore",
       windowsHide: true,
     });
+    // OMP 冷启动读取目录实测约 10 秒，沿用 5 秒会导致页面只拿到空目录。
     // Out of time: through cmd.exe the whole tree ends, not cmd.exe alone.
     const timer = setTimeout(() => {
       try {
@@ -216,7 +218,7 @@ async function discoverMarkerModels(engine: MarkerEngine, program: string): Prom
       } catch {
         // Already gone.
       }
-    }, 5000);
+    }, engine.id === "omp" ? 15_000 : 5000);
     try {
       const stdout = await new Response(proc.stdout).text();
       const exitCode = await proc.exited;

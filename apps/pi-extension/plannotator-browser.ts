@@ -26,6 +26,7 @@ import {
 } from "./server.ts";
 import { BROWSER_SESSION_STOPPED } from "./browser-session-error.ts";
 import { hasCurrentPiSession, isCtxAlive } from "./current-pi-session.ts";
+import { currentPiHost } from "./pi-host.ts";
 import type { SessionBridge } from "./generated/ai/session-bridge.ts";
 import type { HostControl } from "./generated/host-control.ts";
 import type { AnnotateBundleFile } from "./generated/annotate-bundle.ts";
@@ -537,6 +538,7 @@ export async function startCodeReviewBrowserSession(
 	}
 }
 
+/** 为当前会话打开代码审阅，使用启动时的模型作为 OMP 审阅的初始选择。 */
 async function createCodeReviewBrowserSession(
 	ctx: ExtensionContext,
 	options: CodeReviewOptions,
@@ -886,6 +888,8 @@ async function createCodeReviewBrowserSession(
 	}
 
 	const server = await startServerWithSelfPreemption(() => startReviewServer({
+		// 只传模型选择器，不向浏览器传递宿主的鉴权或对话内容。
+		ompCurrentModel: currentPiHost() === "oh-my-pi" ? (ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : "") : undefined,
 		sessionBridge: options.sessionBridge,
 		// The decision goes to the session that opened the review, or to the
 		// one Pi switched to since (index.ts). With neither (the moment between

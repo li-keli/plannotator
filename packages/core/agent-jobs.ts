@@ -139,13 +139,17 @@ export interface AgentCapability {
   id: string;
   name: string;
   available: boolean;
-  /**
-   * Provider-discovered model catalog (currently only Cursor). Best-effort and
-   * account-specific — populated from the provider CLI at capability-detection
-   * time, empty when discovery fails or the CLI is unauthenticated. The UI
-   * drives its model picker from this instead of a hardcoded list.
-   */
-  models?: { id: string; label: string }[];
+  /** 审阅引擎发现的模型。未能读取目录时仍可使用引擎默认值。 */
+  models?: {
+    /** 传给审阅命令的模型标识；OMP 使用完整的 provider/id。 */
+    id: string;
+    /** 展示名称，同名模型需区分来源。 */
+    label: string;
+    /** OMP 为该模型提供的推理档位；为空时不展示档位选择。 */
+    thinking?: string[];
+  }[];
+  /** 仅 OMP 宿主提供：打开审阅时的模型，空字符串表示沿用 OMP 默认值。 */
+  currentModel?: string;
   /**
    * Effort levels the provider itself reports (Antigravity: the effort select
    * of an ACP session, beside `models`). Absent or empty: no effort choice.

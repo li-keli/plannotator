@@ -5,6 +5,7 @@ import { OptionPicker } from '../OptionPicker';
 import { ModelSourceHint } from '../ModelSourceHint';
 import { inSkillOrder, skillPlaceLabel } from './skillPlace';
 import { AntigravityIcon, ClaudeIcon, CodexIcon, CopilotIcon, CursorIcon, OpenCodeIcon, PiIcon } from '../icons/AgentIcons';
+import { OH_MY_PI_MARK_DATA_URI } from '../icons/ohMyPiMark';
 import type { ReviewEngine } from '../../hooks/useAgentSettings';
 import type { LaunchConfig, LaunchSide } from '../../hooks/useLaunchConfig';
 
@@ -14,6 +15,8 @@ const ENGINE_ICON: Record<ReviewEngine, React.FC<{ className?: string }>> = {
   cursor: CursorIcon,
   opencode: OpenCodeIcon,
   pi: PiIcon,
+  // 使用与宿主一致的彩色标识，便于与相邻的 Pi 区分。
+  omp: ({ className }) => <img className={className} src={OH_MY_PI_MARK_DATA_URI} alt="" draggable={false} />,
   copilot: CopilotIcon,
   antigravity: AntigravityIcon,
 };

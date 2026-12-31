@@ -70,6 +70,7 @@ const SERVER_BUILT_PROVIDERS: ReadonlySet<string> = new Set([
 	"cursor",
 	"opencode",
 	"pi",
+	"omp",
 	"copilot",
 	"antigravity",
 ]);
@@ -117,6 +118,8 @@ function jobMarkerEngine(provider: string, engine: string | undefined): MarkerEn
 
 export interface AgentJobHandlerOptions {
 	mode: "plan" | "review" | "annotate";
+	/** OMP 打开审阅时的模型选择器，其他宿主不传。 */
+	ompCurrentModel?: string;
 	/**
 	 * Returns the server's base URL for spawned subprocesses (e.g.,
 	 * "http://127.0.0.1:12345"). Late-bound. Jobs run on the same machine, so
@@ -199,6 +202,7 @@ async function discoverMarkerModels(engine: MarkerEngine, program: string): Prom
 			encoding: "utf8",
 			windowsVerbatimArguments: launch.verbatim,
 		});
+		// OMP 冷启动读取目录实测约 10 秒，沿用 5 秒会导致页面只拿到空目录。
 		// Out of time: through cmd.exe the whole tree ends, not cmd.exe alone.
 		const timer = setTimeout(() => {
 			const child = pending.child;
@@ -207,7 +211,7 @@ async function discoverMarkerModels(engine: MarkerEngine, program: string): Prom
 			} catch {
 				// Already gone.
 			}
-		}, 5000);
+		}, engine.id === "omp" ? 15_000 : 5000);
 		try {
 			const { stdout } = await pending;
 			return engine.parseModels(stdout);
@@ -255,6 +259,8 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 			id: engine.id,
 			name: engine.name,
 			available: false,
+			// 仅 OMP 引擎接收宿主默认值，避免影响其他引擎的模型选择。
+			...(engine.id === "omp" && options.ompCurrentModel !== undefined && { currentModel: options.ompCurrentModel }),
 		});
 	}
 	const capabilitiesReady: Promise<void> = mode !== "review"
