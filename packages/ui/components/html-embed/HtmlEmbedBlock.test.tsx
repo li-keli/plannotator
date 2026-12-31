@@ -94,11 +94,11 @@ const say = (source: unknown, data: unknown) =>
   });
 
 describe.skipIf(!hasDom)('fences a host draws', () => {
-  test('without htmlEmbeds both fences stay code, and no page is asked for', async () => {
+  test('without htmlEmbeds only SVG is drawn; HTML stays code', async () => {
     const el = await mount();
     expect(el.querySelector('iframe')).toBeNull();
     expect(el.querySelector('[data-html-embed]')).toBeNull();
-    expect(el.querySelector('[data-svg-fence]')).toBeNull();
+    expect(el.querySelector('[data-svg-fence] img')?.getAttribute('src')).toStartWith('data:image/svg+xml');
     expect(el.textContent).toContain('<div id="chart">bars</div>');
   });
 

@@ -1,7 +1,7 @@
 /**
  * A question card's context draws its fences as the document around it does: ```mermaid, ```dot and
- * ```plannotator-diagram as diagrams, ```html and ```svg as a page and a picture where the host serves embeds
- * (`htmlEmbeds`). `Viewer` provides this itself; a host that renders `QuestionBlock` on its own wraps it in
+ * ```plannotator-diagram as diagrams, ```svg as a picture and ```html as a page only with `htmlEmbeds`.
+ * `Viewer` provides this itself; a host that renders `QuestionBlock` on its own wraps it in
  * `QuestionFences`.
  *
  * Read only: comments belong to the card, so a drawing here takes none.
@@ -36,6 +36,7 @@ export interface QuestionFencesProps {
   children: React.ReactNode;
 }
 
+/** 让问题卡片沿用文档的图表预览规则，只有 HTML 页面需要宿主提供嵌入服务。 */
 export function QuestionFences({ htmlEmbeds, nativeDiagramPoster, nativeDiagramCompactCard, onOpenDiagramFile, renderExpandedDiagramFile, children }: QuestionFencesProps) {
   const NativeDiagramBlock = useContext(NativeDiagramBlockContext);
   // Only the page and who wrote it: element comments and page actions name a block of the document, and a fence inside
@@ -56,11 +57,12 @@ export function QuestionFences({ htmlEmbeds, nativeDiagramPoster, nativeDiagramC
   const render = useCallback<QuestionFenceRenderer>((block: Block, id: string) => {
     if (block.type !== 'code') return null;
     const source = <CodeBlock block={block} isHovered={false} />;
-    if (embeds && (isHtmlEmbedLanguage(block.language) || isSvgFenceLanguage(block.language))) {
+    const htmlHost = isHtmlEmbedLanguage(block.language) ? embeds : null;
+    if (htmlHost || isSvgFenceLanguage(block.language)) {
       return (
         <LazyBlockBoundary fallback={(notice) => <>{notice}{source}</>}>
           <Suspense fallback={source}>
-            {isHtmlEmbedLanguage(block.language) ? <HtmlEmbedBlock block={block} host={embeds} /> : <SvgFenceBlock block={block} />}
+            {htmlHost ? <HtmlEmbedBlock block={block} host={htmlHost} /> : <SvgFenceBlock block={block} />}
           </Suspense>
         </LazyBlockBoundary>
       );

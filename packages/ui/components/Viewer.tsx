@@ -49,7 +49,7 @@ const MermaidBlock = lazy(async () => ({ default: (await import('./MermaidBlock'
 const GraphvizBlock = lazy(async () => ({ default: (await import('./GraphvizBlock')).GraphvizBlock }));
 /** A whole `.excalidraw` file, drawn only where a host registered its drawing (`utils/excalidraw`). */
 const ExcalidrawBlock = lazy(async () => ({ default: (await import('./ExcalidrawBlock')).ExcalidrawBlock }));
-/** ```html and ```svg fences drawn, for a host that opts in (`htmlEmbeds`); loaded only then. */
+/** HTML 嵌入需要宿主授权；SVG 仅作为隔离图片加载。 */
 const HtmlEmbedBlock = lazy(async () => ({ default: (await import('./html-embed/HtmlEmbedBlock')).HtmlEmbedBlock }));
 const SvgFenceBlock = lazy(async () => ({ default: (await import('./html-embed/SvgFenceBlock')).SvgFenceBlock }));
 /**
@@ -578,11 +578,7 @@ export interface ViewerProps {
    */
   commentsReadOnly?: boolean;
   /**
-   * Opt-in host capability (approval "inbox-inline-html"): a host that serves
-   * embed documents (see `HtmlEmbedHost`, @plannotator/core/html-embed) draws
-   * a ```html fence as a live, sandboxed page and a ```svg fence as an
-   * image, each with a Code button for the source. Absent → both stay code,
-   * unchanged (plan review, annotate and code review pass nothing).
+   * 宿主提供 HTML 嵌入服务时才启用沙箱页面，否则显示代码。SVG 图片不依赖该服务。
    */
   htmlEmbeds?: HtmlEmbedHost;
   /**
@@ -2282,7 +2278,7 @@ export const Viewer = forwardRef<ViewerHandle, ViewerProps>(({
                 <HtmlEmbedBlock block={group.block} host={htmlEmbeds} commentsReadOnly={commentsReadOnly || undefined} />
               </Suspense>
             </LazyBlockBoundary>
-          ) : htmlEmbeds && group.block.type === 'code' && isSvgFenceLanguage(group.block.language) ? (
+          ) : group.block.type === 'code' && isSvgFenceLanguage(group.block.language) ? (
             <LazyBlockBoundary key={group.block.id} fallback={embedFallback(group.block)}>
               <Suspense fallback={<CodeBlock block={group.block} isHovered={false} />}>
                 <SvgFenceBlock block={group.block} />

@@ -1,4 +1,4 @@
-/** Fence languages a host with `htmlEmbeds` draws instead of showing code (approval "inbox-inline-html"). */
+/** 识别隔离 SVG 图片和需要宿主授权的 HTML 页面。 */
 
 function fenceLanguage(language?: string): string | undefined {
   return language?.trim().split(/\s+/, 1)[0]?.toLowerCase();
