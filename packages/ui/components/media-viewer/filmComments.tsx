@@ -84,7 +84,7 @@ export function useFilmComments(all: readonly Annotation[], selectedId: string |
     for (const { annotation, when } of sent) {
       const time = readInboxVideoTime(annotation);
       if (time === null) continue;
-      const own = { id: annotation.id, time, initial: '', label: `Sent comment at ${inboxVideoWhen(annotation)}`, text: annotation.text, active: annotation.id === selectedId, sent: when };
+      const own = { id: annotation.id, time, initial: '', label: `在 ${inboxVideoWhen(annotation)} 处发送的评论`, text: annotation.text, active: annotation.id === selectedId, sent: when };
       sentTimes.set(annotation.id, time);
       comments.push({ ...own, end: readInboxVideoEnd(annotation) });
       const mark = inboxVideoMarkOf(annotation);
@@ -93,7 +93,7 @@ export function useFilmComments(all: readonly Annotation[], selectedId: string |
     timed.forEach(({ annotation, time }, i) => {
       const number = String(i + 1);
       const active = annotation.id === selectedId;
-      const label = `Comment ${number} at ${inboxVideoWhen(annotation)}`;
+      const label = `${inboxVideoWhen(annotation)} 处的评论 ${number}`;
       numbers.set(annotation.id, i + 1);
       comments.push({ id: annotation.id, time, end: readInboxVideoEnd(annotation), initial: number, label, text: annotation.text, active });
       const mark = inboxVideoMarkOf(annotation);
@@ -114,7 +114,7 @@ export function useFilmComments(all: readonly Annotation[], selectedId: string |
         return (
           <span className="flex items-center gap-2.5" data-card-lead="" data-film-card={annotation.id}>
             {frame && <img src={getImageSrc(frame.path)} alt="" className="h-12 w-auto max-w-[86px] flex-none rounded-[5px] object-cover ring-1 ring-border/80" />}
-            <button type="button" className="flex items-center gap-1.5 rounded-md text-[12.5px] font-medium tabular-nums text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Go to ${when}`} onClick={() => go(annotation.id)}>
+            <button type="button" className="flex items-center gap-1.5 rounded-md text-[12.5px] font-medium tabular-nums text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring" aria-label={`前往 ${when}`} onClick={() => go(annotation.id)}>
               <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-bold text-primary-foreground" aria-hidden="true">{numbers.get(annotation.id)}</span>
               {when}
             </button>

@@ -183,7 +183,7 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
       data-print-hide={compact ? true : undefined}
       role={compact ? "dialog" : undefined}
       aria-modal={compact ? true : undefined}
-      aria-label={compact ? "Plan navigator" : undefined}
+      aria-label={compact ? "计划导航" : undefined}
       onKeyDown={compact ? handleCompactKeyDown : undefined}
       className={compact
         ? "pn-visible-viewport-stage z-[90] flex flex-col overflow-hidden bg-card text-foreground"
@@ -193,9 +193,9 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
       {compact && (
         <div className="flex h-[52px] flex-shrink-0 items-center justify-between border-b border-border/50 px-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-tight">Navigate</p>
+            <p className="text-sm font-semibold tracking-tight">导航</p>
             <p className="truncate text-[11px] text-muted-foreground" aria-live="polite">
-              {pendingFileLabel ? `Opening ${pendingFileLabel}…` : 'Choose what to review'}
+              {pendingFileLabel ? `正在打开 ${pendingFileLabel}…` : "选择要审阅的内容"}
             </p>
           </div>
           <button
@@ -205,8 +205,8 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
             data-pn-touch-target="true"
             data-pn-touch-target-icon="true"
             className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
-            aria-label="Close navigator"
-            title="Close navigator"
+            aria-label={"关闭导航器"}
+            title={"关闭导航器"}
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -239,7 +239,7 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
                 />
               </svg>
             }
-            label="Contents"
+            label={"目录"}
             iconOnly={tabIconsOnly}
             touch={compact}
           />
@@ -263,7 +263,7 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
                 />
               </svg>
             }
-            label="Versions"
+            label={"版本"}
             iconOnly={tabIconsOnly}
             touch={compact}
           />
@@ -273,7 +273,7 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
             active={activeTab === "messages"}
             onClick={() => onTabChange("messages")}
             icon={<MessagesIcon className="w-3 h-3" />}
-            label="Messages"
+            label={"消息"}
             iconOnly={tabIconsOnly}
             badge={messageAnnotationCounts !== undefined && messageAnnotationCounts.size > 0}
             touch={compact}
@@ -298,7 +298,7 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
                 />
               </svg>
             }
-            label="Files"
+            label={"文件"}
             iconOnly={tabIconsOnly}
             badge={hasFileAnnotations}
             touch={compact}
@@ -323,7 +323,7 @@ export const SidebarContainer: React.FC<SidebarContainerProps> = ({
                 />
               </svg>
             }
-            label="Archive"
+            label={"归档"}
             iconOnly={tabIconsOnly}
             touch={compact}
           />

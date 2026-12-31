@@ -44,10 +44,10 @@ const BADGE_SHADOW = 'var(--ib-pill-shadow, inset 0 1px 0 var(--card), 0 0 0 0.5
  * its word alone. (Stakes: a target, Pierre's `Conflict`, the owner's pick on 2026-12-09.)
  */
 export const QUESTION_BADGE_ICONS: Record<'goal' | 'stakes' | 'stopped' | 'holdsUp', QuestionIconName | null> = {
-  goal: 'Flag',
-  stakes: 'Conflict',
+  goal: "旗帜",
+  stakes: "冲突",
   stopped: 'WarningOctogonFill',
-  holdsUp: 'Waiting',
+  holdsUp: "等待中",
 };
 
 /** A fact label, either flat (Ledger) or on a raised badge. */
@@ -122,17 +122,17 @@ export function QuestionRidesOn({
         : 'grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 @max-[30rem]/qcard:grid-cols-[minmax(0,1fr)] @max-[30rem]/qcard:gap-y-2.5'}`}
       data-question-group="rides-on"
     >
-      {question.goal && <Row flat={flat} part="goal" icon={QUESTION_BADGE_ICONS.goal} tone="primary" word="Goal">{inline(question.goal)}</Row>}
+      {question.goal && <Row flat={flat} part="goal" icon={QUESTION_BADGE_ICONS.goal} tone="primary" word={"目标"}>{inline(question.goal)}</Row>}
       {question.stakes && (
-        <Row flat={flat} part="stakes" icon={QUESTION_BADGE_ICONS.stakes} word="Stakes" id={stakesId} after={irreversible}>
+        <Row flat={flat} part="stakes" icon={QUESTION_BADGE_ICONS.stakes} word={"利害关系"} id={stakesId} after={irreversible}>
           {inline(question.stakes)}
         </Row>
       )}
       {question.waits?.stopped && (
-        <Row flat={flat} part="stopped" icon={QUESTION_BADGE_ICONS.stopped} tone="warning" word="Stopped">{inline(question.waits.stopped)}</Row>
+        <Row flat={flat} part="stopped" icon={QUESTION_BADGE_ICONS.stopped} tone="warning" word={"已停止"}>{inline(question.waits.stopped)}</Row>
       )}
       {question.waits?.holdsUp && (
-        <Row flat={flat} part="holds-up" icon={QUESTION_BADGE_ICONS.holdsUp} tone="warning" word="Holds up">{inline(question.waits.holdsUp.join('; '))}</Row>
+        <Row flat={flat} part="holds-up" icon={QUESTION_BADGE_ICONS.holdsUp} tone="warning" word={"阻碍事项"}>{inline(question.waits.holdsUp.join('; '))}</Row>
       )}
     </div>
   );
@@ -153,11 +153,11 @@ export function QuestionWhyLine({ why, inline, id, label }: { why: string; inlin
   return (
     <p id={id} className="m-0 flex items-start gap-2 text-[12.5px] leading-[1.45] text-muted-foreground" data-question-part="why">
       <span className="inline-flex h-[18px] w-3 shrink-0 items-center" aria-hidden="true">
-        <QuestionIcon name="Bulb" size={12} />
+        <QuestionIcon name={"灯泡"} size={12} />
       </span>
       {/* The reason's own words set the direction; the label (or the spoken "Why:") has a `dir` of its own, which keeps it out. */}
       <span className="min-w-0" dir="auto">
-        {label ? <><span className="font-medium text-foreground/80" dir="auto">{label}</span>{' '}</> : <span className="sr-only" dir="auto">Why: </span>}
+        {label ? <><span className="font-medium text-foreground/80" dir="auto">{label}</span>{' '}</> : <span className="sr-only" dir="auto">原因： </span>}
         {inline(why)}
       </span>
     </p>
@@ -167,7 +167,7 @@ export function QuestionWhyLine({ why, inline, id, label }: { why: string; inlin
 /** Group 3: "Based on", then what the card rests on (the previews, the Details fold); never the context. */
 export const QuestionBasedOn = ({ children, caption = true }: { children: React.ReactNode; caption?: boolean }) => (
   <div className="mt-3" data-question-group="based-on">
-    {caption && <QuestionGroupCaption part="based-on">Based on</QuestionGroupCaption>}
+    {caption && <QuestionGroupCaption part="based-on">依据</QuestionGroupCaption>}
     {children}
   </div>
 );
@@ -195,7 +195,7 @@ export function QuestionDetailsFold({ details, renderBody }: { details: Question
         </span>
         {/* The agent's summary sets the direction; the spoken "Details:" has a `dir` of its own, which keeps it out. */}
         <span className="min-w-0" dir="auto">
-          <span className="sr-only" dir="auto">Details: </span>
+          <span className="sr-only" dir="auto">详情： </span>
           {plainReason(details.summary)}
         </span>
         <span className="-ml-2 inline-flex h-5 shrink-0 items-center">

@@ -8,24 +8,24 @@
  * new word still fills it.
  */
 export const STAR_ASK_WORDS = {
-  title: 'Would you star Plannotator?',
-  body: 'It’s free and open source. A star helps more people find it, and helps us keep it going.',
-  notNow: 'Not now',
-  star: 'Star on GitHub',
-  starring: 'Starring…',
+  title: "愿意给 Plannotator 点个 Star 吗？",
+  body: "Plannotator 免费且开源。点个 Star 能让更多人发现它，也能支持我们持续维护。",
+  notNow: "暂不查看",
+  star: "在 GitHub 上点 Star",
+  starring: "正在点 Star…",
   /** gh starred it. */
-  starred: 'Starred. Thank you!',
+  starred: "已点 Star，谢谢！",
   /** The link opened GitHub in a new tab (no gh, or gh could not check). */
-  opened: 'Thank you! GitHub is open in a new tab.',
+  opened: "谢谢！已在新标签页中打开 GitHub。",
   /** gh could not star it on the click (a token not allowed to star, the network): the link follows. */
-  failed: 'Couldn’t star it from here.',
-  openGitHub: 'Open GitHub',
-  close: 'Close',
+  failed: "无法在此处点 Star。",
+  openGitHub: "打开 GitHub",
+  close: "关闭",
   art: {
-    label: 'plannotator · open source',
-    ask: 'a small ask',
+    label: "plannotator · 开源",
+    ask: "一个小请求",
     after: 'decided · recorded',
-    big: 'star it?',
+    big: "点个 Star 吗？",
     bigAfter: 'starred.',
   },
 } as const;

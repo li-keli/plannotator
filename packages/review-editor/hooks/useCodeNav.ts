@@ -25,7 +25,7 @@ export function useCodeNav() {
         body: JSON.stringify(request),
         signal: controller.signal,
       });
-      if (!res.ok) throw new Error('Failed');
+      if (!res.ok) throw new Error("失败");
       const data: CodeNavResponse = await res.json();
       setResult(data);
     } catch (err) {

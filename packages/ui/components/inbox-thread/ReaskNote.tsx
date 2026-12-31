@@ -18,7 +18,7 @@ export function ReaskNote({ message, agent, picks }: { message: InboxMessageWire
         <span>{reaskNoteSentence(agent, asked, picks, actions)}</span>
       </p>
       <details className="ib-reask-d">
-        <summary data-fold-row="">What {agent} was sent<FoldChev /></summary>
+        <summary data-fold-row="">已发送的 {agent} 内容<FoldChev /></summary>
         <pre>{message.body}</pre>
       </details>
     </div>

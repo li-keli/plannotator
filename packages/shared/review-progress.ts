@@ -209,10 +209,10 @@ export async function handleReviewProgress(input: {
   body?: unknown;
   platformViewed?: string[];
 }): Promise<{ status: number; body: object }> {
-  if (input.method !== "GET" && input.method !== "POST") return { status: 405, body: { error: "Method not allowed" } };
+  if (input.method !== "GET" && input.method !== "POST") return { status: 405, body: { error: "不允许此请求方法" } };
   const snapshot = await input.progress;
   if (!input.snapshotId || input.snapshotId !== input.currentSnapshotId() || input.progress !== input.currentProgress()) {
-    return { status: 409, body: { error: "Review snapshot changed" } };
+    return { status: 409, body: { error: "审阅快照已变更" } };
   }
   if (!snapshot) return { status: 200, body: { available: false } };
   if (input.method === "GET") {
@@ -220,13 +220,13 @@ export async function handleReviewProgress(input: {
   }
   const body = input.body as { key?: unknown; changes?: unknown } | null;
   if (body?.key !== snapshot.key || !validReviewProgressChanges(body?.changes, snapshot)) {
-    return { status: 400, body: { error: "Invalid viewed-file update" } };
+    return { status: 400, body: { error: "文件已看状态更新无效" } };
   }
   try {
     saveReviewProgress(snapshot, body.changes);
     return { status: 200, body: { ok: true } };
   } catch (error) {
     console.error("[plannotator] Could not save review progress:", error);
-    return { status: 500, body: { error: "Could not save review progress" } };
+    return { status: 500, body: { error: "无法保存审阅进度" } };
   }
 }

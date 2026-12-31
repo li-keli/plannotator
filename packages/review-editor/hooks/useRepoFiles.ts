@@ -92,7 +92,7 @@ export function useRepoFiles({
         if (!response.ok && !('available' in body)) return { error: (body as { error?: string }).error ?? `HTTP ${response.status}` };
         return body;
       } catch (error) {
-        return { error: error instanceof Error ? error.message : 'The repository could not be listed.' };
+        return { error: error instanceof Error ? error.message : "无法列出仓库内容。" };
       }
     },
     [fetchImpl, filterQuery],
@@ -211,7 +211,7 @@ export function useRepoFiles({
         pending.delete(dir);
         if (seq !== requestSeq.current || signal?.aborted || !body) return;
         if ('error' in body || !body.available || !body.entries) {
-          if (filterKey) setState({ status: 'error', message: 'Could not filter repository files.' });
+          if (filterKey) setState({ status: 'error', message: "无法筛选仓库文件。" });
           return;
         }
         setState((latest) => {

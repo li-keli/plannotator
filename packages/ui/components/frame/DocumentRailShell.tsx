@@ -140,7 +140,7 @@ export function DocumentRailShell({
             className="z-[55] hidden md:flex"
             side="left"
             onCollapse={() => rail.setRailOpen(false)}
-            label="Collapse rail"
+            label={"折叠侧栏"}
             keyboard={{
               value: tocResize.width,
               min: RAIL_WIDTH.minWidth,

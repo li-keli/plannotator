@@ -54,7 +54,7 @@ function inboxAddress(dataDir: string): InboxAddress | null {
   }
 }
 
-const NO_INBOX = { status: 503, json: { error: "The Plannotator Inbox is not running, so no agent can be reached from this review.", code: "inbox_off" } };
+const NO_INBOX = { status: 503, json: { error: "Plannotator 收件箱未运行，因此无法从此次审阅联系任何智能体。", code: "inbox_off" } };
 
 const INBOX_LIVE_PATHS = /^\/api\/live\/(state|agents|send|events|reply\/[A-Za-z0-9_]+|resolve\/[A-Za-z0-9_]+|send-now\/[A-Za-z0-9_]+|take-back\/[A-Za-z0-9_]+)$/;
 
@@ -74,7 +74,7 @@ export async function handleReviewLiveRequest(request: ReviewLiveRequest, contex
     if (!inbox) return NO_INBOX;
     try {
       const response = await doFetch(`${inbox.base}${path}`, { ...init, signal: request.signal });
-      return { status: response.status, json: await response.json().catch(() => ({ error: "The Inbox answered something unreadable." })) };
+      return { status: response.status, json: await response.json().catch(() => ({ error: "无法解析收件箱返回的内容。" })) };
     } catch {
       return NO_INBOX;
     }
@@ -83,7 +83,7 @@ export async function handleReviewLiveRequest(request: ReviewLiveRequest, contex
     relay(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, serverSession: inbox?.serverSession }) });
 
   if (route === "state") {
-    if (request.method !== "GET") return { status: 405, json: { error: "Use GET." } };
+    if (request.method !== "GET") return { status: 405, json: { error: "请使用 GET。" } };
     const base = { review, launched_by: context.launchedBy };
     if (!inbox) return { status: 200, json: { ...base, inbox: false, thread: null, messages: [] } };
     if (!review || !projectPath) return { status: 200, json: { ...base, inbox: true, thread: null, messages: [] } };
@@ -95,7 +95,7 @@ export async function handleReviewLiveRequest(request: ReviewLiveRequest, contex
     return { status: 200, json: { ...base, inbox: true, ...(answer.json as Record<string, unknown>), thread_url: threadUrl } };
   }
   if (route === "agents") {
-    if (request.method !== "GET") return { status: 405, json: { error: "Use GET." } };
+    if (request.method !== "GET") return { status: 405, json: { error: "请使用 GET。" } };
     const answer = await relay("/api/inbox/sessions");
     if (!("json" in answer) || answer.status !== 200) return answer;
     const projects = ((answer.json as { projects?: { project: { name: string; root: string }; sessions: { host: string; session: string; label?: string; busy?: boolean }[] }[] }).projects ?? []);
@@ -105,20 +105,20 @@ export async function handleReviewLiveRequest(request: ReviewLiveRequest, contex
     return { status: 200, json: { agents, launched_by: context.launchedBy } };
   }
   if (route === "events") {
-    if (request.method !== "GET") return { status: 405, json: { error: "Use GET." } };
+    if (request.method !== "GET") return { status: 405, json: { error: "请使用 GET。" } };
     if (!inbox) return NO_INBOX;
     try {
       const response = await doFetch(`${inbox.base}/api/inbox/events`, { signal: request.signal, headers: { Accept: "text/event-stream" } });
-      if (!response.ok || !response.body) return { status: response.status || 502, json: { error: "The Inbox's stream is not open." } };
+      if (!response.ok || !response.body) return { status: response.status || 502, json: { error: "收件箱的数据流未打开。" } };
       return { status: 200, stream: response.body };
     } catch {
       return NO_INBOX;
     }
   }
-  if (request.method !== "POST") return { status: 405, json: { error: "Use POST." } };
+  if (request.method !== "POST") return { status: 405, json: { error: "请使用 POST。" } };
   const body = await request.readJson();
   if (route === "send") {
-    if (!review || !projectPath) return { status: 409, json: { error: "This review has no branch or pull request to keep its threads on.", code: "review_unkeyed" } };
+    if (!review || !projectPath) return { status: 409, json: { error: "此次审阅没有可用于保存讨论串的分支或拉取请求。", code: "review_unkeyed" } };
     return post("/api/inbox/review-threads/send", { ...body, project_path: projectPath, review, ...(body.to === undefined && context.launchedBy ? { to: context.launchedBy } : {}) });
   }
   const [kind, id] = route.split("/") as [string, string];
@@ -144,7 +144,9 @@ export function reviewLiveSessionOf(env: Record<string, string | undefined>): Re
 export function reviewLiveDecisionWords(result: { approved: boolean; feedback: string; exit?: boolean }): string | null {
   if (result.exit) return null;
   const feedback = result.feedback.trim();
-  if (result.approved) return feedback ? `I approved the review, with notes:\n\n${feedback}` : "I approved the review.";
+  if (result.approved) return feedback ? `我已批准此次审阅，并附上以下说明：
+
+${feedback}` : "我已批准此次审阅。";
   return feedback || null;
 }
 

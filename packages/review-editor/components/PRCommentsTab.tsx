@@ -22,7 +22,7 @@ const HIDE_BOTS_KEY = 'plannotator-pr-hide-bots';
 function BotTag() {
   return (
     <span className="shrink-0 text-xs font-semibold px-1 py-px rounded bg-muted text-muted-foreground/70">
-      bot
+      机器人
     </span>
   );
 }
@@ -60,10 +60,10 @@ type TimelineEntry =
   | { kind: 'thread'; data: PRReviewThread };
 
 const REVIEW_STATE_STYLES: Record<string, { bg: string; text: string; label: string }> = {
-  APPROVED: { bg: 'bg-success/15', text: 'text-success', label: 'Approved' },
-  CHANGES_REQUESTED: { bg: 'bg-destructive/15', text: 'text-destructive', label: 'Changes Requested' },
-  COMMENTED: { bg: 'bg-muted', text: 'text-muted-foreground', label: 'Commented' },
-  DISMISSED: { bg: 'bg-muted', text: 'text-muted-foreground/60', label: 'Dismissed' },
+  APPROVED: { bg: 'bg-success/15', text: 'text-success', label: "已批准" },
+  CHANGES_REQUESTED: { bg: 'bg-destructive/15', text: 'text-destructive', label: "已要求修改" },
+  COMMENTED: { bg: 'bg-muted', text: 'text-muted-foreground', label: "已评论" },
+  DISMISSED: { bg: 'bg-muted', text: 'text-muted-foreground/60', label: "已关闭" },
 };
 
 // ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ function formatRelativeTime(iso: string): string {
   const minutes = Math.floor(diff / 60000);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
-  if (minutes < 1) return 'just now';
+  if (minutes < 1) return "刚刚";
   if (minutes < 60) return `${minutes}m ago`;
   if (hours < 24) return `${hours}h ago`;
   if (days < 30) return `${days}d ago`;
@@ -301,7 +301,7 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
   if (baseTimeline.length === 0) {
     return (
       <PanelEmptyState>
-        <p>No comments on this PR yet.</p>
+        <p>此 PR 暂无评论。</p>
       </PanelEmptyState>
     );
   }
@@ -329,13 +329,13 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Search comments..."
+            placeholder={"搜索评论…"}
             className="w-full h-7 pl-8 pr-20 bg-muted rounded-md text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
           <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
             {searchQuery.trim() && (
               <span className="text-xs text-muted-foreground tabular-nums">
-                {filteredTimeline.length} of {baseTimeline.length}
+                {filteredTimeline.length} / {baseTimeline.length}
               </span>
             )}
             {searchQuery && (
@@ -358,14 +358,14 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 h-7 px-2 text-xs rounded-md bg-muted text-muted-foreground hover:text-foreground transition-colors data-popup-open:bg-background data-popup-open:text-foreground data-popup-open:shadow-sm"
-                  title="Filter comments"
+                  title={"筛选评论"}
                 />
               }
             >
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h18M6 12h12M10 19h4" />
                 </svg>
-                Filters
+                筛选条件
                 {activeFilterCount > 0 && (
                   <span className="ml-0.5 inline-flex items-center justify-center min-w-3.5 h-3.5 px-1 rounded-full bg-primary/20 text-primary text-xs font-semibold tabular-nums">
                     {activeFilterCount}
@@ -379,25 +379,25 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
               <Popover.Positioner align="start" sideOffset={6} className="z-50">
                 <Popover.Popup className="w-56 bg-popover text-popover-foreground border border-border rounded-lg shadow-lg origin-[var(--transform-origin)] transition-opacity ease-out data-starting-style:opacity-0 data-ending-style:opacity-0">
                 <div className="p-2 space-y-1">
-                  <div className="text-xs text-muted-foreground/70 px-1">Show</div>
+                  <div className="text-xs text-muted-foreground/70 px-1">将</div>
                   {hasBots && (
-                    <FilterSwitch label="Bot comments" checked={!hideBots} onChange={toggleHideBots} />
+                    <FilterSwitch label={"机器人评论"} checked={!hideBots} onChange={toggleHideBots} />
                   )}
-                  <FilterSwitch label="Resolved threads" checked={!hideResolved} onChange={() => setHideResolved((v) => !v)} />
-                  <FilterSwitch label="Outdated threads" checked={!hideOutdated} onChange={() => setHideOutdated((v) => !v)} />
+                  <FilterSwitch label={"已解决的讨论串"} checked={!hideResolved} onChange={() => setHideResolved((v) => !v)} />
+                  <FilterSwitch label={"已过时的讨论串"} checked={!hideOutdated} onChange={() => setHideOutdated((v) => !v)} />
 
                   {humanAuthors.length > 0 && (
                     <>
                       <div className="border-t border-border/50 my-1" />
                       <div className="flex items-center justify-between px-1">
-                        <span className="text-xs text-muted-foreground/70">Authors</span>
+                        <span className="text-xs text-muted-foreground/70">作者</span>
                         <div className="flex items-center gap-1.5 text-xs">
                           <button
                             type="button"
                             onClick={() => setExcludedAuthors(new Set())}
                             className="text-primary hover:underline"
                           >
-                            All
+                            全部
                           </button>
                           <span className="text-muted-foreground/30">·</span>
                           <button
@@ -405,7 +405,7 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
                             onClick={() => setExcludedAuthors(new Set(humanAuthors))}
                             className="text-primary hover:underline"
                           >
-                            None
+                            全不选
                           </button>
                         </div>
                       </div>
@@ -413,7 +413,7 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
                         {humanAuthors.map((author) => (
                           <FilterSwitch
                             key={author}
-                            label={author === platformUser ? `${author} (you)` : author}
+                            label={author === platformUser ? `${author}（你）` : author}
                             checked={!excludedAuthors.has(author)}
                             onChange={() => setExcludedAuthors((prev) => {
                               const next = new Set(prev);
@@ -437,12 +437,12 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
               onClick={() => setSortNewestFirst((v) => !v)}
               className="h-7 px-2 inline-flex items-center text-xs rounded-md bg-muted text-muted-foreground hover:text-foreground transition-colors"
             >
-              {sortNewestFirst ? 'Newest' : 'Oldest'}
+              {sortNewestFirst ? "最新优先" : "最早优先"}
             </button>
             <button
               onClick={() => allCollapsed ? expandAll() : collapseAll()}
               className="h-7 w-7 inline-flex items-center justify-center rounded-md bg-muted text-muted-foreground hover:text-foreground transition-colors"
-              title={allCollapsed ? 'Expand all' : 'Collapse all'}
+              title={allCollapsed ? "全部展开" : "全部折叠"}
             >
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d={allCollapsed ? 'M4 6h16M4 12h16M4 18h16' : 'M4 14h16M4 10h16'} />
@@ -458,9 +458,9 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
         <div className="space-y-3 max-w-2xl">
         {displayTimeline.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-xs text-muted-foreground mb-2">No comments match your filters.</p>
+            <p className="text-xs text-muted-foreground mb-2">没有符合筛选条件的评论。</p>
             <button onClick={clearFilters} className="text-xs text-primary hover:underline">
-              Clear filters
+              清除筛选条件
             </button>
           </div>
         ) : (
@@ -510,7 +510,7 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
                   <Avatar src={getEntryAvatar(entry)} name={entry.data.author} />
                   <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1 basis-36">
                     <span className="text-[13px] font-semibold text-foreground truncate shrink-0 max-w-full">
-                      {entry.data.author || 'unknown'}
+                      {entry.data.author || "未知"}
                     </span>
                     {entry.data.isBot && (
                       <BotTag />
@@ -558,7 +558,7 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
       {annotating && (
         <CommentPopover
           anchorEl={annotating.anchorEl}
-          contextText={annotating.body ? annotating.body.slice(0, 80) : `comment by ${annotating.author}`}
+          contextText={annotating.body ? annotating.body.slice(0, 80) : `${annotating.author} 的评论`}
           isGlobal={false}
           allowImages={false}
           onSubmit={(text) => {
@@ -567,7 +567,7 @@ export const PRCommentsTab: React.FC<PRCommentsTabProps> = React.memo(({ context
           }}
           onClose={() => setAnnotating(null)}
           onAskAI={onAskAIForComment}
-          askAIContext={{ kind: 'selection', label: 'PR comment', text: annotating.body }}
+          askAIContext={{ kind: 'selection', label: "PR 评论", text: annotating.body }}
         />
       )}
     </div>
@@ -621,19 +621,19 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
         <Avatar src={first.avatarUrl} name={first.author} />
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1 basis-36">
           <span className={`text-[13px] font-semibold truncate shrink-0 max-w-full ${thread.isResolved ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
-            {first.author || 'unknown'}
+            {first.author || "未知"}
           </span>
           {first.isBot && (
             <BotTag />
           )}
           {thread.isOutdated && (
             <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-warning/15 text-warning flex-shrink-0">
-              Outdated
+              已过时
             </span>
           )}
           {thread.isResolved && (
             <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-success/15 text-success flex-shrink-0">
-              Resolved
+              已解决
             </span>
           )}
           {thread.path && (
@@ -645,7 +645,7 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
         <div className="flex items-center gap-2 flex-shrink-0 ml-auto">
           {replies.length > 0 && (
             <span className="text-xs text-muted-foreground">
-              {replies.length} repl{replies.length === 1 ? 'y' : 'ies'}
+              {replies.length} 回复{replies.length === 1 ? 'y' : 'ies'}
             </span>
           )}
           <span className="text-xs text-muted-foreground">
@@ -693,7 +693,7 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
               onClick={(e) => { e.stopPropagation(); setIsExpanded(true); }}
               className="mt-1 text-xs text-primary/70 hover:text-primary transition-colors"
             >
-              Show full comment{replies.length > 0 ? ` + ${replies.length} repl${replies.length === 1 ? 'y' : 'ies'}` : ''}
+              显示完整评论{replies.length > 0 ? ` + ${replies.length} 条回复${replies.length === 1 ? 'y' : 'ies'}` : ''}
             </button>
           )}
 
@@ -739,8 +739,8 @@ function ThreadCard({ thread, isSelected, isCollapsed, onSelect, onToggleCollaps
  * With no PR loaded, the link's text guesses as it always did.
  */
 export function commentLinkLabel(platform: Platform | undefined, url: string): string {
-  if (platform) return `View on ${getPlatformLabel({ platform })}`;
-  return url.includes('gitlab') ? 'View on GitLab' : url.includes('bitbucket.org') ? 'View on Bitbucket' : 'View on GitHub';
+  if (platform) return `在 ${getPlatformLabel({ platform })} 上查看`;
+  return url.includes('gitlab') ? "在 GitLab 上查看" : url.includes('bitbucket.org') ? "在 Bitbucket 上查看" : "在 GitHub 上查看";
 }
 
 function PRCommentLinkActions({ url, body, commentId, author, onAnnotate, platform }: {
@@ -764,7 +764,7 @@ function PRCommentLinkActions({ url, body, commentId, author, onAnnotate, platfo
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4z" />
           </svg>
-          Annotate
+          批注
         </button>
       )}
       {url && (
@@ -781,7 +781,7 @@ function PRCommentLinkActions({ url, body, commentId, author, onAnnotate, platfo
           {commentLinkLabel(platform, url)}
         </a>
       )}
-      <CopyButton text={body} variant="inline" label="Copy" />
+      <CopyButton text={body} variant="inline" label={"复制"} />
     </div>
   );
 }

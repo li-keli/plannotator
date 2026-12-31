@@ -383,7 +383,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
         const hunks = recoverDirtySessionHunks(session);
         if (hunks.length > 0) {
           const keep = window.confirm(
-            `The file view changed and ended your edit session on ${session.filePath}. Keep your changes there as suggestions?`,
+            `文件视图已变更，你对 ${session.filePath} 的编辑会话已结束。要将其中的变更保留为建议吗？`,
           );
           if (keep) onAddSuggestionsRef.current?.(session.filePath, hunks);
         }
@@ -463,7 +463,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
     if (current) {
       if (current.dirty) {
         const proceed = window.confirm(
-          `Finish editing ${current.filePath} first? Your changes there will become suggestions.`,
+          `先完成对 ${current.filePath} 的编辑吗？其中的变更将转为建议。`,
         );
         if (!proceed) return;
         endSession(false);
@@ -475,7 +475,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
     const file = itemIdToFileRef.current.get(itemId);
     if (!file) return;
     if (file.status === 'deleted') {
-      markUnavailable(file.path, 'Deleted files have no content to edit');
+      markUnavailable(file.path, "已删除的文件没有可编辑的内容");
       refreshItem(itemId);
       return;
     }
@@ -485,7 +485,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       try {
         await loadPierreEdit();
       } catch {
-        markUnavailable(file.path, 'Editor failed to load');
+        markUnavailable(file.path, "编辑器加载失败");
         refreshItem(itemId);
         return;
       }
@@ -506,7 +506,7 @@ export function useEditSession(params: UseEditSessionParams): EditSessionApi {
       try {
         pristine = cloneFileDiff(item.fileDiff);
       } catch {
-        markUnavailable(file.path, 'This diff cannot be edited');
+        markUnavailable(file.path, "此差异不可编辑");
         refreshItem(itemId);
         return;
       }

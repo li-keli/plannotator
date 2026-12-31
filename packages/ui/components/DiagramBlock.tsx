@@ -43,8 +43,8 @@ const RETRY_EPOCHS: Record<DiagramKind, ReturnType<typeof createRuntimeRetryEpoc
 };
 
 /** The pop-out's title and the heading of the panel shown when a diagram cannot be drawn (a Mermaid fence may be drawn by Pele, so it names no engine). */
-const POPOUT_TITLES: Record<DiagramKind, string> = { mermaid: 'Diagram', graphviz: 'Graphviz diagram', excalidraw: 'Diagram' };
-const ERROR_TITLES: Record<DiagramKind, string> = { mermaid: 'Diagram error', graphviz: 'Graphviz Error', excalidraw: 'Diagram error' };
+const POPOUT_TITLES: Record<DiagramKind, string> = { mermaid: "图表", graphviz: "Graphviz 图表", excalidraw: "图表" };
+const ERROR_TITLES: Record<DiagramKind, string> = { mermaid: "图表错误", graphviz: "Graphviz 错误", excalidraw: "图表错误" };
 
 /** The diagram kind an anchor's family belongs to: a comment is only ever claimed by a block of its own kind. */
 const familyKind = (family: string | undefined): DiagramKind => (family === 'graphviz' ? 'graphviz' : family === 'excalidraw' ? 'excalidraw' : 'mermaid');
@@ -79,14 +79,14 @@ const CopySourceButton: React.FC<{ source: string }> = ({ source }) => {
     const timer = setTimeout(() => setCopied(false), 1500);
     return () => clearTimeout(timer);
   }, [copied]);
-  const label = copied ? 'Copied' : 'Copy source';
+  const label = copied ? "已复制" : "复制源码";
   return (
     <button
       type="button"
       onClick={() => void copyTextToClipboard(source).then((ok) => ok && setCopied(true))}
       className={ICON_BUTTON}
       title={label}
-      aria-label="Copy source"
+      aria-label={"复制源码"}
     >
       {copied ? (
         <svg className="w-4 h-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -398,9 +398,9 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
                   type="button"
                   onClick={() => RETRY_EPOCHS[kind].bump()}
                   className="ml-auto rounded-md border border-destructive/30 px-2 py-0.5 text-xs text-destructive hover:bg-destructive/10"
-                  title="Retry loading the diagram renderer"
+                  title={"重新加载图表渲染器"}
                 >
-                  Retry
+                  重试
                 </button>
               )}
             </div>
@@ -445,8 +445,8 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
               type="button"
               onClick={() => setShowSource(true)}
               className={ICON_BUTTON}
-              title="Show source"
-              aria-label="Show source"
+              title={"显示源码"}
+              aria-label={"显示源码"}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
@@ -456,8 +456,8 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
               type="button"
               onClick={() => setIsExpanded(true)}
               className={ICON_BUTTON}
-              title="Expand diagram"
-              aria-label="Expand diagram"
+              title={"展开图表"}
+              aria-label={"展开图表"}
               data-diagram-expand=""
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -474,8 +474,8 @@ export const DiagramBlock: React.FC<DiagramBlockProps & { kind: DiagramKind }> =
                 type="button"
                 onClick={() => setShowSource(false)}
                 className={ICON_BUTTON}
-                title="Show diagram"
-                aria-label="Show diagram"
+                title={"显示图表"}
+                aria-label={"显示图表"}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />

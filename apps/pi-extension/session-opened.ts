@@ -15,13 +15,14 @@ import { isRemoteSession } from "./server/network.ts";
 export function sessionOpenedMessage(label: string, url: string): string {
 	const intent = resolveBrowserIntent(process.env);
 	const tail = intent.kind === "none"
-		? ` ${browserNoneReason(intent)} You can keep chatting while it runs.`
-		: " You can keep chatting while it runs.";
+		? ` ${browserNoneReason(intent)} 审阅期间可继续聊天。`
+		: " 审阅期间可继续聊天。";
 	// The link ends its line: a terminal links up to the next space, so a `.` after it would be part of the link.
-	if (!isRemoteSession()) return `${label} at ${url}\n${tail.trimStart()}`;
+	if (!isRemoteSession()) return `${label}：${url}
+${tail.trimStart()}`;
 	// A non-local advertised URL (a tailnet host, a reverse-proxy origin) is
 	// directly reachable, so the port-forwarding advice would be wrong.
 	return !isLocalOnlyAdvertisedUrl(url)
-		? `${label} — open ${url} on your device.${tail}`
-		: `${label} — open ${url} on your local machine (forward the port if needed).${tail}`;
+		? `${label} — 请在你的设备上打开 ${url}。${tail}`
+		: `${label} — 请在本机打开 ${url}（必要时请转发端口）。${tail}`;
 }

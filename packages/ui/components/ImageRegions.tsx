@@ -102,7 +102,7 @@ export const RegionCardInfo: React.FC<{ region: ImageRegion; thumbSrc?: string |
       <div className="truncate">{imageRegionFileName(region.src)}</div>
       <div className="truncate">
         {imageRegionSize(region)}
-        {region.sourceLine !== null && <> · line {region.sourceLine}</>}
+        {region.sourceLine !== null && <> · 行 {region.sourceLine}</>}
       </div>
     </div>
   </div>
@@ -330,7 +330,7 @@ export const ImageCommentTools: React.FC<{
       {canDraw && (
         <button type="button" data-region-tool="" aria-pressed={on} onClick={onToggle} className={`${round(on)} px-4`}>
           <CommentPinIcon size={size} />
-          Comment
+          评论
         </button>
       )}
     </>

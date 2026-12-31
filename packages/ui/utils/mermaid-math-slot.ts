@@ -43,7 +43,7 @@ export function hasMermaidMath(source: string): boolean {
 
 /** Thrown when Mermaid asks for KaTeX while the math slot is still empty. */
 export const MERMAID_MATH_SLOT_EMPTY_MESSAGE =
-  'Math label: no math renderer is registered (the mathRendererLoader did not resolve before the diagram rendered)';
+  "数学标签：未注册数学渲染器（图表渲染前，mathRendererLoader 未完成加载）";
 
 const slotRenderer: MathRenderer = {
   renderToString(tex, options) {

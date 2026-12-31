@@ -134,15 +134,15 @@ export function validateReplyTarget(
 ): string | null {
   if (inReplyTo === undefined || inReplyTo === null) return null;
   if (typeof inReplyTo !== "string" || inReplyTo.length === 0) {
-    return 'invalid "inReplyTo": must be the id of an existing annotation';
+    return "“inReplyTo”无效：必须是现有批注的 ID";
   }
   if (inReplyTo === id) {
-    return 'invalid "inReplyTo": an annotation cannot reply to itself';
+    return "“inReplyTo”无效：批注不能回复自身";
   }
   const byId = new Map<string, ThreadableAnnotation>();
   for (const item of all) byId.set(item.id, item);
   if (!byId.has(inReplyTo)) {
-    return `invalid "inReplyTo": no annotation with id "${inReplyTo}"`;
+    return `“inReplyTo”无效：找不到 ID 为“${inReplyTo}”的批注`;
   }
   // Would the target's own chain lead back to `id`? Then the write would
   // create a cycle.
@@ -150,7 +150,7 @@ export function validateReplyTarget(
   let current: ThreadableAnnotation | undefined = byId.get(inReplyTo);
   while (current) {
     if (current.id === id) {
-      return 'invalid "inReplyTo": the reply chain would form a cycle';
+      return "“inReplyTo”无效：回复链会形成循环";
     }
     if (seen.has(current.id)) break; // pre-existing cycle elsewhere; not ours to close
     seen.add(current.id);

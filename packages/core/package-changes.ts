@@ -314,7 +314,7 @@ function readSides<T>(file: PackageSourceFile, read: (text: string) => T | strin
   const one = (text: PackageFileSide): T | string | null => {
     if (text == null) return null;
     if (isUnreadable(text)) return text.unreadable;
-    if (text.length > MAX_FILE_CHARS) return "larger than 32 MB";
+    if (text.length > MAX_FILE_CHARS) return "超过 32 MB";
     if (text.trim() === "") return null;
     return read(text);
   };
@@ -470,9 +470,9 @@ export function analyzePackageChanges(files: readonly PackageSourceFile[]): Pack
       // Without it every package would read as indirect: say so instead.
       const companion = eco.manifestNames.map((n) => byPath.get(joinPath(lock.dir, n))).find((f) => f && (f.old != null || f.new != null));
       const sides = companion ? readSides(companion, (text) => eco.readManifest(text)) : null;
-      const bad = !sides ? "no manifest beside it" : typeof sides.old === "string" ? sides.old : typeof sides.new === "string" ? sides.new : null;
+      const bad = !sides ? "同目录下没有清单文件" : typeof sides.old === "string" ? sides.old : typeof sides.new === "string" ? sides.new : null;
       if (bad !== null || !sides) {
-        if (mine.length === 0) cards.push(errorCard(lock.file, "lockfile", eco, "new", bad ?? "no manifest beside it"));
+        if (mine.length === 0) cards.push(errorCard(lock.file, "lockfile", eco, "new", bad ?? "同目录下没有清单文件"));
         continue;
       }
       const o = (sides.old ?? new Map()) as PackageDepTable;

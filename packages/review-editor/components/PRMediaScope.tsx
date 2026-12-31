@@ -46,7 +46,7 @@ export function PRMediaScope({ children }: { children: React.ReactNode }): React
           if (img.closest('a') !== null) img.classList.remove('cursor-zoom-in');
           continue;
         }
-        const label = artifact ? `Open ${artifact.name} in Artifacts` : `View ${img.alt || 'picture'} larger`;
+        const label = artifact ? `在产物中打开 ${artifact.name}` : `放大查看 ${img.alt || 'picture'}`;
         img.setAttribute(MEDIA_ATTR, artifact ? 'artifact' : 'zoom');
         if (artifact) img.setAttribute(ARTIFACT_ID_ATTR, artifact.id);
         else img.removeAttribute(ARTIFACT_ID_ATTR);

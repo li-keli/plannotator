@@ -1306,20 +1306,20 @@ export async function startReviewServer(options: {
 	async function getCallFlow(url: URL): Promise<CallFlowResponse> {
 		const requestedSnapshot = url.searchParams.get("snapshot");
 		if (!requestedSnapshot || requestedSnapshot !== currentSnapshotId()) {
-			return { status: "stale", reason: "snapshot-mismatch", message: "The review changed before call flow could start. Refresh and try again." };
+			return { status: "stale", reason: "snapshot-mismatch", message: "调用流程启动前，审阅内容已发生变化。请刷新后重试。" };
 		}
 		if (!callFlowEnabled()) {
-			return { status: "disabled", reason: "disabled", message: "Call flow is disabled in Settings → Reviews." };
+			return { status: "disabled", reason: "disabled", message: "调用流程已在“设置 → 审阅”中禁用。" };
 		}
 		if (workspace) {
-			return { status: "unsupported", reason: "workspace-unsupported", message: "Call flow does not yet support multi-repository workspace reviews." };
+			return { status: "unsupported", reason: "workspace-unsupported", message: "调用流程暂不支持多仓库工作区审阅。" };
 		}
 		const advert = await getCallFlowAdvert();
 		if (advert.state === "unsupported") {
 			return {
 				status: "unsupported",
 				reason: advert.reason ?? "view-unsupported",
-				message: advert.message ?? "Call flow is not available for this review view.",
+				message: advert.message ?? "当前审阅视图不支持调用流程。",
 			};
 		}
 
@@ -1329,15 +1329,15 @@ export async function startReviewServer(options: {
 		let prCommitPair: { from: string; to: string } | undefined;
 		if (isPRMode && prMeta) {
 			if (currentPRDiffScope === "layer" && layerPatchIncomplete) {
-				return { status: "unsupported", reason: "incomplete-patch", message: "Call flow is unavailable until the complete PR layer diff is available locally." };
+				return { status: "unsupported", reason: "incomplete-patch", message: "本地获取完整的 PR 层差异后，才能使用调用流程。" };
 			}
 			analysisCwd = await ensurePRCallFlowCwd() ?? undefined;
 			if (!analysisCwd) {
-				return { status: "unavailable", reason: "checkout-unavailable", message: "Call flow needs a local PR checkout, which is not ready." };
+				return { status: "unavailable", reason: "checkout-unavailable", message: "调用流程需要在本地检出 PR，目前尚未就绪。" };
 			}
 			if (currentPRDiffScope === "full-stack" && prMeta.defaultBranch) {
 				const baseRef = await resolvePRFullStackBaseRef(reviewRuntime, prMeta.defaultBranch, analysisCwd);
-				if (!baseRef) return { status: "unavailable", reason: "base-unavailable", message: "The full-stack base commit is unavailable locally." };
+				if (!baseRef) return { status: "unavailable", reason: "base-unavailable", message: "本地没有整个 PR 堆栈的基准提交。" };
 				analysisDiffType = "merge-base";
 				analysisBase = baseRef;
 			} else {
@@ -1349,12 +1349,12 @@ export async function startReviewServer(options: {
 				?? options.agentCwd
 				?? process.cwd();
 		}
-		if (!analysisCwd) return { status: "unavailable", reason: "checkout-unavailable", message: "Call flow requires a local Git checkout." };
+		if (!analysisCwd) return { status: "unavailable", reason: "checkout-unavailable", message: "调用流程需要本地检出的 Git 工作副本。" };
 
 		const baseline = pendingFingerprintCapture ? await pendingFingerprintCapture : currentFingerprint;
 		const before = await computeDiffFingerprint();
 		if (requestedSnapshot !== currentSnapshotId() || (baseline && before && baseline !== before)) {
-			return { status: "stale", reason: "snapshot-stale", message: "The files changed before call flow could start. Refresh the review first." };
+			return { status: "stale", reason: "snapshot-stale", message: "调用流程启动前，文件已发生变化。请先刷新审阅。" };
 		}
 		const analysisVcsType = isPRMode ? "git" : sessionVcsType ?? "git";
 		return callFlowService.analyze({
@@ -1401,7 +1401,7 @@ export async function startReviewServer(options: {
 			// would run the agent against the wrong revision or directory.
 			if (options.worktreePool && launchPrMeta && !options.worktreePool.resolve(launchPrMeta.url)) {
 				throw new Error(
-					"Local PR checkout unavailable — the agent can't run against the PR files. Retry shortly (the checkout may still be recovering).",
+					"本地检出的 PR 不可用，智能体无法处理 PR 文件。请稍后重试（本地工作副本可能仍在恢复中）。",
 				);
 			}
 			const cwd = resolveAgentCwd();
@@ -1518,7 +1518,7 @@ export async function startReviewServer(options: {
 				if (repairOf) {
 					const payload = guide.getFailedPayload(repairOf);
 					if (!payload) {
-						throw new Error("No captured output to repair for that job — run the guide again instead.");
+						throw new Error("未捕获到该任务的输出，无法修复。请重新生成导读。");
 					}
 					// Prefer the failed job's OWN engine, marker or not, when its
 					// binary is present on this machine: the failed job got far
@@ -1643,7 +1643,7 @@ export async function startReviewServer(options: {
 						workspace: workspacePrompt,
 					}, isCustomReview)
 				: buildAgentReviewUserMessage(launchPatch, launchDiffType as DiffType, userMessageOptions, launchPrMeta, isCustomReview);
-			const jobLabel = workspacePrompt ? "Workspace Review" : "Code Review";
+			const jobLabel = workspacePrompt ? "工作区审阅" : "代码审阅";
 
 			if (provider === "codex") {
 				const model = typeof config?.model === "string" && config.model ? config.model : undefined;
@@ -1731,7 +1731,7 @@ export async function startReviewServer(options: {
 
 				const hasBlockingFindings = output.findings.some(f => f.priority !== null && f.priority <= 1);
 				job.summary = {
-					correctness: hasBlockingFindings ? "Issues Found" : output.overall_correctness,
+					correctness: hasBlockingFindings ? "发现问题" : output.overall_correctness,
 					explanation: output.overall_explanation,
 					confidence: output.overall_confidence_score,
 				};
@@ -1771,8 +1771,8 @@ export async function startReviewServer(options: {
 				for (const a of transformed) counts[a.severity]++;
 				const total = counts.important + counts.nit + counts.pre_existing;
 				job.summary = {
-					correctness: counts.important === 0 ? "Correct" : "Issues Found",
-					explanation: `${counts.important} important, ${counts.nit} nit, ${counts.pre_existing} pre-existing`,
+					correctness: counts.important === 0 ? "Correct" : "发现问题",
+					explanation: `${counts.important} 个重要问题，${counts.nit} 个小问题，${counts.pre_existing} 个已有问题`,
 					confidence: total === 0 ? 1.0 : Math.max(0, 1.0 - (counts.important * 0.2)),
 				};
 
@@ -1799,7 +1799,7 @@ export async function startReviewServer(options: {
 						? reduceMarkerStream(meta.stdout, markerEngine).providerError
 						: null;
 					job.error = providerError
-						?? `${markerEngine.author} review output missing or unparseable (no valid marker JSON).`;
+						?? `${markerEngine.author} 的审阅输出缺失或无法解析（没有有效的标记 JSON）。`;
 					if (providerError) {
 						console.error(`[${markerEngine.id}-review] Provider error for job ${job.id}: ${providerError}`);
 					}
@@ -1813,7 +1813,7 @@ export async function startReviewServer(options: {
 				// except "incorrect" → green) would invert the displayed result.
 				const hasImportant = output.findings.some((f) => f.severity === "important");
 				job.summary = {
-					correctness: hasImportant ? "Issues Found" : "Correct",
+					correctness: hasImportant ? "发现问题" : "Correct",
 					explanation: output.summary.explanation,
 					confidence: output.summary.confidence,
 				};
@@ -1831,7 +1831,7 @@ export async function startReviewServer(options: {
 				);
 				if (result && "error" in result) {
 					job.status = "failed";
-					job.error = `${markerEngine.author} annotation insertion failed: ${result.error}`;
+					job.error = `${markerEngine.author} 批注插入失败：${result.error}`;
 					return;
 				}
 				return;
@@ -1901,10 +1901,10 @@ export async function startReviewServer(options: {
 	const repoFilesSupported = !isStaticPatchMode && sessionVcsType !== "p4";
 	// --- All files: the repository at the diff's new side (mirrors review.ts) ---
 	const repoFilesUnavailable = (): RepoFilesUnavailable | null => {
-		if (isStaticPatchMode) return { reason: "static-patch", message: "A patch file has no repository to list." };
-		if (sessionVcsType === "p4") return { reason: "unsupported", message: "All files is not available for Perforce reviews." };
+		if (isStaticPatchMode) return { reason: "static-patch", message: "补丁文件没有可列出的仓库。" };
+		if (sessionVcsType === "p4") return { reason: "unsupported", message: "Perforce 审阅不支持“所有文件”。" };
 		if (!isPRMode && !workspace && !hasLocalAccess) {
-			return { reason: "unsupported", message: "This review has no repository to list." };
+			return { reason: "unsupported", message: "此次审阅没有可列出的仓库。" };
 		}
 		return null;
 	};
@@ -2086,7 +2086,7 @@ export async function startReviewServer(options: {
 	});
 
 	const reviewAlreadyDecided = (res: import("node:http").ServerResponse) =>
-		json(res, { error: "This review session has already been decided.", code: "already_decided" }, 409);
+		json(res, { error: "此审阅会话已有结论。", code: "already_decided" }, 409);
 
 	// Host-only session control: mirrors packages/server/review.ts. Closing is
 	// the reviewer's Close, marked closedBy "agent", WITHOUT settling the draft
@@ -2134,7 +2134,7 @@ export async function startReviewServer(options: {
 			try {
 				return await workspace.getFileContents(filePath, oldPath);
 			} catch (error) {
-				return { error: error instanceof Error ? error.message : "No file access available", status: 400 };
+				return { error: error instanceof Error ? error.message : "无法访问文件", status: 400 };
 			}
 		}
 
@@ -2184,11 +2184,11 @@ export async function startReviewServer(options: {
 				]);
 				return { oldContent, newContent };
 			} catch (err) {
-				return { error: err instanceof Error ? err.message : "Failed to fetch file content", status: 500 };
+				return { error: err instanceof Error ? err.message : "获取文件内容失败", status: 500 };
 			}
 		}
 
-		return { error: "No file access available", status: 400 };
+		return { error: "无法访问文件", status: 400 };
 	};
 
 	// Package changes under package.json and lockfile diffs (mirrors packages/server/review.ts).
@@ -2308,7 +2308,7 @@ export async function startReviewServer(options: {
 			if (jobId.startsWith(SAVED_GUIDE_ID_PREFIX)) {
 				const saved = await guideStore.getSavedGuideData(jobId.slice(SAVED_GUIDE_ID_PREFIX.length));
 				if (!saved) {
-					json(res, { error: "Guide not found" }, 404);
+					json(res, { error: "未找到导读" }, 404);
 					return;
 				}
 				json(res, saved);
@@ -2316,7 +2316,7 @@ export async function startReviewServer(options: {
 			}
 			const result = guide.getGuide(jobId);
 			if (!result) {
-				json(res, { error: "Guide not found" }, 404);
+				json(res, { error: "未找到导读" }, 404);
 				return;
 			}
 			json(res, { ...result, ...(guideStore.isJobSaved(jobId) ? { saved: true } : {}) });
@@ -2338,7 +2338,7 @@ export async function startReviewServer(options: {
 					if (jobId.startsWith(SAVED_GUIDE_ID_PREFIX)) {
 						const ok = await guideStore.updateSavedReviewed(jobId.slice(SAVED_GUIDE_ID_PREFIX.length), body.reviewed);
 						if (!ok) {
-							json(res, { error: "Guide not found" }, 404);
+							json(res, { error: "未找到导读" }, 404);
 							return;
 						}
 					} else {
@@ -2348,7 +2348,7 @@ export async function startReviewServer(options: {
 				}
 				json(res, { ok: true });
 			} catch {
-				json(res, { error: "Invalid JSON" }, 400);
+				json(res, { error: "JSON 无效" }, 400);
 			}
 			return;
 		}
@@ -2368,13 +2368,13 @@ export async function startReviewServer(options: {
 			try {
 				snapshot = await resolveGuideSnapshotForExport(jobId);
 				if (!snapshot) {
-					json(res, { error: "This guide cannot be exported: its diff was not retained." }, 404);
+					json(res, { error: "无法导出此导读：未保留对应的差异。" }, 404);
 					return;
 				}
 				const viewer = resolveGuideViewerAssets(GUIDE_VIEWER_MANIFEST, { baseUrl: process.env.PLANNOTATOR_GUIDE_VIEWER_URL });
 				html = createGuideHtml(snapshot, { viewer });
 			} catch {
-				json(res, { error: "internal error" }, 500);
+				json(res, { error: "内部错误" }, 500);
 				return;
 			}
 			const filename = guideExportFilename(snapshot.guide.title);
@@ -2418,7 +2418,7 @@ export async function startReviewServer(options: {
 		}
 		if (guideShareMatch && guideShareMatch[2] === "share" && (req.method === "POST" || req.method === "DELETE")) {
 			if (!callFlowInstallOriginAllowed(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-				json(res, { error: "Cross-origin share requests are not allowed" }, 403);
+				json(res, { error: "不允许跨源分享请求" }, 403);
 				return;
 			}
 			const jobId = decodePathSegment(guideShareMatch[1]);
@@ -2430,7 +2430,7 @@ export async function startReviewServer(options: {
 			const serviceUrl = resolveGuideShareUrl(config);
 			if (req.method === "POST") {
 				if (!resolveGuideSharingEnabled(config)) {
-					json(res, { error: "sharing disabled" }, 403);
+					json(res, { error: "分享已禁用" }, 403);
 					return;
 				}
 				// Every body field is optional, so no body at all means the defaults.
@@ -2438,18 +2438,18 @@ export async function startReviewServer(options: {
 				try {
 					const raw = await readBody(req);
 					const parsed: unknown = raw.trim() === "" ? {} : JSON.parse(raw);
-					if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+					if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("不是对象");
 					body = parsed as { public?: unknown; ttlSeconds?: unknown };
 				} catch {
-					json(res, { error: "Invalid JSON" }, 400);
+					json(res, { error: "JSON 无效" }, 400);
 					return;
 				}
 				if (body.public !== undefined && typeof body.public !== "boolean") {
-					json(res, { error: "public must be a boolean" }, 400);
+					json(res, { error: "public 必须是布尔值" }, 400);
 					return;
 				}
 				if (body.ttlSeconds !== undefined && (typeof body.ttlSeconds !== "number" || !Number.isSafeInteger(body.ttlSeconds) || body.ttlSeconds <= 0)) {
-					json(res, { error: "ttlSeconds must be a positive integer" }, 400);
+					json(res, { error: "ttlSeconds 必须是正整数" }, 400);
 					return;
 				}
 				// One link per guide: the envelope is the only place the delete
@@ -2458,13 +2458,13 @@ export async function startReviewServer(options: {
 				const located = await guideStore.locateEnvelope(jobId);
 				const existing = located?.envelope.share;
 				if (existing) {
-					json(res, { error: "This guide already has a share link. Remove it before creating another.", url: existing.url }, 409);
+					json(res, { error: "此导读已有分享链接。请先移除现有链接，再创建新链接。", url: existing.url }, 409);
 					return;
 				}
 				try {
 					const snapshot = await resolveGuideSnapshotForExport(jobId);
 					if (!snapshot) {
-						json(res, { error: "This guide cannot be shared: its diff was not retained." }, 404);
+						json(res, { error: "无法分享此导读：未保留对应的差异。" }, 404);
 						return;
 					}
 					const shared = await shareGuide(snapshot, {
@@ -2490,7 +2490,7 @@ export async function startReviewServer(options: {
 				} catch (e) {
 					// node:http does not convert a throw into a 500 the way Bun.serve
 					// does; an unguarded throw would take the extension host down.
-					json(res, { error: e instanceof GuideShareError ? e.message : "internal error" }, e instanceof GuideShareError ? 502 : 500);
+					json(res, { error: e instanceof GuideShareError ? e.message : "内部错误" }, e instanceof GuideShareError ? 502 : 500);
 				}
 				return;
 			}
@@ -2502,7 +2502,7 @@ export async function startReviewServer(options: {
 			const located = await guideStore.locateEnvelope(jobId);
 			const record = located?.envelope.share;
 			if (!located || !record) {
-				json(res, { error: "No share link for this guide" }, 404);
+				json(res, { error: "此导读没有分享链接" }, 404);
 				return;
 			}
 			try {
@@ -2511,7 +2511,7 @@ export async function startReviewServer(options: {
 				// Already gone on the host (expired or removed elsewhere): the
 				// link is dead either way, so forget it here too.
 				if (!(e instanceof GuideShareError && e.status === 404)) {
-					json(res, { error: e instanceof GuideShareError ? e.message : "internal error" }, e instanceof GuideShareError ? 502 : 500);
+					json(res, { error: e instanceof GuideShareError ? e.message : "内部错误" }, e instanceof GuideShareError ? 502 : 500);
 					return;
 				}
 			}
@@ -2539,7 +2539,7 @@ export async function startReviewServer(options: {
 			await unshareBeforeDelete((await guideStore.locateEnvelope(`${SAVED_GUIDE_ID_PREFIX}${savedId}`))?.envelope.share);
 			const ok = await guideStore.deleteSaved(savedId);
 			if (!ok) {
-				json(res, { error: "Guide not found" }, 404);
+				json(res, { error: "未找到导读" }, 404);
 				return;
 			}
 			json(res, { ok: true });
@@ -2556,16 +2556,16 @@ export async function startReviewServer(options: {
 			try {
 				body = (await parseBody(req)) as { title?: unknown };
 			} catch {
-				json(res, { error: "Invalid JSON" }, 400);
+				json(res, { error: "JSON 无效" }, 400);
 				return;
 			}
 			if (!normalizeGuideTitle(body?.title)) {
-				json(res, { error: "A title is 1 to 200 characters." }, 400);
+				json(res, { error: "标题长度须为 1 至 200 个字符。" }, 400);
 				return;
 			}
 			const ok = await guideStore.renameSaved(savedId, body.title as string);
 			if (!ok) {
-				json(res, { error: "Guide not found" }, 404);
+				json(res, { error: "未找到导读" }, 404);
 				return;
 			}
 			json(res, { ok: true });
@@ -2578,7 +2578,7 @@ export async function startReviewServer(options: {
 			const jobId = guideOutputMatch[1];
 			const payload = guide.getFailedPayload(jobId);
 			if (payload === null) {
-				json(res, { error: "No captured output" }, 404);
+				json(res, { error: "未捕获到输出" }, 404);
 				return;
 			}
 			json(res, { payload });
@@ -2591,11 +2591,11 @@ export async function startReviewServer(options: {
 			const jobId = guideSubmitMatch[1];
 			const existingJob = agentJobs.getJob(jobId);
 			if (!existingJob) {
-				json(res, { error: "Job not found" }, 404);
+				json(res, { error: "未找到任务" }, 404);
 				return;
 			}
 			if (existingJob.status !== "failed" && existingJob.status !== "killed") {
-				json(res, { error: "This job already has a guide" }, 409);
+				json(res, { error: "此任务已有导读" }, 409);
 				return;
 			}
 			try {
@@ -2612,8 +2612,8 @@ export async function startReviewServer(options: {
 				}
 				const { sections, files } = result;
 				agentJobs.completeJobExternally(jobId, {
-					correctness: "Guide Generated",
-					explanation: `${sections} section${sections !== 1 ? "s" : ""}, ${files} file${files !== 1 ? "s" : ""} placed (manually repaired)`,
+					correctness: "导读已生成",
+					explanation: `${sections} 个章节，已编排 ${files} 个文件（已手动修复）`,
 					confidence: 1,
 				});
 				// A manually repaired guide passed the same validateGuideOutput
@@ -2623,7 +2623,7 @@ export async function startReviewServer(options: {
 				if (repaired) await guideStore.saveForJob(guideSaveJob(existingJob), repaired, existingJob.guideContext, guide.getLaunchReview(jobId) ?? undefined);
 				json(res, { ok: true, sections, files });
 			} catch {
-				json(res, { error: "Invalid JSON" }, 400);
+				json(res, { error: "JSON 无效" }, 400);
 			}
 			return;
 		}
@@ -2724,14 +2724,14 @@ export async function startReviewServer(options: {
 			// Fetch the remote default branch so the local baseline catches up
 			// with GitHub. Client re-runs /api/diff/switch afterwards.
 			if (!gitRemoteSessionApplies()) {
-				json(res, { error: "Not available in this mode" }, 400);
+				json(res, { error: "此模式下不可用" }, 400);
 				return;
 			}
 			const branchRef =
 				remoteDefaultInfo?.branch ??
 				(currentBase.startsWith("origin/") ? currentBase : null);
 			if (!branchRef) {
-				json(res, { error: "No remote-tracking base to fetch" }, 400);
+				json(res, { error: "没有可拉取的远程跟踪基准分支" }, 400);
 				return;
 			}
 			const branchName = branchRef.replace(/^origin\//, "");
@@ -2740,7 +2740,7 @@ export async function startReviewServer(options: {
 				{ cwd: options.gitContext?.cwd, timeoutMs: 30_000 },
 			);
 			if (result.exitCode !== 0) {
-				json(res, { error: result.stderr.trim() || "git fetch failed" }, 500);
+				json(res, { error: result.stderr.trim() || "git fetch 失败" }, 500);
 				return;
 			}
 			// Re-query the remote (fresh ls-remote) and recompute rather than
@@ -2834,7 +2834,7 @@ export async function startReviewServer(options: {
 			// requestUrl() parses against a fixed localhost base, so the real
 			// request authority is the Host header, not url.host.
 			if (!callFlowInstallOriginAllowed(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-				json(res, { error: "Cross-origin install requests are not allowed" }, 403);
+				json(res, { error: "不允许跨源安装请求" }, 403);
 				return;
 			}
 			let installRequest: ReturnType<typeof parseCallFlowInstallRequest>;
@@ -2843,7 +2843,7 @@ export async function startReviewServer(options: {
 			} catch {
 				installRequest = null;
 			}
-			if (!installRequest) return json(res, { error: "Invalid call-flow install request" }, 400);
+			if (!installRequest) return json(res, { error: "调用流程安装请求无效" }, 400);
 			const advert = await getCallFlowAdvert(currentDiffType as DiffType, true);
 			const languageIds = resolveCallFlowInstallTargets(
 				installRequest.languageIds,
@@ -2851,7 +2851,7 @@ export async function startReviewServer(options: {
 				advert.available,
 			);
 			if (!advert.installable || languageIds.length === 0) {
-				return json(res, { error: advert.message ?? "No call-flow language support needs installation." }, 409);
+				return json(res, { error: advert.message ?? "没有需要安装的调用流程语言支持。" }, 409);
 			}
 			const status = await callFlowInstall.start(languageIds);
 			res.setHeader("Cache-Control", "no-store");
@@ -2889,7 +2889,7 @@ export async function startReviewServer(options: {
 			const scopeEpoch = prScopeEpoch;
 			try {
 				const reviewAnalysis = parseReviewAnalysisConfig(await parseBody(req));
-				if (!reviewAnalysis) return json(res, { error: "Invalid analysis settings" }, 400);
+				if (!reviewAnalysis) return json(res, { error: "分析设置无效" }, 400);
 				if (analysisEpoch !== reviewAnalysisEpoch) return json(res, { superseded: true });
 				const nextCallFlowEnabled = reviewAnalysis.callFlow ?? callFlowEnabled();
 				const callFlow = await getCallFlowAdvert(currentDiffType as DiffType, nextCallFlowEnabled);
@@ -2900,11 +2900,11 @@ export async function startReviewServer(options: {
 				) {
 					return json(res, { superseded: true });
 				}
-				if (!saveConfig({ reviewAnalysis })) return json(res, { error: "config.json could not be saved; nothing changed. A config.json that is not valid JSON is never written over: fix or remove it." }, 500);
+				if (!saveConfig({ reviewAnalysis })) return json(res, { error: "无法保存 config.json，未做任何更改。如果现有 config.json 的 JSON 格式无效，系统不会覆盖该文件。请修复或删除该文件。" }, 500);
 				if (!nextCallFlowEnabled) callFlowService.cancelAll();
 				json(res, { callFlow });
 			} catch {
-				json(res, { error: "Invalid request" }, 400);
+				json(res, { error: "请求无效" }, 400);
 			} finally {
 				// Mark the mutation settled. A read-only refresh that began while
 				// it was active must yield rather than publish stale capabilities.
@@ -2919,7 +2919,7 @@ export async function startReviewServer(options: {
 			// review baseline (jj: the compare target, resolveJjCommitRailBase).
 			const commitsVcs = sessionVcsType ?? "git";
 			if (!options.gitContext || isPRMode || workspace || (commitsVcs !== "git" && commitsVcs !== "jj")) {
-				json(res, { error: "Commit history is only available for local git and jj reviews" }, 400);
+				json(res, { error: "仅本地 git 和 jj 审阅支持查看提交历史" }, 400);
 				return;
 			}
 			const limitParam = Number.parseInt(url.searchParams.get("limit") ?? "", 10);
@@ -2941,11 +2941,11 @@ export async function startReviewServer(options: {
 					page = await listCommitHistory(reviewRuntime, currentBase, commitsCwd, pageOptions);
 				}
 			} catch (err) {
-				json(res, { error: err instanceof Error ? err.message : "Could not read commit history" }, 500);
+				json(res, { error: err instanceof Error ? err.message : "无法读取提交历史" }, 500);
 				return;
 			}
 			if (!page) {
-				json(res, { error: "Could not read commit history" }, 500);
+				json(res, { error: "无法读取提交历史" }, 500);
 				return;
 			}
 			// Best-effort author avatars from the origin forge (memoized per
@@ -2971,14 +2971,14 @@ export async function startReviewServer(options: {
 			// hanging remote must never make a diff switch wait on the network.
 			maybeRefreshRemoteBaseInfo();
 			if (!hasLocalAccess && !workspace) {
-				json(res, { error: "Not available without local file access" }, 400);
+				json(res, { error: "无法访问本地文件时不可用" }, 400);
 				return;
 			}
 			try {
 				const body = await parseBody(req);
 				let newType = body.diffType as DiffType | WorkspaceDiffType;
 				if (typeof newType !== "string" || !newType) {
-					json(res, { error: "Missing diffType" }, 400);
+					json(res, { error: "缺少 diffType" }, 400);
 					return;
 				}
 				// Don't commit hideWhitespace to shared state until we win the
@@ -3028,7 +3028,7 @@ export async function startReviewServer(options: {
 					return;
 				}
 				if (sessionVcsType && !vcsOwnsDiffType(sessionVcsType, newType as string)) {
-					json(res, { error: `Diff type is not available in this ${sessionVcsType} session` }, 400);
+					json(res, { error: `此 ${sessionVcsType} 会话不支持该差异类型` }, 400);
 					return;
 				}
 				// An explicit pick from the base picker is honored verbatim —
@@ -3213,18 +3213,18 @@ export async function startReviewServer(options: {
 					callFlow: switchCallFlow,
 				});
 			} catch (err) {
-				const message = err instanceof Error ? err.message : "Failed to switch diff";
+				const message = err instanceof Error ? err.message : "切换差异失败";
 				json(res, { error: message }, 500);
 			}
 		} else if (url.pathname === "/api/pr-diff-scope" && req.method === "POST") {
 			if (!isPRMode || !prMeta) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 			try {
 				const body = await parseBody(req) as { scope?: PRDiffScope };
 				if (body.scope !== "layer" && body.scope !== "full-stack") {
-					json(res, { error: "Invalid PR diff scope" }, 400);
+					json(res, { error: "PR 差异范围无效" }, 400);
 					return;
 				}
 
@@ -3288,8 +3288,8 @@ export async function startReviewServer(options: {
 										patchIncomplete: false,
 									});
 								} else {
-									upgradeError = `Could not recompute the full diff locally: ${result.error}`;
-									console.error(`Local PR diff recompute failed: ${result.error}`);
+									upgradeError = `无法在本地重新计算完整差异：${result.error}`;
+									console.error(`在本地重新计算 PR 差异失败：${result.error}`);
 								}
 							}
 						}
@@ -3332,7 +3332,7 @@ export async function startReviewServer(options: {
 
 				const fullStackOption = prDiffScopeOptions.find((option) => option.id === "full-stack");
 				if (!fullStackOption?.enabled || !(options.worktreePool || options.agentCwd)) {
-					json(res, { error: "Full stack diff requires a stacked PR and a local checkout" }, 400);
+					json(res, { error: "查看整个 PR 堆栈的差异需要堆叠式 PR 和本地检出的工作副本" }, 400);
 					return;
 				}
 
@@ -3374,19 +3374,19 @@ export async function startReviewServer(options: {
 					callFlow: await getCallFlowAdvert(),
 				});
 			} catch (err) {
-				const message = err instanceof Error ? err.message : "Failed to switch PR diff scope";
+				const message = err instanceof Error ? err.message : "切换 PR 差异范围失败";
 				json(res, { error: message }, 500);
 			}
 		} else if (url.pathname === "/api/pr-switch" && req.method === "POST") {
 			if (!isPRMode || !prRef) {
-				return json(res, { error: "Not in PR mode" }, 400);
+				return json(res, { error: "当前不处于 PR 模式" }, 400);
 			}
 			try {
 				const body = (await parseBody(req)) as { url?: string };
-				if (!body?.url) return json(res, { error: "Missing PR URL" }, 400);
+				if (!body?.url) return json(res, { error: "缺少 PR URL" }, 400);
 				const newRef = parsePRUrl(body.url);
-				if (!newRef) return json(res, { error: "Invalid PR URL" }, 400);
-				if (!isSameProject(newRef, prRef!)) return json(res, { error: "Cannot switch to a PR in a different repository" }, 400);
+				if (!newRef) return json(res, { error: "PR URL 无效" }, 400);
+				if (!isSameProject(newRef, prRef!)) return json(res, { error: "无法切换到其他仓库的 PR" }, 400);
 
 				const cached = prSwitchCache.get(body.url);
 				const pr = cached ?? await (options.prFetcher ?? fetchPR)(newRef);
@@ -3478,11 +3478,11 @@ export async function startReviewServer(options: {
 					callFlow: await getCallFlowAdvert(),
 				});
 			} catch (err) {
-				return json(res, { error: err instanceof Error ? err.message : "Failed to switch PR" }, 500);
+				return json(res, { error: err instanceof Error ? err.message : "切换 PR 失败" }, 500);
 			}
 		} else if (url.pathname === "/api/pr-list" && req.method === "GET") {
 			if (!isPRMode || !prRef) {
-				return json(res, { error: "Not in PR mode" }, 400);
+				return json(res, { error: "当前不处于 PR 模式" }, 400);
 			}
 			try {
 				const now = Date.now();
@@ -3494,11 +3494,11 @@ export async function startReviewServer(options: {
 				prListCacheTime = now;
 				return json(res, { prs });
 			} catch {
-				return json(res, { error: "Failed to fetch PR list" }, 500);
+				return json(res, { error: "获取 PR 列表失败" }, 500);
 			}
 		} else if (url.pathname === "/api/pr-context" && req.method === "GET") {
 			if (!isPRMode || !prRef || !prMeta) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 			try {
@@ -3509,19 +3509,19 @@ export async function startReviewServer(options: {
 					res,
 					{
 						error:
-							err instanceof Error ? err.message : "Failed to fetch PR context",
+							err instanceof Error ? err.message : "获取 PR 上下文失败",
 					},
 					500,
 				);
 			}
 		} else if (url.pathname === "/api/pr-artifact-document" && req.method === "GET") {
 			if (!isPRMode || !prRef || !prMeta) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 			const artifactUrl = url.searchParams.get("url");
 			if (!artifactUrl) {
-				json(res, { error: "Missing artifact URL" }, 400);
+				json(res, { error: "缺少产物 URL" }, 400);
 				return;
 			}
 			try {
@@ -3540,17 +3540,17 @@ export async function startReviewServer(options: {
 				});
 			} catch (error) {
 				const status = error instanceof PRArtifactDocumentError ? error.status : 500;
-				const message = error instanceof Error ? error.message : "Failed to fetch artifact document";
+				const message = error instanceof Error ? error.message : "获取产物文档失败";
 				json(res, { error: message }, status);
 			}
 		} else if (url.pathname === "/api/pr-artifact-content" && req.method === "GET") {
 			if (!isPRMode || !prRef || !prMeta) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 			const artifactUrl = url.searchParams.get("url");
 			if (!artifactUrl) {
-				json(res, { error: "Missing artifact URL" }, 400);
+				json(res, { error: "缺少产物 URL" }, 400);
 				return;
 			}
 			try {
@@ -3576,12 +3576,12 @@ export async function startReviewServer(options: {
 				});
 			} catch (error) {
 				const status = error instanceof PRArtifactDocumentError ? error.status : 500;
-				const message = error instanceof Error ? error.message : "Failed to fetch artifact content";
+				const message = error instanceof Error ? error.message : "获取产物内容失败";
 				json(res, { error: message }, status);
 			}
 		} else if (url.pathname === "/api/pr-action" && req.method === "POST") {
 			if (!isPRMode || !prMeta || !prRef) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 			try {
@@ -3598,7 +3598,7 @@ export async function startReviewServer(options: {
 				}
 				const action = parsePRReviewAction(body.action);
 				if (!action) {
-					json(res, { error: "action must be one of approve, comment, request_changes" }, 400);
+					json(res, { error: "action 必须是 approve、comment 或 request_changes" }, 400);
 					return;
 				}
 				const fileComments = (body.fileComments as PRReviewFileComment[]) || [];
@@ -3612,14 +3612,14 @@ export async function startReviewServer(options: {
 				if (targetPrUrl) {
 					const cached = prSwitchCache.get(targetPrUrl);
 					if (!cached) {
-						json(res, { error: "Target PR not found in session" }, 400);
+						json(res, { error: "当前会话中找不到目标 PR" }, 400);
 						return;
 					}
 					targetRef = prRefFromMetadata(cached.metadata);
 					targetHeadSha = cached.metadata.headSha;
 					targetUrl = cached.metadata.url;
 				} else if (currentPRDiffScope !== "layer") {
-					json(res, { error: "Switch to Layer diff before posting a platform review" }, 400);
+					json(res, { error: "请先切换到 Layer 差异视图，再向平台发布审阅" }, 400);
 					return;
 				}
 
@@ -3636,22 +3636,22 @@ export async function startReviewServer(options: {
 				prContextLive.refreshAfterWrite(targetUrl, targetRef);
 				json(res, { ok: true, prUrl: targetUrl, submission });
 			} catch (err) {
-				const message = err instanceof Error ? err.message : "Failed to submit PR review";
+				const message = err instanceof Error ? err.message : "提交 PR 审阅失败";
 				console.error(`[pr-action] Failed: ${message}`);
 				json(res, { error: message }, 500);
 			}
 		} else if (url.pathname === "/api/pr-viewed" && req.method === "POST") {
 			if (!isPRMode || !prMeta || !prRef) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 			if (prMeta.platform !== "github") {
-				json(res, { error: "Viewed sync only supported for GitHub" }, 400);
+				json(res, { error: "仅 GitHub 支持同步已看状态" }, 400);
 				return;
 			}
 			const prNodeId = prMeta.prNodeId;
 			if (!prNodeId) {
-				json(res, { error: "PR node ID not available" }, 400);
+				json(res, { error: "无法获取 PR 节点 ID" }, 400);
 				return;
 			}
 			try {
@@ -3662,7 +3662,7 @@ export async function startReviewServer(options: {
 				if (failed.length > 0) console.error(`[plannotator] /api/pr-viewed: GitHub did not change ${failed.length} of ${filePaths.length} files`);
 				json(res, { ok: true, failed });
 			} catch (err) {
-				const message = err instanceof Error ? err.message : "Failed to update viewed state";
+				const message = err instanceof Error ? err.message : "更新已看状态失败";
 				console.error("[plannotator] /api/pr-viewed error:", message);
 				json(res, { error: message }, 500);
 			}
@@ -3761,7 +3761,7 @@ export async function startReviewServer(options: {
 		} else if (url.pathname === REPO_FILES_STREAM_ENDPOINT && req.method === "GET") {
 			const snapshot = url.searchParams.get("snapshot");
 			if (!snapshot) {
-				json(res, { error: "Missing snapshot", reason: "bad-request" }, 400);
+				json(res, { error: "缺少快照", reason: "bad-request" }, 400);
 				return;
 			}
 			const unavailable = repoFilesUnavailable();
@@ -3770,12 +3770,12 @@ export async function startReviewServer(options: {
 				return;
 			}
 			if (snapshot !== currentSnapshotId()) {
-				json(res, { error: "Diff snapshot is stale; refresh first", reason: "stale" }, 409);
+				json(res, { error: "差异快照已过期，请先刷新", reason: "stale" }, 409);
 				return;
 			}
 			const listing = await loadRepoListing();
 			if (!listing?.live || !listing.root) {
-				json(res, { error: "This listing does not change while the review is open", reason: "not-live" }, 400);
+				json(res, { error: "审阅期间，此列表不会变化", reason: "not-live" }, 400);
 				return;
 			}
 			const root = listing.root;
@@ -3803,18 +3803,18 @@ export async function startReviewServer(options: {
 			// No working tree behind a static patch: the patch IS the whole content
 			// of the session, so there is nothing to expand into.
 			if (isStaticPatchMode) {
-				json(res, { error: "File content is unavailable for a static patch review" }, 400);
+				json(res, { error: "静态补丁审阅不支持查看文件内容" }, 400);
 				return;
 			}
 			const filePath = url.searchParams.get("path");
 			if (!filePath) {
-				json(res, { error: "Missing path" }, 400);
+				json(res, { error: "缺少路径" }, 400);
 				return;
 			}
 			try {
 				validateFilePath(filePath);
 			} catch {
-				json(res, { error: "Invalid path" }, 400);
+				json(res, { error: "路径无效" }, 400);
 				return;
 			}
 			const oldPath = url.searchParams.get("oldPath") || undefined;
@@ -3822,7 +3822,7 @@ export async function startReviewServer(options: {
 				try {
 					validateFilePath(oldPath);
 				} catch {
-					json(res, { error: "Invalid path" }, 400);
+					json(res, { error: "路径无效" }, 400);
 					return;
 				}
 			}
@@ -3835,7 +3835,7 @@ export async function startReviewServer(options: {
 			const requestedSnapshot = url.searchParams.get("snapshot");
 			if (requestedSnapshot) {
 				if (requestedSnapshot !== currentSnapshotId()) {
-					json(res, { error: "Diff snapshot is stale; refresh before expanding context" }, 409);
+					json(res, { error: "差异快照已过期，请先刷新再展开上下文" }, 409);
 					return;
 				}
 				const baselineGeneration = fingerprintGeneration;
@@ -3848,7 +3848,7 @@ export async function startReviewServer(options: {
 					requestedSnapshot !== currentSnapshotId() ||
 					baselineGeneration !== fingerprintGeneration
 				) {
-					json(res, { error: "Diff snapshot is stale; refresh before expanding context" }, 409);
+					json(res, { error: "差异快照已过期，请先刷新再展开上下文" }, 409);
 					return;
 				}
 				if (baseline != null) {
@@ -3865,7 +3865,7 @@ export async function startReviewServer(options: {
 						currentFingerprint !== baseline ||
 						(probe != null && probe !== baseline)
 					) {
-						json(res, { error: "Diff snapshot is stale; refresh before expanding context" }, 409);
+						json(res, { error: "差异快照已过期，请先刷新再展开上下文" }, 409);
 						return;
 					}
 				}
@@ -3880,7 +3880,7 @@ export async function startReviewServer(options: {
 		} else if (url.pathname === "/api/package-changes" && req.method === "GET") {
 			// Package changes under package.json and lockfile diffs (read only).
 			if (isStaticPatchMode) {
-				json(res, { error: "Package changes need the files behind the diff" }, 400);
+				json(res, { error: "查看软件包变更需要访问差异对应的文件" }, 400);
 				return;
 			}
 			const out = await packageChanges.get({
@@ -3892,7 +3892,7 @@ export async function startReviewServer(options: {
 		} else if (url.pathname === "/api/package-changes/lookup" && req.method === "POST") {
 			// npm details for one card: 403 until the reviewer turned the lookup on.
 			if (isStaticPatchMode) {
-				json(res, { error: "Package changes need the files behind the diff" }, 400);
+				json(res, { error: "查看软件包变更需要访问差异对应的文件" }, 400);
 				return;
 			}
 			const out = await packageChanges.lookup(await parseBody(req));
@@ -3900,12 +3900,12 @@ export async function startReviewServer(options: {
 			json(res, out.body, out.status);
 		} else if (url.pathname === "/api/code-nav/resolve" && req.method === "POST") {
 			if (isGitButlerCommittedView()) {
-				json(res, { error: "Code navigation is unavailable for committed GitButler views" }, 400);
+				json(res, { error: "GitButler 已提交视图不支持代码导航" }, 400);
 				return;
 			}
 			const hasCodeNavAccess = !!workspace || !!options.gitContext || !!options.agentCwd || !!options.worktreePool;
 			if (!hasCodeNavAccess) {
-				json(res, { error: "Code navigation requires local access" }, 400);
+				json(res, { error: "代码导航需要本地访问权限" }, 400);
 				return;
 			}
 			try {
@@ -3920,18 +3920,18 @@ export async function startReviewServer(options: {
 				const result = await resolveCodeNav(piCodeNavRuntime, body, navCwd, changedFiles);
 				json(res, result);
 			} catch (err) {
-				json(res, { error: err instanceof Error ? err.message : "Code navigation failed" }, 500);
+				json(res, { error: err instanceof Error ? err.message : "代码导航失败" }, 500);
 			}
 		} else if (url.pathname === "/api/code-nav/hover" && req.method === "POST") {
 			// Same guards as /resolve — the hover pipeline reads exactly what
 			// Cmd+click reads.
 			if (isGitButlerCommittedView()) {
-				json(res, { error: "Code navigation is unavailable for committed GitButler views" }, 400);
+				json(res, { error: "GitButler 已提交视图不支持代码导航" }, 400);
 				return;
 			}
 			const hasCodeNavAccess = !!workspace || !!options.gitContext || !!options.agentCwd || !!options.worktreePool;
 			if (!hasCodeNavAccess) {
-				json(res, { error: "Code navigation requires local access" }, 400);
+				json(res, { error: "代码导航需要本地访问权限" }, 400);
 				return;
 			}
 			try {
@@ -3946,16 +3946,16 @@ export async function startReviewServer(options: {
 				const result = await resolveCodeNavHover(piCodeNavRuntime, body, navCwd, changedFiles);
 				json(res, result);
 			} catch (err) {
-				json(res, { error: err instanceof Error ? err.message : "Code navigation failed" }, 500);
+				json(res, { error: err instanceof Error ? err.message : "代码导航失败" }, 500);
 			}
 		} else if (url.pathname === "/api/code-nav/file" && req.method === "GET") {
 			if (isGitButlerCommittedView()) {
-				json(res, { error: "Code navigation is unavailable for committed GitButler views" }, 400);
+				json(res, { error: "GitButler 已提交视图不支持代码导航" }, 400);
 				return;
 			}
 			const hasCodeNavAccess = !!workspace || !!options.gitContext || !!options.agentCwd || !!options.worktreePool;
 			if (!hasCodeNavAccess) {
-				json(res, { error: "Code navigation requires local access" }, 400);
+				json(res, { error: "代码导航需要本地访问权限" }, 400);
 				return;
 			}
 			// Links followed like an editor; 5 MB cap and no FIFO hang
@@ -3968,7 +3968,7 @@ export async function startReviewServer(options: {
 			json(res, { content: read.content });
 		} else if (url.pathname === "/api/config" && req.method === "POST") {
 			if (!isSameOriginOrNoOrigin(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-				json(res, { error: "Cross-origin config writes are not allowed" }, 403);
+				json(res, { error: "不允许跨源写入配置" }, 403);
 				return;
 			}
 			try {
@@ -3976,14 +3976,14 @@ export async function startReviewServer(options: {
 				const toSave: Record<string, unknown> = {};
 				// OpenCode's agent switch (#1390): a known shape or nothing is saved.
 				const agentSwitch = agentSwitchConfigToSave(body);
-				if (agentSwitch === null) return json(res, { error: "Invalid agentSwitch" }, 400);
+				if (agentSwitch === null) return json(res, { error: "agentSwitch 无效" }, 400);
 				if (agentSwitch !== undefined) toSave.agentSwitch = agentSwitch;
 				if (body.displayName !== undefined) toSave.displayName = body.displayName;
 				if (body.diffOptions !== undefined) toSave.diffOptions = body.diffOptions;
 				// The plan / annotate Display settings and the markdown selection mode: a plain object or nothing is saved.
 				if (body.displayOptions !== undefined) {
 					const displayOptions = parseDisplayOptionsConfig(body.displayOptions);
-					if (!displayOptions) return json(res, { error: "Invalid displayOptions" }, 400);
+					if (!displayOptions) return json(res, { error: "displayOptions 无效" }, 400);
 					toSave.displayOptions = displayOptions;
 				}
 				if (body.reviewDefaults !== undefined) toSave.reviewDefaults = body.reviewDefaults;
@@ -3994,14 +3994,14 @@ export async function startReviewServer(options: {
 				if (typeof body.agentTool === "boolean") toSave.agentTool = body.agentTool;
 				if (body.reviewAnalysis !== undefined) {
 					const reviewAnalysis = parseReviewAnalysisConfig(body.reviewAnalysis);
-					if (!reviewAnalysis) return json(res, { error: "Invalid analysis settings" }, 400);
+					if (!reviewAnalysis) return json(res, { error: "分析设置无效" }, 400);
 					toSave.reviewAnalysis = reviewAnalysis;
 					if (reviewAnalysis.callFlow === false) callFlowService.cancelAll();
 				}
 				// Package changes: the card switch and the npm lookup consent, booleans only.
 				if (body.packageChanges !== undefined) {
 					const packageChangesConfig = parsePackageChangesConfig(body.packageChanges);
-					if (!packageChangesConfig) return json(res, { error: "Invalid packageChanges" }, 400);
+					if (!packageChangesConfig) return json(res, { error: "packageChanges 无效" }, 400);
 					toSave.packageChanges = packageChangesConfig;
 				}
 				if (body.conventionalComments !== undefined) toSave.conventionalComments = body.conventionalComments;
@@ -4009,13 +4009,13 @@ export async function startReviewServer(options: {
 				// refused in remote mode.
 				const cookieHostWrite = cookieHostConfigWrite((body as { cookieHost?: unknown }).cookieHost, isRemoteSession());
 				if (cookieHostWrite && cookieHostWrite.status !== 200) return json(res, cookieHostWrite.body, cookieHostWrite.status);
-				if (Object.keys(toSave).length > 0 && !saveConfig(toSave as Parameters<typeof saveConfig>[0])) return json(res, { error: "config.json could not be saved; nothing changed. A config.json that is not valid JSON is never written over: fix or remove it." }, 500);
-				if (agentToolSaveFailed(toSave)) return json(res, { error: "Could not save the setting to config.json." }, 500);
+				if (Object.keys(toSave).length > 0 && !saveConfig(toSave as Parameters<typeof saveConfig>[0])) return json(res, { error: "无法保存 config.json，未做任何更改。如果现有 config.json 的 JSON 格式无效，系统不会覆盖该文件。请修复或删除该文件。" }, 500);
+				if (agentToolSaveFailed(toSave)) return json(res, { error: "无法将设置保存到 config.json。" }, 500);
 				// The one-time dialogs seen (#1052), after the settings: a failure only warns, never fails the request.
 				saveFirstRunSeen((body as { firstRunSeen?: unknown }).firstRunSeen);
 				json(res, cookieHostWrite ? cookieHostWrite.body : { ok: true });
 			} catch {
-				json(res, { error: "Invalid request" }, 400);
+				json(res, { error: "请求无效" }, 400);
 			}
 		} else if (url.pathname.startsWith("/api/star-ask/")) {
 			// The "Star the repo" ask on the done screen (generated/star-ask.ts).
@@ -4039,7 +4039,7 @@ export async function startReviewServer(options: {
 			) {
 				json(res, { mode: "review", providers: [], available: false });
 			} else {
-				json(res, { error: "AI features disabled" }, 503);
+				json(res, { error: "AI 功能已禁用" }, 503);
 			}
 		} else if (
 			url.pathname === "/api/agents/review-profiles" &&
@@ -4061,12 +4061,12 @@ export async function startReviewServer(options: {
 				const body = await parseBody(req);
 				id = body.id;
 			} catch {
-				json(res, { error: "Invalid JSON" }, 400);
+				json(res, { error: "JSON 无效" }, 400);
 				return;
 			}
 			const decoded = typeof id === "string" ? decodeSkillId(id) : null;
 			if (!decoded?.ok) {
-				json(res, { error: "`id` must be a skill id from /api/agents/skills." }, 400);
+				json(res, { error: "`id` 必须是 /api/agents/skills 返回的技能 ID。" }, 400);
 				return;
 			}
 			const result = enableReviewSkill(decoded.id, skillSubject());
@@ -4083,30 +4083,30 @@ export async function startReviewServer(options: {
 				const body = await parseBody(req);
 				instructions = body.instructions;
 			} catch {
-				json(res, { error: "Invalid JSON" }, 400);
+				json(res, { error: "JSON 无效" }, 400);
 				return;
 			}
 			if (typeof instructions !== "string") {
-				json(res, { error: "`instructions` must be a string." }, 400);
+				json(res, { error: "`instructions` 必须是字符串。" }, 400);
 				return;
 			}
 			json(res, { instructions: writeGuideInstructions(instructions) });
 		} else if (url.pathname === "/api/git-add" && req.method === "POST") {
 			if (isStaticPatchMode) {
-				json(res, { error: "Staging is unavailable for a static patch review" }, 400);
+				json(res, { error: "静态补丁审阅不支持暂存" }, 400);
 				return;
 			}
 			try {
 				const body = await parseBody(req);
 				const filePath = body.filePath as string | undefined;
 				if (typeof filePath !== "string" || !filePath) {
-					json(res, { error: "Missing filePath" }, 400);
+					json(res, { error: "缺少 filePath" }, 400);
 					return;
 				}
 				try {
 					validateFilePath(filePath);
 				} catch {
-					json(res, { error: "Invalid path" }, 400);
+					json(res, { error: "路径无效" }, 400);
 					return;
 				}
 				const undo = body.undo === true;
@@ -4118,7 +4118,7 @@ export async function startReviewServer(options: {
 					} catch (error) {
 						json(
 							res,
-							{ error: error instanceof Error ? error.message : "Failed to stage file" },
+							{ error: error instanceof Error ? error.message : "暂存文件失败" },
 							400,
 						);
 					}
@@ -4131,7 +4131,7 @@ export async function startReviewServer(options: {
 					(sessionVcsType && !vcsOwnsDiffType(sessionVcsType, currentDiffType as string)) ||
 					!(await canStageFiles(currentDiffType as DiffType, stageCwd))
 				) {
-					json(res, { error: "Staging not available" }, 400);
+					json(res, { error: "暂存功能不可用" }, 400);
 					return;
 				}
 
@@ -4143,7 +4143,7 @@ export async function startReviewServer(options: {
 				json(res, { ok: true });
 			} catch (err) {
 				const message =
-					err instanceof Error ? err.message : "Failed to stage file";
+					err instanceof Error ? err.message : "暂存文件失败";
 				json(res, { error: message }, 500);
 			}
 		} else if (url.pathname === "/api/open-in/apps" && req.method === "GET") {
@@ -4163,18 +4163,18 @@ export async function startReviewServer(options: {
 			json(res, { available: true, apps: getAvailableOpenInApps() });
 		} else if (url.pathname === "/api/open-in" && req.method === "POST") {
 			if (isGitButlerCommittedView()) {
-				json(res, { error: "Open in app is unavailable for committed GitButler views" }, 400);
+				json(res, { error: "GitButler 已提交视图不支持在应用中打开" }, 400);
 				return;
 			}
 			// A static patch's paths belong to whatever tree produced the patch,
 			// which this process cannot know — resolving them against the session
 			// cwd would open an unrelated file with the same name.
 			if (isStaticPatchMode) {
-				json(res, { ok: false, error: "Open in app is unavailable for a static patch review" }, 400);
+				json(res, { ok: false, error: "静态补丁审阅不支持在应用中打开" }, 400);
 				return;
 			}
 			if (isRemote) {
-				json(res, { ok: false, error: "Open in app is unavailable in remote sessions" }, 400);
+				json(res, { ok: false, error: "远程会话不支持在应用中打开" }, 400);
 				return;
 			}
 			// Resolve repo-relative `git diff` paths against the VCS root
@@ -4185,12 +4185,12 @@ export async function startReviewServer(options: {
 			await handleOpenInRequest(req, res, { serverSession, resolveRoot: resolveOpenInRoot });
 		} else if (url.pathname === "/api/review-progress") {
 			if (req.method === "POST" && !callFlowInstallOriginAllowed(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-				json(res, { error: "Cross-origin progress updates are not allowed" }, 403);
+				json(res, { error: "不允许跨源更新进度" }, 403);
 				return;
 			}
 			let body: unknown;
 			if (req.method === "POST") {
-				try { body = JSON.parse(await readBody(req)); } catch { json(res, { error: "Invalid JSON" }, 400); return; }
+				try { body = JSON.parse(await readBody(req)); } catch { json(res, { error: "JSON 无效" }, 400); return; }
 			}
 			const result = await handleReviewProgress({
 				method: req.method ?? "GET", snapshotId: url.searchParams.get("snapshot"),
@@ -4201,7 +4201,7 @@ export async function startReviewServer(options: {
 		} else if (url.pathname === "/api/draft") {
 			const keys = currentDraftKeys();
 			if (url.searchParams.has("target") && url.searchParams.get("target") !== keys.targetKey) {
-				json(res, { code: "draft_target_changed", error: "Review draft target changed" }, 409);
+				json(res, { code: "draft_target_changed", error: "审阅草稿的目标已变更" }, 409);
 				return;
 			}
 			if (refuseDraftKey(url, res, keys)) return;
@@ -4249,12 +4249,12 @@ export async function startReviewServer(options: {
 			url.pathname === "/api/editor-annotation" &&
 			req.method === "POST"
 		) {
-			json(res, { error: "Editor annotations are unavailable for committed GitButler views" }, 400);
+			json(res, { error: "GitButler 已提交视图不支持编辑器批注" }, 400);
 		} else if (await editorAnnotations.handle(req, res, url)) {
 			return;
 		} else if (url.pathname === "/api/pr-context/stream" && req.method === "GET") {
 			if (!isPRMode || !prRef || !prMeta) {
-				json(res, { error: "Not in PR mode" }, 400);
+				json(res, { error: "当前不处于 PR 模式" }, 400);
 				return;
 			}
 
@@ -4298,7 +4298,7 @@ export async function startReviewServer(options: {
 				try {
 					await options.worktreePool.ensure(reviewRuntime, prMeta);
 				} catch {
-					json(res, { error: "Local PR checkout unavailable — Ask AI can't read the PR files right now. Retry shortly." }, 503);
+					json(res, { error: "无法在本地检出 PR，导致“询问 AI”暂时无法读取 PR 文件。请稍后重试。" }, 503);
 					return;
 				}
 			}
@@ -4384,7 +4384,7 @@ export async function startReviewServer(options: {
 				});
 				json(res, { ok: true });
 			} catch (err) {
-				const message = err instanceof Error ? err.message : "Failed to process feedback";
+				const message = err instanceof Error ? err.message : "处理反馈失败";
 				json(res, { error: message }, 500);
 			}
 		} else if (url.pathname.startsWith("/api/")) {

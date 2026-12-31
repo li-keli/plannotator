@@ -130,7 +130,7 @@ export function useCheckboxOverrides({
         }
 
         const action = checked ? 'Mark as completed' : 'Mark as not completed';
-        const context = sectionHeading ? ` (under "${sectionHeading}")` : ` (line ${block.startLine})`;
+        const context = sectionHeading ? ` (under "${sectionHeading}")` : ` （第 ${block.startLine} 行）`;
         const ann: Annotation = {
           id: `ann-checkbox-${blockId}-${Date.now()}`,
           blockId,

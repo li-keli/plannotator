@@ -45,7 +45,7 @@ export function planShownSwitches(state: InboxPlanState, draft: PlanSwitches): P
 
 /** "3 key decisions", "3 key decisions · 1 changed". */
 export function planDecisionsWords(count: number, changed: number): string {
-  const n = `${count} key ${count === 1 ? 'decision' : 'decisions'}`;
+  const n = `${count} 个关键${"决定"}`;
   return changed > 0 ? `${n} · ${changed} changed` : n;
 }
 
@@ -67,11 +67,11 @@ export type PlanFootAction = { kind: 'send'; outcome: 'start' | 'send_back' | 's
  * Every button of a foot with switches carries them.
  */
 export function planFootActions(comments: number, changes: number): { quiet: PlanFootAction; primary: PlanFootAction } {
-  const startWith = `Start with ${plural(changes, 'change')}`;
-  if (comments === 0 && changes === 0) return { quiet: { kind: 'change', label: 'Change something' }, primary: { kind: 'send', outcome: 'start', label: 'Start' } };
-  if (comments === 0) return { quiet: { kind: 'send', outcome: 'send_back', label: 'Send back' }, primary: { kind: 'send', outcome: 'start', label: startWith } };
-  const sendBack: PlanFootAction = { kind: 'send', outcome: 'send_back', label: `Send back ${plural(comments, 'comment')}` };
-  if (changes === 0) return { quiet: { kind: 'send', outcome: 'start_anyway', label: 'Start anyway' }, primary: sendBack };
+  const startWith = `按${plural(changes, 'change')}开始`;
+  if (comments === 0 && changes === 0) return { quiet: { kind: 'change', label: "做些修改" }, primary: { kind: 'send', outcome: 'start', label: "开始" } };
+  if (comments === 0) return { quiet: { kind: 'send', outcome: 'send_back', label: "退回" }, primary: { kind: 'send', outcome: 'start', label: startWith } };
+  const sendBack: PlanFootAction = { kind: 'send', outcome: 'send_back', label: `退回${plural(comments, 'comment')}` };
+  if (changes === 0) return { quiet: { kind: 'send', outcome: 'start_anyway', label: "仍然开始" }, primary: sendBack };
   return { quiet: { kind: 'send', outcome: 'start_anyway', label: startWith }, primary: sendBack };
 }
 
@@ -87,14 +87,14 @@ export function planDecisionCommentLine(annotation: { originalText?: string }, b
   if (!plan?.decisions) return null;
   if (plan.steps.some((s) => flatWords(`${inboxPlanChecklistLine(s.title, Number.MAX_SAFE_INTEGER)} ${s.detail ?? ''}`).includes(words))) return null;
   const decision = plan.decisions.find((d) => flatWords([d.title, ...d.options.flatMap((o) => [o.label, o.note ?? '']), d.why ?? '', d.cost ?? ''].join(' ')).includes(words));
-  return decision ? `On key decision "${decision.title}".` : null;
+  return decision ? `关于关键决策“${decision.title}”。` : null;
 }
 
 const flatWords = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** The label of the press a Send carries (the box's Send while the press's recipient list is its next step). */
 export function planPressWord(outcome: 'start' | 'send_back' | 'start_anyway', comments: number, changes: number): string {
-  if (outcome === 'send_back') return comments > 0 ? `Send back ${plural(comments, 'comment')}` : 'Send back';
-  if (changes > 0) return `Start with ${plural(changes, 'change')}`;
-  return outcome === 'start_anyway' ? 'Start anyway' : 'Start';
+  if (outcome === 'send_back') return comments > 0 ? `退回${plural(comments, 'comment')}` : "退回";
+  if (changes > 0) return `按${plural(changes, 'change')}开始`;
+  return outcome === 'start_anyway' ? "仍然开始" : "开始";
 }

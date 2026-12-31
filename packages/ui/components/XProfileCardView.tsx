@@ -19,7 +19,7 @@ export function XProfileCardView({ result, pinned, onClose, sheet }: RefCardView
       </span>
       {onClose && (pinned || sheet) ? (
         <button type="button" onClick={onClose} className={`${btn} flex-none rounded-md text-[11.5px] text-muted-foreground hover:bg-muted hover:text-foreground`} data-ref-card-close="">
-          Close
+          关闭
         </button>
       ) : null}
       <a
@@ -29,7 +29,7 @@ export function XProfileCardView({ result, pinned, onClose, sheet }: RefCardView
         className={`${btn} inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 text-[11.5px] font-medium text-primary hover:bg-primary/15`}
         data-ref-card-open=""
       >
-        Open on X <span aria-hidden="true">↗</span>
+        在 X 上打开 <span aria-hidden="true">↗</span>
       </a>
     </div>
   );

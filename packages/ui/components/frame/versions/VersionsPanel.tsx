@@ -67,12 +67,12 @@ export function VersionActions({
   /** The host's own actions, beside "Compare". */
   readonly actions?: ReactNode;
 }) {
-  const named = number === null ? "this version" : `version ${number}`;
-  const newest = currentNumber === null ? "the newest version" : `version ${currentNumber}`;
+  const named = number === null ? "此版本" : `版本 ${number}`;
+  const newest = currentNumber === null ? "最新版本" : `版本 ${currentNumber}`;
   const compareWords =
     number === null || currentNumber === null
-      ? "Compare with the newest"
-      : `Compare v${number} with v${currentNumber}`;
+      ? "与最新版本比较"
+      : `比较 v${number} 和 v${currentNumber}`;
   return (
     <span data-version-actions="" className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {canCompare &&
@@ -82,7 +82,7 @@ export function VersionActions({
             size="sm"
             data-version-compare=""
             data-version={version}
-            aria-label={`Compare ${named} with ${newest}`}
+            aria-label={`比较${named}和${newest}`}
             onClick={onCompare}
           >
             {compareWords}
@@ -92,7 +92,7 @@ export function VersionActions({
             type="button"
             data-version-compare=""
             data-version={version}
-            aria-label={`Compare ${named} with ${newest}`}
+            aria-label={`比较${named}和${newest}`}
             className={TEXT_ACTION}
             onClick={onCompare}
           >
@@ -103,12 +103,12 @@ export function VersionActions({
       <button
         type="button"
         data-version-copy-link=""
-        aria-label={`Copy a link to ${named}`}
-        title="The link always opens this exact version"
+        aria-label={`复制${named}的链接`}
+        title={"此链接始终打开这个特定版本"}
         className={TEXT_ACTION}
         onClick={onCopyLink}
       >
-        Copy link
+        复制链接
       </button>
     </span>
   );
@@ -216,7 +216,7 @@ function RowLines({
             data-version-current-label=""
             className="ml-auto shrink-0 text-frame-xs text-frame-muted-fg"
           >
-            Newest
+            最新优先
           </span>
         )}
       </span>
@@ -229,7 +229,7 @@ function RowLines({
           className="flex min-w-0 items-center gap-1.5 text-frame-xs text-foreground"
         >
           <CircleCheck className="size-3.5 shrink-0 text-success" aria-hidden="true" />
-          <span className="truncate">Approved by {entry.approval}</span>
+          <span className="truncate">批准人 {entry.approval}</span>
         </span>
       )}
       {entry.decision != null && <Decision decision={entry.decision} />}
@@ -316,7 +316,7 @@ function FoldRow({
   const onScreen = entries.find((entry) => entry.viewing);
   const hidden = holdsViewing && !open && onScreen !== undefined;
   const who = place.authors === false ? "" : authorWords(newest.author);
-  const summary = who === "" ? `${entries.length} saves` : `${who} · ${entries.length} saves`;
+  const summary = who === "" ? `保存 ${entries.length} 次` : `${who} · 保存 ${entries.length} 次`;
   const name = [
     foldTitle(entries),
     who === "" ? `${entries.length} saves` : `${who}, ${entries.length} saves`,
@@ -360,7 +360,7 @@ function FoldRow({
             data-version-fold-on-screen=""
             className="truncate text-frame-xs font-medium text-foreground"
           >
-            {versionTag(onScreen)} on screen
+            {versionTag(onScreen)} 正在查看
           </span>
         )}
       </button>
@@ -444,16 +444,16 @@ export function VersionsPanel({
     <ComparedKeys.Provider value={comparedKeys}>
       <aside
         data-versions-panel=""
-        aria-label="Versions"
+        aria-label={"版本"}
         className="flex w-full shrink-0 flex-col overflow-hidden bg-card md:w-72 md:border-l md:border-border"
       >
         <div className="flex h-11 shrink-0 items-center gap-2 px-4">
-          <h2 className="min-w-0 flex-1 truncate text-frame-sm font-medium">Versions</h2>
+          <h2 className="min-w-0 flex-1 truncate text-frame-sm font-medium">版本</h2>
           {onClose !== undefined && (
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Close versions"
+              aria-label={"关闭版本面板"}
               className="-mr-1.5"
               onClick={onClose}
             >
@@ -463,7 +463,7 @@ export function VersionsPanel({
         </div>
         <div className="flex-1 overflow-y-auto px-1 pb-3">
           {status === "pending" && (
-            <div className="flex flex-col gap-3 px-3 py-2" aria-label="Loading versions">
+            <div className="flex flex-col gap-3 px-3 py-2" aria-label={"正在加载版本"}>
               <Skeleton className="h-9 w-full" />
               <Skeleton className="h-9 w-4/5" />
               <Skeleton className="h-9 w-full" />
@@ -471,19 +471,19 @@ export function VersionsPanel({
           )}
           {status === "error" && (
             <div className="flex flex-col items-start gap-2 px-3 py-2 text-frame-sm text-frame-muted-fg">
-              <span>Couldn't load the versions.</span>
+              <span>无法加载版本。</span>
               <button type="button" className={TEXT_ACTION} onClick={onRetry}>
-                Try again
+                重试
               </button>
             </div>
           )}
           {status === "success" && entries.length === 0 && (
             <p data-versions-empty="" className="px-3 py-2 text-frame-sm text-frame-muted-fg">
-              No versions yet. Each save of this page shows here.
+              暂无版本。每次保存此页面后，对应版本都会显示在这里。
             </p>
           )}
           {status === "success" && entries.length > 0 && (
-            <ol aria-label="Versions, newest first" className="flex flex-col gap-0.5">
+            <ol aria-label={"版本列表，最新版本在前"} className="flex flex-col gap-0.5">
               {items.map((item) =>
                 item.kind === "one" ? (
                   <VersionRow
@@ -510,7 +510,7 @@ export function VersionsPanel({
           )}
           {status === "success" && entries.length === 1 && !hasMore && (
             <p data-versions-one="" className="px-3 pt-3 text-frame-xs text-frame-muted-fg">
-              Later saves show here, newest first.
+              后续保存的版本会显示在这里，最新版本在前。
             </p>
           )}
           {hasMore && (
@@ -520,7 +520,7 @@ export function VersionsPanel({
               onClick={onLoadMore}
               className={cn("mx-3 mt-3", TEXT_ACTION)}
             >
-              {loadingMore ? "Loading older versions" : "Show older versions"}
+              {loadingMore ? "正在加载更早的版本" : "显示更早的版本"}
             </button>
           )}
           {footer !== undefined && footer !== null && (

@@ -238,7 +238,7 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 		{ id: "codex", name: "Codex CLI", available: whichCmd("codex") },
 		{
 			id: "guide",
-			name: "Guided Review",
+			name: "引导式审阅",
 			// Guided Review also runs on the marker engines (Cursor, OpenCode, Pi) —
 			// same review-mode + binary-on-PATH gating as their own capability
 			// entries below (Cursor: `cursor-agent`, or Cursor's own `agent`).
@@ -295,14 +295,14 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 		await capabilitiesReady;
 		const engine = MARKER_ENGINES[engineId as MarkerEngineId];
 		const cap = capabilities.find((c) => c.id === engineId);
-		if (!engine?.acp || !cap?.available) return { status: 404, body: { error: `No model list to read for ${engineId || "that engine"}` } };
+		if (!engine?.acp || !cap?.available) return { status: 404, body: { error: `没有可读取的 ${engineId || "that engine"} 模型列表` } };
 		const program = await markerBinary(engine);
-		if (!program) return { status: 404, body: { error: `${engine.name} is not installed` } };
+		if (!program) return { status: 404, body: { error: `未安装 ${engine.name}` } };
 		const baseEnv = engine.id === "antigravity" ? withoutAntigravityEnv(askAiChildEnv()) : askAiChildEnv();
 		const choices = await acpChoices.load(engine.id, [program.name, ...engine.acp.args], getCwd(), { ...baseEnv, PWD: resolvePath(getCwd()) });
 		return choices
 			? { status: 200, body: choices }
-			: { status: 502, body: { error: `${engine.name} did not list its models` } };
+			: { status: 502, body: { error: `${engine.name} 未列出其模型` } };
 	}
 
 	// --- SSE broadcasting ---
@@ -569,10 +569,10 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 						// unexpected throw means the whole result is unusable.
 						if (MARKER_ENGINES[provider as MarkerEngineId]) {
 							entry.info.status = "failed";
-							entry.info.error = err instanceof Error ? err.message : `${provider} result ingestion failed`;
+							entry.info.error = err instanceof Error ? err.message : `导入 ${provider} 的结果失败`;
 						} else if (provider === "guide") {
 							entry.info.status = "failed";
-							entry.info.error = `Result ingestion failed: ${err instanceof Error ? err.message : String(err)}`;
+							entry.info.error = `导入结果失败：${err instanceof Error ? err.message : String(err)}`;
 						}
 					}
 				}
@@ -787,7 +787,7 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 					if (body && typeof body === "object") {
 						const unknown = Object.keys(body).filter((k) => !KNOWN_JOB_FIELDS.has(k));
 						if (unknown.length > 0) {
-							json(res, { error: `Unknown field(s): ${unknown.join(", ")}` }, 400);
+							json(res, { error: `未知字段：${unknown.join(", ")}` }, 400);
 							return true;
 						}
 					}
@@ -795,14 +795,14 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 					const provider = typeof body.provider === "string" ? body.provider : "";
 					let rawCommand = Array.isArray(body.command) ? body.command : [];
 					let command = rawCommand.filter((c: unknown): c is string => typeof c === "string");
-					let label = typeof body.label === "string" ? body.label : `${provider} agent`;
+					let label = typeof body.label === "string" ? body.label : `${provider} 智能体`;
 					let outputPath: string | undefined;
 
 					// Validate provider is a known, available capability
 					await capabilitiesReady;
 					const cap = capabilities.find((c) => c.id === provider);
 					if (!cap || !cap.available) {
-						json(res, { error: `Unknown or unavailable provider: ${provider}` }, 400);
+						json(res, { error: `未知或不可用的提供商：${provider}` }, 400);
 						return true;
 					}
 
@@ -811,7 +811,7 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 					// providers — a null/throwing builder becomes an error, not a fallback.
 					if (SERVER_BUILT_PROVIDERS.has(provider)) {
 						if (!options.buildCommand) {
-							json(res, { error: `Provider ${provider} requires server-built command` }, 400);
+							json(res, { error: `提供商 ${provider} 要求由服务器生成命令` }, 400);
 							return true;
 						}
 						// Discard any client-supplied argv so a null build cleanly hits the
@@ -884,7 +884,7 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 					}
 
 					if (command.length === 0) {
-						json(res, { error: 'Missing "command" array' }, 400);
+						json(res, { error: "缺少 \"command\" 数组" }, 400);
 						return true;
 					}
 
@@ -921,9 +921,9 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 					// buildCommand can refuse a launch (e.g. PR checkout unavailable) —
 					// surface its message instead of mislabeling it a JSON error.
 					if (err instanceof SyntaxError) {
-						json(res, { error: "Invalid JSON" }, 400);
+						json(res, { error: "JSON 无效" }, 400);
 					} else {
-						json(res, { error: err instanceof Error ? err.message : "Failed to launch agent" }, 503);
+						json(res, { error: err instanceof Error ? err.message : "启动智能体失败" }, 503);
 					}
 				}
 				return true;
@@ -933,12 +933,12 @@ export function createAgentJobHandler(options: AgentJobHandlerOptions) {
 			if (url.pathname.startsWith(JOBS + "/") && url.pathname !== JOBS_STREAM && req.method === "DELETE") {
 				const id = url.pathname.slice(JOBS.length + 1);
 				if (!id) {
-					json(res, { error: "Missing job ID" }, 400);
+					json(res, { error: "缺少任务 ID" }, 400);
 					return true;
 				}
 				const found = killJob(id);
 				if (!found) {
-					json(res, { error: "Job not found or already terminal" }, 404);
+					json(res, { error: "任务不存在或已结束" }, 404);
 					return true;
 				}
 				json(res, { ok: true });

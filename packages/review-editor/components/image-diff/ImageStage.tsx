@@ -208,7 +208,7 @@ export function StackedStage(props: {
   const overlayLabels = swipe && !props.labelsAbove && props.labels !== false;
   return (
     <>
-    {swipe && props.labelsAbove && <StageLabelRow left="Before" right="After" width={layout.stage.width} offset={layout.offsetX} />}
+    {swipe && props.labelsAbove && <StageLabelRow left={"变更前"} right={"变更后"} width={layout.stage.width} offset={layout.offsetX} />}
     <Viewport layout={layout} maxHeight={props.maxHeight}>
       <div
         ref={stageRef}
@@ -220,7 +220,7 @@ export function StackedStage(props: {
           ? {
               role: 'slider',
               tabIndex: 0,
-              'aria-label': 'Swipe between before and after',
+              'aria-label': "滑动对比变更前后",
               'aria-valuemin': 0,
               'aria-valuemax': 100,
               'aria-valuenow': Math.round(props.position * 100),
@@ -264,8 +264,8 @@ export function StackedStage(props: {
           style={swipe ? { clipPath: `inset(0 0 0 ${clipX}px)` } : { opacity: props.opacity }}
         />
         {props.mask && <DifferenceOverlay mask={props.mask} stage={layout.stage} color={props.maskColor} />}
-        {overlayLabels && <StageLabel side="left">Before</StageLabel>}
-        {overlayLabels && <StageLabel side="right">After</StageLabel>}
+        {overlayLabels && <StageLabel side="left">变更前</StageLabel>}
+        {overlayLabels && <StageLabel side="right">变更后</StageLabel>}
         {swipe && (
           <div aria-hidden="true" data-swipe-divider="" className="pointer-events-none absolute top-0 bottom-0" style={{ left: clipX }}>
             <div className="absolute inset-y-0 -left-px w-0.5 bg-primary" />

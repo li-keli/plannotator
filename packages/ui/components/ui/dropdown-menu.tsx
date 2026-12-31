@@ -179,7 +179,7 @@ function DropdownMenuShortcut({
       {keys
         ? keys.map((key, i) => (
             <span key={key} className="flex items-center gap-1">
-              {i > 0 && <span>then</span>}
+              {i > 0 && <span>然后</span>}
               <kbd className="font-sans">{key}</kbd>
             </span>
           ))

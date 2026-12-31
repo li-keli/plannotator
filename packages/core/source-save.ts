@@ -90,13 +90,13 @@ export function sourceSaveDecidedResponse(): SourceSaveResponse & { decided: tru
 		ok: false,
 		code: "not-writable",
 		decided: true,
-		message: "This review is already decided, so the file was not saved.",
+		message: "此次审阅已有结论，因此未保存文件。",
 	};
 }
 
 /** The refusal a cross-origin source save gets (status 403). */
 export function sourceSaveCrossOriginResponse(): SourceSaveResponse {
-	return { ok: false, code: "not-writable", message: "Cross-origin source saves are not allowed." };
+	return { ok: false, code: "not-writable", message: "不允许跨源保存源文件。" };
 }
 
 export type SourceSaveConflictResponse = Extract<SourceSaveResponse, { ok: false; code: "conflict" }>;

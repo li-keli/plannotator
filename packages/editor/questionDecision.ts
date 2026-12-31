@@ -62,7 +62,7 @@ export const isAnswersOnlyFeedback = (input: {
 
 /** Frozen label (owner-approved mock): the plan-review primary when only
  *  answers are ready to send. */
-export const SEND_ANSWERS_LABEL = 'Send answers';
+export const SEND_ANSWERS_LABEL = "发送回答";
 
 /**
  * The feedback fields of a plan `/api/deny` body. An answers-only deny adds
@@ -95,5 +95,5 @@ export const describeFeedbackLoss = (annotationCount: number, hasDirectEdits: bo
   ].filter(Boolean);
   if (parts.length === 0) return 'feedback';
   if (parts.length === 1) return parts[0];
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `${parts.slice(0, -1).join(', ')} 和 ${parts[parts.length - 1]}`;
 };

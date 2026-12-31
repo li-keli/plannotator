@@ -113,12 +113,12 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
       case "--patch-file": {
         const value = tokens[i + 1];
         if (value === undefined || value.startsWith("--")) {
-          errors.push("--patch-file requires a path or -");
+          errors.push("--patch-file 需要指定路径或 -");
           break;
         }
         i++;
         if (patchFile !== undefined) {
-          errors.push("--patch-file may only be specified once");
+          errors.push("--patch-file 只能指定一次");
           break;
         }
         patchFile = value;
@@ -144,19 +144,19 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
       case "--base": {
         const value = tokens[i + 1];
         if (value === undefined || value.startsWith("-")) {
-          errors.push("Missing value for --base");
+          errors.push("--base 缺少参数值");
           break;
         }
         i++;
         if (base !== undefined) {
-          errors.push("--base may only be specified once");
+          errors.push("--base 只能指定一次");
           break;
         }
         // Belt-and-braces before the ref ever reaches git (`--end-of-options`
         // on the rev-parse probe is the primary guard): no whitespace, no
         // range syntax.
         if (/\s/.test(value) || value.includes("..")) {
-          errors.push(`Invalid base ref: ${value}`);
+          errors.push(`基准引用无效：${value}`);
           break;
         }
         base = value;
@@ -165,17 +165,17 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
       case "--diff-type": {
         const value = tokens[i + 1];
         if (value === undefined || value.startsWith("-")) {
-          errors.push("Missing value for --diff-type");
+          errors.push("--diff-type 缺少参数值");
           break;
         }
         i++;
         if (diffType !== undefined) {
-          errors.push("--diff-type may only be specified once");
+          errors.push("--diff-type 只能指定一次");
           break;
         }
         if (!(REVIEW_OPEN_DIFF_TYPES as readonly string[]).includes(value)) {
           errors.push(
-            `Unknown diff type: ${value}. Expected one of: ${REVIEW_OPEN_DIFF_TYPES.join(", ")}`,
+            `未知的差异类型：${value}。可选值：${REVIEW_OPEN_DIFF_TYPES.join(", ")}`,
           );
           break;
         }
@@ -188,12 +188,12 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
         // for a typo, a file name and another repository's guide alike.
         const value = tokens[i + 1];
         if (value === undefined || value.startsWith("-")) {
-          errors.push("Missing value for --guide");
+          errors.push("--guide 缺少参数值");
           break;
         }
         i++;
         if (guide !== undefined) {
-          errors.push("--guide may only be specified once");
+          errors.push("--guide 只能指定一次");
           break;
         }
         guide = value;
@@ -205,7 +205,7 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
           // contract ("a typo'd flag errors the way it always did"). Silently
           // dropping them meant a mistyped flag vanished on every host — and a
           // dashed token in positional[0] could even shadow a PR URL.
-          errors.push(`Unknown review option: ${token}`);
+          errors.push(`未知的审阅选项：${token}`);
         } else {
           positional.push(token);
         }
@@ -216,7 +216,7 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
   const urls = positional.filter(isReviewUrl);
   const words = positional.filter((token) => !isReviewUrl(token));
   if (urls.length > 1) {
-    errors.push("Review accepts only one PR/MR URL");
+    errors.push("审阅只接受一个 PR/MR URL");
   }
   const prUrl = urls[0];
   // Static patch mode wins over VCS detection entirely, so every VCS/PR
@@ -225,12 +225,12 @@ export function parseReviewArgs(input: string | string[]): ParsedReviewArgs {
   // target is refused by resolveReviewTarget, which knows what the words name.)
   if (patchFile !== undefined) {
     if (prUrl) {
-      errors.push("--patch-file cannot be combined with a PR/MR URL");
+      errors.push("--patch-file 不能与 PR/MR URL 同时使用");
     }
-    if (base) errors.push("--patch-file cannot be combined with --base");
-    if (diffType) errors.push("--patch-file cannot be combined with --diff-type");
-    if (vcsType) errors.push("--patch-file cannot be combined with --git/--gitbutler");
-    if (localFlagSeen) errors.push("--patch-file cannot be combined with --local/--no-local");
+    if (base) errors.push("--patch-file 不能与 --base 同时使用");
+    if (diffType) errors.push("--patch-file 不能与 --diff-type 同时使用");
+    if (vcsType) errors.push("--patch-file 不能与 --git/--gitbutler 同时使用");
+    if (localFlagSeen) errors.push("--patch-file 不能与 --local/--no-local 同时使用");
   }
   return {
     prUrl,
@@ -327,15 +327,15 @@ export function resolveReviewTarget(
     ignored.push(word);
   }
   if (directories.length + (parsed.prUrl ? 1 : 0) > 1) {
-    throw new Error("Review accepts only one directory or PR/MR URL. Quote paths containing spaces.");
+    throw new Error("审阅只接受一个目录或一个 PR/MR URL。包含空格的路径请用引号括起来。");
   }
   if (directories.length > 0 && parsed.patchFile !== undefined) {
-    throw new Error("--patch-file cannot be combined with a review directory");
+    throw new Error("--patch-file 不能与审阅目录同时使用");
   }
   return { ...(directories[0] === undefined ? {} : { directory: directories[0] }), ignored };
 }
 
-const REVIEW_CURRENT_PROJECT_LINE = "To review the current project instead, run: plannotator review";
+const REVIEW_CURRENT_PROJECT_LINE = "如需改为审阅当前项目，请运行：plannotator review";
 
 /**
  * The refusal for a target that names nothing. People and agents both read
@@ -345,22 +345,22 @@ const REVIEW_CURRENT_PROJECT_LINE = "To review the current project instead, run:
 function missingReviewFolderMessage(word: string, resolved: string, cwd: string): string {
   const lines = [
     isAbsoluteUserPath(word)
-      ? `No folder at ${resolved}; nothing was opened.`
-      : `No folder "${word}" in ${cwd}; nothing was opened.`,
+      ? `${resolved} 处没有文件夹，未打开任何内容。`
+      : `${cwd} 中没有名为“${word}”的文件夹，未打开任何内容。`,
   ];
   const suggestions = suggestReviewFolders(word, cwd);
   if ((REVIEW_OPEN_DIFF_TYPES as readonly string[]).includes(word)) {
-    lines.push(`To open the current project's ${word} diff, run: plannotator review --diff-type ${word}`);
+    lines.push(`如需打开当前项目的 ${word} 差异，请运行：plannotator review --diff-type ${word}`);
   } else if (/^#?\d+$/.test(word)) {
     const number = word.replace("#", "");
-    lines.push(`To review pull request ${number}, pass its URL: plannotator review https://github.com/<owner>/<repo>/pull/${number}`);
+    lines.push(`如需审阅拉取请求 ${number}，请传入其 URL：plannotator review https://github.com/<owner>/<repo>/pull/${number}`);
   } else if (suggestions.length === 1) {
     const suggestion = literalRecoveryPath(suggestions[0]!);
-    lines.push(`Did you mean ${suggestion}? Run: plannotator review ${shellWord(suggestion)}`);
+    lines.push(`你指的是 ${suggestion} 吗？请运行：plannotator review ${shellWord(suggestion)}`);
   } else if (suggestions.length > 1) {
-    lines.push(`Did you mean one of these folders? ${suggestions.map(literalRecoveryPath).join(", ")}`);
+    lines.push(`你指的是以下某个文件夹吗？${suggestions.map(literalRecoveryPath).join(", ")}`);
   } else {
-    lines.push("To review another folder, run: plannotator review <path to an existing folder>");
+    lines.push("如需审阅其他文件夹，请运行：plannotator review <现有文件夹的路径>");
   }
   lines.push(REVIEW_CURRENT_PROJECT_LINE);
   return lines.join("\n");
@@ -469,14 +469,16 @@ function shellWord(word: string): string {
 /** One-line notice for words `resolveReviewTarget` ignored, or undefined. */
 export function formatIgnoredReviewWords(target: ReviewTarget): string | undefined {
   return target.ignored.length > 0
-    ? `Ignoring words that name no directory or PR/MR URL: ${target.ignored.join(" ")}`
+    ? `已忽略以下不对应任何目录或 PR/MR URL 的词：${target.ignored.join(" ")}`
     : undefined;
 }
 
 /** Feedback returns to the invoking agent, whose cwd may be a different repo. */
 export function withReviewDirectory(feedback: string, directory?: string): string {
   return directory && feedback.trim()
-    ? `Review directory: ${directory}\n\n${feedback}`
+    ? `审阅目录：${directory}
+
+${feedback}`
     : feedback;
 }
 

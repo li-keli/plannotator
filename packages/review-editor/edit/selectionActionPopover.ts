@@ -54,8 +54,8 @@ export function buildSelectionActionElement(
   const button = document.createElement('button');
   button.type = 'button';
   button.style.cssText = BUTTON_STYLE;
-  button.innerHTML = `${ICON_COMMENT_SVG}<span>Make annotation</span>`;
-  button.title = 'Create a Plannotator comment on the selected lines';
+  button.innerHTML = `${ICON_COMMENT_SVG}<span>添加批注</span>`;
+  button.title = "在所选行上添加 Plannotator 评论";
   button.dataset.testid = 'edit-selection-make-annotation';
 
   button.addEventListener('mouseenter', () => {

@@ -8,7 +8,7 @@ import type { FileGlyph } from "./fileIcons";
 import { ROW, pad } from "./rowStyle";
 
 export function FilesRailHeading({
-  label = "Pages",
+  label = "页面",
   count,
   countTitle = (n) => `${n} page${n === 1 ? "" : "s"}`,
   filterVisible = false,
@@ -43,9 +43,9 @@ export function FilesRailHeading({
         {onToggleFilter !== undefined && (
           <button
             type="button"
-            aria-label="Filter files"
+            aria-label={"筛选文件"}
             aria-expanded={filterVisible}
-            title="Filter files"
+            title={"筛选文件"}
             onClick={onToggleFilter}
             className={cn(
               "inline-flex size-7 items-center justify-center rounded-frame-control text-frame-tertiary transition-colors hover:text-foreground",
@@ -180,13 +180,13 @@ export function FileRow({
         <span className="min-w-0 flex-1" />
         {moving ? (
           <span role="status" className="shrink-0 text-frame-2xs text-frame-tertiary">
-            Moving…
+            正在移动…
           </span>
         ) : openCommentCount > 0 ? (
           <span
             className="shrink-0 text-frame-2xs tabular-nums text-frame-tertiary"
             data-page-comment-count=""
-            aria-label={`${openCommentCount} open ${openCommentCount === 1 ? "comment" : "comments"}`}
+            aria-label={`${openCommentCount} 条未解决的${"评论"}`}
           >
             {openCommentCount}
           </span>
@@ -255,7 +255,7 @@ export function FolderRow({
     >
       <button
         type="button"
-        aria-label={(collapsed ? "Expand " : "Collapse ") + path}
+        aria-label={(collapsed ? "展开 " : "收起 ") + path}
         aria-expanded={!collapsed}
         disabled={toggleDisabled}
         onClick={onToggle}

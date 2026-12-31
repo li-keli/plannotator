@@ -14,21 +14,21 @@ import { createShortcutScopeHook } from '../runtime';
 // one. X is unassigned in Chrome, Firefox, Safari and Edge on every platform.
 export const htmlAnnotateShortcuts = defineShortcutScope({
   id: 'html-annotate',
-  title: 'HTML Annotate',
+  title: "HTML 批注",
   shortcuts: {
     toggleAnnotateMode: {
-      description: 'Toggle annotate mode',
+      description: "切换批注模式",
       bindings: ['Mod+Shift+A'],
-      section: 'Annotations',
-      hint: 'On HTML and live app surfaces: arm annotation capture, or hand clicks back to the page. Esc also exits Annotate; this chord is the way back in.',
+      section: "批注",
+      hint: "在 HTML 页面和运行中的应用界面上，切换为捕获点击以添加批注，或让页面正常响应点击。按 Esc 也可退出批注模式，使用此组合键可重新进入。",
       preventDefault: true,
       displayOrder: 0,
     },
     toggleTools: {
-      description: 'Show or hide tools',
+      description: "显示或隐藏工具",
       bindings: ['Mod+Shift+X'],
-      section: 'Annotations',
-      hint: 'On HTML and live app surfaces: the header eye — shows or removes all floating chrome over the page. HTML surfaces open with the tools hidden.',
+      section: "批注",
+      hint: "在 HTML 页面和运行中的应用界面上，功能与顶部的眼睛图标相同，可显示或隐藏页面上方的所有悬浮控件。打开 HTML 页面时默认隐藏工具。",
       preventDefault: true,
       displayOrder: 1,
     },

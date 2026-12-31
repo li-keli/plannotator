@@ -133,8 +133,8 @@ export interface JumpCrumb {
 
 /** "buildFileTree.ts:11", "All changes", "Guide". */
 export function navLocationLabel(location: NavLocation): string {
-  if (location.guide) return 'Guide';
-  if (location.path == null) return 'All changes';
+  if (location.guide) return "导读";
+  if (location.path == null) return "所有变更";
   const name = location.path.slice(location.path.lastIndexOf('/') + 1);
   return location.line ? `${name}:${location.line}` : name;
 }

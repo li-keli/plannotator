@@ -73,8 +73,8 @@ export async function diffLoadFailureFromResponse(res: Response): Promise<DiffLo
   const serverError = res.status >= 500;
   return new DiffLoadFailure({
     summary: serverError
-      ? 'Plannotator could not load the changes for this review.'
-      : 'This page could not get a review from Plannotator.',
+      ? "Plannotator 无法加载本次审阅的变更。"
+      : "当前页面无法从 Plannotator 获取审阅内容。",
     detail: detail ? `${detail} (HTTP ${res.status})` : `HTTP ${res.status}`,
     canDecide: serverError,
   });
@@ -83,7 +83,7 @@ export async function diffLoadFailureFromResponse(res: Response): Promise<DiffLo
 /** For a `/api/diff` request that got no answer at all (a stopped server, a dropped connection). */
 export function diffLoadUnreachable(): DiffLoadFailure {
   return new DiffLoadFailure({
-    summary: "Plannotator isn't running or can't be reached, so this review could not load.",
+    summary: "Plannotator 未运行或无法访问，因此无法加载本次审阅。",
     detail: null,
     canDecide: false,
   });
@@ -97,7 +97,7 @@ export function diffLoadUnreachable(): DiffLoadFailure {
 export function diffLoadFailureInfo(error: unknown): DiffLoadFailureInfo {
   if (error instanceof DiffLoadFailure) return error.info;
   return {
-    summary: 'The changes for this review arrived but could not be shown.',
+    summary: "已收到本次审阅的变更，但无法显示。",
     detail: null,
     canDecide: false,
   };

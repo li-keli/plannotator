@@ -60,7 +60,7 @@ export const MessagesBrowser: React.FC<MessagesBrowserProps> = ({
   if (messages.length === 0) {
     return (
       <div className="p-4 text-xs text-muted-foreground text-center">
-        No recent assistant messages found.
+        未找到最近的助手消息。
       </div>
     );
   }
@@ -68,10 +68,10 @@ export const MessagesBrowser: React.FC<MessagesBrowserProps> = ({
   return (
     <div className="p-2">
       <div className="px-2 pt-1 pb-1.5 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-        <span>Recent messages</span>
+        <span>最近消息</span>
         <button
           type="button"
-          title={oldestFirst ? "Show newest first" : "Show oldest first"}
+          title={oldestFirst ? "优先显示最新消息" : "优先显示最早消息"}
           onClick={() => {
             const next = !oldestFirst;
             setOldestFirst(next);
@@ -79,7 +79,7 @@ export const MessagesBrowser: React.FC<MessagesBrowserProps> = ({
           }}
           className="-my-0.5 rounded-sm px-1.5 py-0.5 hover:bg-muted/50 hover:text-foreground transition-colors"
         >
-          {oldestFirst ? "Oldest first" : "Newest first"}
+          {oldestFirst ? "最早优先" : "最新优先"}
         </button>
       </div>
       <div className="space-y-0.5">
@@ -115,7 +115,7 @@ export const MessagesBrowser: React.FC<MessagesBrowserProps> = ({
               {annotationCount > 0 && (
                 <span
                   className="shrink-0 min-w-5 h-5 px-1 rounded-full bg-primary/10 text-primary border border-primary/30 text-[10px] font-semibold inline-flex items-center justify-center"
-                  title={`${annotationCount} annotation${annotationCount === 1 ? "" : "s"}`}
+                  title={`${annotationCount} 条批注`}
                 >
                   {annotationCount}
                 </span>

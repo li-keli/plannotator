@@ -23,5 +23,5 @@ export function askSessionSetupHint(
 ): string | null {
   if (origin !== 'oh-my-pi') return null;
   if (providers.some(isSessionBridgeProvider)) return null;
-  return `To ask your Oh My Pi session instead, install the Plannotator extension (${OMP_EXTENSION_INSTALL_COMMAND}) and open reviews with its /plannotator-* commands.`;
+  return `如需改为向 Oh My Pi 会话提问，请安装 Plannotator 扩展（${OMP_EXTENSION_INSTALL_COMMAND}），并使用其 /plannotator-* 命令打开审阅。`;
 }

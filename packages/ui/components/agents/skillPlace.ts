@@ -6,7 +6,7 @@ import { ROOT_LABELS } from '../SkillReferenceMenu';
  * already uses ("Claude", "Codex", "OpenCode"…). An unknown place shows as sent.
  */
 export function skillPlaceLabel(from: string): string {
-  if (from === 'repo') return 'Repo';
+  if (from === 'repo') return "仓库";
   return (ROOT_LABELS as Record<string, string>)[from] ?? from;
 }
 

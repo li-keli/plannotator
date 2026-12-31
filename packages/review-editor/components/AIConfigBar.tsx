@@ -60,7 +60,7 @@ export const AIConfigBar: React.FC<AIConfigBarProps> = ({
     return (
       <>
       <div className="border-t border-border/50 px-2 py-1.5 text-xs text-muted-foreground/50">
-        No AI providers available
+        没有可用的 AI 服务提供商
       </div>
       <AskSessionSetupHint text={setupHint} />
       </>
@@ -111,7 +111,7 @@ export const AIConfigBar: React.FC<AIConfigBarProps> = ({
     return { value: p.id, label: m.label, icon: <ProvIcon className="w-3.5 h-3.5 flex-shrink-0" /> };
   });
   const effortOptions = [
-    ...(defaultEffort ? [] : [{ value: '', label: 'Auto' }]),
+    ...(defaultEffort ? [] : [{ value: '', label: "自动" }]),
     ...reasoningEfforts.map((e) => ({ value: e.id, label: e.label })),
   ];
 
@@ -128,7 +128,7 @@ export const AIConfigBar: React.FC<AIConfigBarProps> = ({
           <OptionPicker trigger="text" side="top" value={effectiveProviderId} options={providerOptions} onChange={handleProviderSelect} disabled={busy} />
         </div>
       ) : providers.length > 1 ? (
-        <OptionPicker trigger="text" side="top" value={effectiveProviderId} options={providerOptions} onChange={handleProviderSelect} title="AI provider" />
+        <OptionPicker trigger="text" side="top" value={effectiveProviderId} options={providerOptions} onChange={handleProviderSelect} title={"AI 服务提供商"} />
       ) : (
         <span className="flex items-center gap-1.5">
           <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -138,7 +138,7 @@ export const AIConfigBar: React.FC<AIConfigBarProps> = ({
       {models.length > 1 ? (
         <>
           <span className="text-border" aria-hidden="true">·</span>
-          <OptionPicker trigger="text" side="top" value={effectiveModel ?? ''} options={models.map((m) => ({ value: m.id, label: m.label }))} onChange={handleModelSelect} title="Model" />
+          <OptionPicker trigger="text" side="top" value={effectiveModel ?? ''} options={models.map((m) => ({ value: m.id, label: m.label }))} onChange={handleModelSelect} title={"模型"} />
         </>
       ) : currentModelLabel ? (
         <>
@@ -149,11 +149,11 @@ export const AIConfigBar: React.FC<AIConfigBarProps> = ({
       {reasoningEfforts.length > 0 && (
         <>
           <span className="text-border" aria-hidden="true">·</span>
-          <OptionPicker trigger="text" side="top" value={activeEffort} options={effortOptions} onChange={handleEffortSelect} title="Reasoning effort" />
+          <OptionPicker trigger="text" side="top" value={activeEffort} options={effortOptions} onChange={handleEffortSelect} title={"推理强度"} />
         </>
       )}
       <div className="flex-1" />
-      {showSessionNote && <span className="text-xs text-warning">New chat session</span>}
+      {showSessionNote && <span className="text-xs text-warning">新建聊天会话</span>}
     </div>
     <ModelSourceHint
       tool={modelSourceToolForProvider(currentProvider.name)}

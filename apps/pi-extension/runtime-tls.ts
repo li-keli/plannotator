@@ -111,8 +111,8 @@ export function runtimeTlsWarning(
 		if (!bun || atLeast(bun, BUN_FIXED)) return null;
 		if (rootsFixed(roots ?? bundledRoots())) return null;
 		return bunCompiled(execPath)
-			? `Plannotator: this Pi build runs on Bun v${versions.bun}, which is missing the October 2026 TLS fixes (a compromised certificate authority); update Pi to a build with Bun 1.4.4 or later.`
-			: `Plannotator: your Bun v${versions.bun} is missing the October 2026 TLS fixes (a compromised certificate authority); update Bun to 1.4.4 or later.`;
+			? `Plannotator：此版本的 Pi 运行于 Bun v${versions.bun}，缺少 2026 年 10 月的 TLS 安全修复（涉及一家遭入侵的证书颁发机构）；请将 Pi 更新至包含 Bun 1.4.4 或更高版本的版本。`
+			: `Plannotator：你的 Bun v${versions.bun} 缺少 2026 年 10 月的 TLS 安全修复（涉及一家遭入侵的证书颁发机构）；请将 Bun 更新至 1.4.4 或更高版本。`;
 	}
 	const node = parse(versions.node);
 	if (!node) return null;
@@ -120,10 +120,10 @@ export function runtimeTlsWarning(
 		const store = roots ?? bundledRoots();
 		if (rootsFixed(store)) return null;
 		if (store.length === 0 && nodeFixed(node)) return null;
-		return `Plannotator: this app runs on Electron v${versions.electron} (Node v${versions.node}), which is missing the October 2026 TLS fixes (a compromised certificate authority); update the host app to a build that includes the fixes.`;
+		return `Plannotator：此应用运行于 Electron v${versions.electron}（Node v${versions.node}），缺少 2026 年 10 月的 TLS 安全修复（涉及一家遭入侵的证书颁发机构）；请将宿主应用更新至包含这些修复的版本。`;
 	}
 	if (nodeFixed(node)) return null;
-	return `Plannotator: your Node v${versions.node} is missing the October 2026 TLS fixes (a compromised certificate authority); update to 22.23.4, 24.22.1 or 26.12.1 or later.`;
+	return `Plannotator：你的 Node v${versions.node} 缺少 2026 年 10 月的 TLS 安全修复（涉及一家遭入侵的证书颁发机构）；请更新至 22.23.4、24.22.1、26.12.1 或相应的更高版本。`;
 }
 
 const WARNED = Symbol.for("plannotator.pi.runtimeTlsWarned");

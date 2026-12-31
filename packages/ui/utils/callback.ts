@@ -103,7 +103,7 @@ export function parseReturnLink(raw: unknown): ReturnLink | undefined {
   if (url.protocol !== "https:" || url.username !== "" || url.password !== "" || url.hostname === "") {
     return undefined;
   }
-  return { href: url.href, label: `Back to ${url.hostname}` };
+  return { href: url.href, label: `返回${url.hostname}` };
 }
 
 /**
@@ -151,8 +151,8 @@ export async function executeCallback(
   returnLinkTimeoutMs: number = RETURN_LINK_READ_TIMEOUT_MS,
 ): Promise<ToastPayload> {
   const successMsg = action === CallbackAction.Approve
-    ? "Plan approved! The bot will proceed to implementation."
-    : "Feedback sent! The bot will re-plan with your annotations.";
+    ? "计划已批准！机器人将开始实施。"
+    : "反馈已发送！机器人将根据你的批注重新制定计划。";
   try {
     const res = await fetch(config.callbackUrl, {
       method: "POST",
@@ -163,8 +163,8 @@ export async function executeCallback(
       return {
         type: "error",
         message: res.status === 401
-          ? "Plan link expired — request a new one from the bot."
-          : "Callback failed.",
+          ? "计划链接已过期，请向机器人索取新链接。"
+          : "回调失败。",
       };
     }
     const returnLink = await readReturnLink(res, returnLinkTimeoutMs);
@@ -172,6 +172,6 @@ export async function executeCallback(
       ? { type: "success", message: successMsg, returnLink }
       : { type: "success", message: successMsg };
   } catch {
-    return { type: "error", message: "Callback failed." };
+    return { type: "error", message: "回调失败。" };
   }
 }

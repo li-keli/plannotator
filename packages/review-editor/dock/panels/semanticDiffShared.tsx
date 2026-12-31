@@ -141,7 +141,7 @@ function SemanticDiffChangeRow({
 }) {
   const range = lineSelectionForChange(change);
   const linked = change.origin === 'second-opinion';
-  const band = change.band === 'very-likely' ? 'Very likely' : change.band === 'likely' ? 'Likely' : '';
+  const band = change.band === 'very-likely' ? "极有可能" : change.band === 'likely' ? "很可能" : '';
   const model = change.model?.split(' ')[0]?.replace(/^jev.*/, 'Jev').replace(/^clef.*/, 'Clef').replace(/^gpt-6-luna.*$/, POWER_UP_PROVIDER_NAMES.openai) ?? 'the model';
   const sourcePath = change.changeType === 'deleted' ? change.oldFilePath ?? change.filePath : change.filePath;
   const sourcePreview = useHoverPreview<ReviewFileSource>(
@@ -201,8 +201,8 @@ function SemanticDiffChangeRow({
           actions={onOpenFile || (linked && onReject && change.candidateId) ? (
             <>
             {linked && (
-              <span className="text-[10px]" data-power-up-linked="" title={`Linked by ${model}. The engine alone wasn't sure.`}>
-                Linked by {model}{band ? ` · ${band}` : ''}
+              <span className="text-[10px]" data-power-up-linked="" title={`由 ${model} 建立关联。仅靠引擎无法确定。`}>
+                关联依据： {model}{band ? ` · ${band}` : ''}
               </span>
             )}
             {linked && onReject && change.candidateId && (
@@ -215,7 +215,7 @@ function SemanticDiffChangeRow({
                   onReject(change.candidateId!);
                 }}
               >
-                Not moved
+                未移动
               </button>
             )}
             {onOpenFile && (<button
@@ -227,7 +227,7 @@ function SemanticDiffChangeRow({
                 onOpenFile(sourcePath, range.start);
               }}
             >
-              Open file
+              打开文件
             </button>)}
             </>
           ) : undefined}
@@ -320,7 +320,7 @@ export function SemanticDiffRows({
             title={change.oldFilePath && change.oldFilePath !== change.filePath ? getBinaryDisplayName(change) : change.filePath}
           >
             <ChangeIcon changeType={status} />
-            <span className="semantic-diff-kind">binary</span>
+            <span className="semantic-diff-kind">二进制</span>
             <span className="semantic-diff-name">{getBinaryDisplayName(change)}</span>
             <span className="semantic-diff-status">{status}</span>
           </button>

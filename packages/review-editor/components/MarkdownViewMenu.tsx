@@ -11,15 +11,15 @@ import type { MarkdownFileView } from '../utils/markdownPreview';
  * FileHeader read-only, never carries it.
  */
 
-const LABEL: Record<MarkdownFileView, string> = { source: 'Source', changes: 'Changes', read: 'Read' };
+const LABEL: Record<MarkdownFileView, string> = { source: "源码", changes: "变更", read: "阅读" };
 
 function describe(view: MarkdownFileView, status: MarkdownViewMenuProps['status'], selectToComment: boolean): string {
-  if (view === 'source') return 'The line diff · comment on lines';
-  const tail = selectToComment ? ' · select to comment' : '';
-  if (view === 'changes') return `Rendered, changes marked${tail}`;
-  if (status === 'deleted') return `The deleted version, rendered${tail}`;
-  if (status === 'added') return `The new file, rendered${tail}`;
-  return `The new version, rendered${tail}`;
+  if (view === 'source') return "逐行差异 · 可按行评论";
+  const tail = selectToComment ? " · 选中文本即可评论" : '';
+  if (view === 'changes') return `已渲染并标出变更${tail}`;
+  if (status === 'deleted') return `已渲染的已删除版本${tail}`;
+  if (status === 'added') return `已渲染的新文件${tail}`;
+  return `已渲染的新版本${tail}`;
 }
 
 function ViewIcon({ view, className }: { view: MarkdownFileView; className: string }) {
@@ -71,8 +71,8 @@ export const MarkdownViewMenu: React.FC<MarkdownViewMenuProps> = ({
   const title = disabledReason
     ? disabledReason
     : rendered
-    ? `Showing ${LABEL[view]}.${hints ? ' Select text to comment. P: next view' : ''}`
-    : `Show this Markdown file as Source, Changes or Read.${hints ? ' P: next view' : ''}`;
+    ? `当前显示“${LABEL[view]}”。${hints ? ' Select text to comment. P: next view' : ''}`
+    : `以“源码”“变更”或“阅读”视图显示此 Markdown 文件。${hints ? ' P: next view' : ''}`;
 
   const trigger = touch ? (
     // Drawn 28 px tall, as the compact file header's other controls; its hit
@@ -105,7 +105,7 @@ export const MarkdownViewMenu: React.FC<MarkdownViewMenuProps> = ({
         disabled={!!disabledReason}
         data-markdown-view-menu=""
         data-markdown-view={view}
-        aria-label={`${LABEL[view]} view of ${name}`}
+        aria-label={`${name} 的“${LABEL[view]}”视图`}
         title={touch && !disabledReason ? undefined : title}
         // The header row toggles the file's collapse on click.
         onClick={(event) => event.stopPropagation()}
@@ -144,7 +144,7 @@ export const MarkdownViewMenu: React.FC<MarkdownViewMenuProps> = ({
             >
               {touch && (
                 <Menu.GroupLabel className="truncate px-3 pb-1 pt-0.5 text-sm text-muted-foreground">
-                  Show {name} as
+                  将 {name} 作为
                 </Menu.GroupLabel>
               )}
               {views.map((option) => (
@@ -178,9 +178,9 @@ export const MarkdownViewMenu: React.FC<MarkdownViewMenuProps> = ({
                 {hints ? (
                   <>
                     <kbd className="mr-1 rounded border border-border bg-muted px-1 font-mono text-xs text-foreground">P</kbd>
-                    next view · files you have not set follow your choice
+                    下一个视图 · 未单独设置的文件将沿用此选择
                   </>
-                ) : 'Files you have not set follow your choice'}
+                ) : "未单独设置的文件将沿用此选择"}
               </div>
             )}
           </Menu.Popup>

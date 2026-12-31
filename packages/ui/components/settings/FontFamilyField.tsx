@@ -172,7 +172,7 @@ export const FontFamilyField: React.FC<{
       <Select
         value={customActive ? CUSTOM_FONT_SENTINEL : value}
         label={label}
-        options={[...options, { value: CUSTOM_FONT_SENTINEL, label: 'Custom…' }]}
+        options={[...options, { value: CUSTOM_FONT_SENTINEL, label: "自定义…" }]}
         onChange={(next) => {
           if (next === CUSTOM_FONT_SENTINEL) {
             setCustomFontMode(true);
@@ -200,9 +200,9 @@ export const FontFamilyField: React.FC<{
           />
           <div className={displayLook ? 'text-[11px]' : undefined} aria-live="polite">
             {!normalizeFontFamilyName(customFontDraft) ? (
-              <Note>Any font installed on this machine works — type its family name.</Note>
+              <Note>可使用本机安装的任意字体，只需输入字体系列名称。</Note>
             ) : customFontInstalled === true ? (
-              <Note tone="success">✓ Found on this machine</Note>
+              <Note tone="success">✓ 已在本机找到</Note>
             ) : customFontInstalled === false ? (
               <Note tone="warning">{notFoundText}</Note>
             ) : null}

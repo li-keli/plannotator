@@ -217,7 +217,7 @@ export const OPEN_IN_APPS: OpenInApp[] = [
   // ── Terminals ──────────────────────────────────────────────────────────
   {
     id: 'terminal',
-    label: 'Terminal',
+    label: "终端",
     kind: 'terminal',
     icon: 'terminal',
     mac: { appName: 'Terminal' },
@@ -317,10 +317,10 @@ export type OpenInAppIdCheck =
  */
 export function checkOpenInAppId(raw: unknown): OpenInAppIdCheck {
   if (typeof raw !== 'string' || raw === '') {
-    return { ok: false, error: 'Missing appId' };
+    return { ok: false, error: "缺少 appId" };
   }
   const app = getOpenInApp(raw);
-  if (!app) return { ok: false, error: 'Unknown app' };
+  if (!app) return { ok: false, error: "未知应用" };
   return { ok: true, app };
 }
 

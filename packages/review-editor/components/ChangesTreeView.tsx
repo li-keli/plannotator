@@ -182,7 +182,7 @@ export const ChangesTreeView: React.FC<ChangesTreeViewProps> = (props) => {
         tone: 'heading',
         title: entry.group.tooltip,
         lead: GROUP_ICONS[entry.group.key] ? [GROUP_ICONS[entry.group.key]] : undefined,
-        trail: [{ text: `${viewed}/${total}`, title: `${viewed} of ${total} viewed` }, ...countParts(entry.group.additions, entry.group.deletions)],
+        trail: [{ text: `${viewed}/${total}`, title: `已看 ${viewed}/${total}` }, ...countParts(entry.group.additions, entry.group.deletions)],
       };
     }
     if (entry.kind === 'folder') {

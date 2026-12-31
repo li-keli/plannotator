@@ -34,8 +34,8 @@ export function inboxLinesInOneHunk(filePatch: string, side: InboxNoteSide, star
 
 /** "line 5", "lines 16–18", "removed lines 4–6": how a note's place reads in a refusal or a link. */
 export function inboxNoteLinesWord(side: InboxNoteSide, start: number, end: number): string {
-  const range = start === end ? `line ${start}` : `lines ${start}–${end}`;
-  return side === "old" ? `removed ${range}` : range;
+  const range = start === end ? `第 ${start} 行` : `第 ${start}–${end} 行`;
+  return side === "old" ? `已删除 ${range}` : range;
 }
 
 /**
@@ -47,25 +47,25 @@ export function readGuideDiffNotes(input: unknown, path: string): { notes: Guide
   const problems: string[] = [];
   const notes: GuideDiffNote[] = [];
   if (input === undefined) return { notes, problems };
-  if (!Array.isArray(input)) return { notes, problems: [`${path} must be an array of { lineStart, lineEnd, side?, text }.`] };
-  if (input.length > GUIDE_NOTES_PER_FILE_MAX) problems.push(`${path} has ${input.length} notes; one file takes at most ${GUIDE_NOTES_PER_FILE_MAX}.`);
+  if (!Array.isArray(input)) return { notes, problems: [`${path} 必须是由 { lineStart, lineEnd, side?, text } 组成的数组。`] };
+  if (input.length > GUIDE_NOTES_PER_FILE_MAX) problems.push(`${path} 有 ${input.length} 条备注；每个文件最多允许 ${GUIDE_NOTES_PER_FILE_MAX} 条。`);
   input.forEach((raw, k) => {
     const at = `${path}[${k}]`;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-      problems.push(`${at} must be { lineStart, lineEnd, side?, text }.`);
+      problems.push(`${at} 必须为 { lineStart, lineEnd, side?, text }。`);
       return;
     }
     const n = raw as Record<string, unknown>;
     const unknown = Object.keys(n).filter((key) => !["lineStart", "lineEnd", "side", "text"].includes(key));
-    if (unknown.length > 0) problems.push(`${at} has ${unknown.join(", ")}, which is not a field (lineStart, lineEnd, side, text).`);
+    if (unknown.length > 0) problems.push(`${at} 包含无效字段 ${unknown.join(", ")}（有效字段为 lineStart、lineEnd、side、text）。`);
     const start = n.lineStart;
     const end = n.lineEnd ?? n.lineStart;
-    if (typeof start !== "number" || !Number.isSafeInteger(start) || start < 1) problems.push(`${at}.lineStart must be a line number (1 or more).`);
-    if (typeof end !== "number" || !Number.isSafeInteger(end) || (typeof start === "number" && end < start)) problems.push(`${at}.lineEnd must be a line number, not before lineStart.`);
-    if (n.side !== undefined && n.side !== "new" && n.side !== "old") problems.push(`${at}.side must be "new" or "old".`);
+    if (typeof start !== "number" || !Number.isSafeInteger(start) || start < 1) problems.push(`${at}.lineStart 必须是行号（不小于 1）。`);
+    if (typeof end !== "number" || !Number.isSafeInteger(end) || (typeof start === "number" && end < start)) problems.push(`${at}.lineEnd 必须是行号，且不得小于 lineStart。`);
+    if (n.side !== undefined && n.side !== "new" && n.side !== "old") problems.push(`${at}.side 必须是 "new" 或 "old"。`);
     const text = typeof n.text === "string" ? n.text.trim() : "";
-    if (!text) problems.push(`${at}.text must be one or two sentences.`);
-    else if (text.length > INBOX_NOTE_TEXT_MAX) problems.push(`${at}.text is ${text.length} characters; a note takes at most ${INBOX_NOTE_TEXT_MAX}.`);
+    if (!text) problems.push(`${at}.text 必须由一到两句话组成。`);
+    else if (text.length > INBOX_NOTE_TEXT_MAX) problems.push(`${at}.text 有 ${text.length} 个字符；每条备注最多允许 ${INBOX_NOTE_TEXT_MAX} 个字符。`);
     if (problems.some((p) => p.startsWith(at))) return;
     notes.push({ lineStart: start as number, lineEnd: end as number, ...(n.side === "old" ? { side: "old" as const } : {}), text });
   });
@@ -92,7 +92,7 @@ export function checkGuideNotes(guide: GuideNotesInput, rawPatch: string): strin
         const patch = files.get(ref.file);
         if (patch === undefined || !inboxLinesInOneHunk(patch, side, note.lineStart, note.lineEnd)) {
           problems.push(
-            `sections[${i}].diffs[${j}].notes[${k}] (${ref.file}, ${inboxNoteLinesWord(side, note.lineStart, note.lineEnd)}) is not inside one hunk of that file: use the line numbers of the patch's hunk headers${side === "new" ? ', and side "old" for removed lines' : ""}.`,
+            `sections[${i}].diffs[${j}].notes[${k}]（${ref.file}，${inboxNoteLinesWord(side, note.lineStart, note.lineEnd)}）未完全落在该文件的同一个差异块内：请使用补丁中差异块头部的行号${side === "new" ? ', and side "old" for removed lines' : ""}。`,
           );
         }
       });

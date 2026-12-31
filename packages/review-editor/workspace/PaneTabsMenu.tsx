@@ -14,7 +14,7 @@ export const PaneTabsMenu: React.FC<{
     <Menu.Root>
       <Menu.Trigger
         data-pane-tabs-overflow=""
-        aria-label={`${overflow} more open ${overflow === 1 ? 'file' : 'files'}`}
+        aria-label={`另有 ${overflow} 个已打开的${"文件"}`}
         className="flex-none self-center h-6 flex items-center gap-0.5 px-1.5 rounded-md text-[12px] tabular-nums text-muted-foreground hover:text-foreground hover:bg-muted"
       >
         {overflow}
@@ -36,7 +36,7 @@ export const PaneTabsMenu: React.FC<{
                   <button
                     type="button"
                     data-pn-touch-target
-                    aria-label={`Close ${tab.title}`}
+                    aria-label={`关闭${tab.title}`}
                     onClick={() => onClose(tab.id)}
                     className="h-8 w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 flex-none flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
                   >

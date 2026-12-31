@@ -55,7 +55,7 @@ export function useReviewProgress({
   const warn = useCallback(() => {
     if (warned.current) return;
     warned.current = true;
-    toast.error('Could not save or restore viewed-file progress');
+    toast.error("无法保存或恢复文件已看进度");
   }, []);
   const recovered = useCallback(() => { warned.current = false; }, []);
 
@@ -86,9 +86,9 @@ export function useReviewProgress({
           // The server rejected the update itself (not a transient failure):
           // retrying the same edits could never succeed, so drop them.
           settle();
-          throw new Error('Progress update rejected');
+          throw new Error("进度更新被拒绝");
         }
-        if (!response.ok) throw new Error('Progress save failed');
+        if (!response.ok) throw new Error("保存进度失败");
         settle();
         recovered();
       }).catch(warn);
@@ -107,7 +107,7 @@ export function useReviewProgress({
     })
       .then(async response => {
         if (response.status === 404) return { available: false } as ProgressData;
-        if (!response.ok) throw new Error('Progress load failed');
+        if (!response.ok) throw new Error("加载进度失败");
         return await response.json() as ProgressData;
       })
       .then(data => {

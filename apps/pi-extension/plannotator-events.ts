@@ -286,7 +286,7 @@ function readStoredReviewStatuses(path: string): StoredReviewStatusRead {
 	try {
 		const parsed = JSON.parse(raw) as unknown;
 		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-			return { ok: false, error: "not a JSON object" };
+			return { ok: false, error: "不是 JSON 对象" };
 		}
 		return { ok: true, statuses: parsed as StoredReviewStatus };
 	} catch (err) {
@@ -317,7 +317,7 @@ function setStoredReviewStatus(path: string, reviewId: string, status: Plannotat
 		// Never start over from {}: that would wipe every other review's
 		// recovery data. Leave the file for a person to look at.
 		console.error(
-			`Plannotator: ${path} could not be read (${read.error}); left it as it is and did not record review ${reviewId}.`,
+			`Plannotator：无法读取 ${path}（${read.error}），已保留原样，未记录审阅 ${reviewId}。`,
 		);
 		return;
 	}
@@ -386,14 +386,14 @@ export function registerPlannotatorEventListeners(
 		try {
 			pi.events.emit(PLANNOTATOR_REVIEW_RESULT_CHANNEL, result);
 		} catch (err) {
-			console.error(`Plannotator: could not emit the review result for ${result.reviewId}: ${describeError(err)}`);
+			console.error(`Plannotator：无法发送 ${result.reviewId} 的审阅结果：${describeError(err)}`);
 		}
 	};
 	const respond = (request: { respond: (response: never) => void }, response: unknown): void => {
 		try {
 			request.respond(response as never);
 		} catch (err) {
-			console.error(`Plannotator: could not answer a ${PLANNOTATOR_REQUEST_CHANNEL} request: ${describeError(err)}`);
+			console.error(`Plannotator：无法响应 ${PLANNOTATOR_REQUEST_CHANNEL} 请求：${describeError(err)}`);
 		}
 	};
 	/**
@@ -445,7 +445,7 @@ export function registerPlannotatorEventListeners(
 		try {
 			setStoredReviewStatus(reviewStatusPath, reviewId, status);
 		} catch (err) {
-			console.error(`Plannotator: could not record the status of review ${reviewId}: ${describeError(err)}`);
+			console.error(`Plannotator：无法记录审阅 ${reviewId} 的状态：${describeError(err)}`);
 		}
 	};
 
@@ -471,7 +471,7 @@ export function registerPlannotatorEventListeners(
 			if (request.action === "review-status") {
 				const reviewId = request.payload?.reviewId;
 				if (typeof reviewId !== "string" || !reviewId.trim()) {
-					answer({ status: "error", error: "Missing reviewId for review-status request." });
+					answer({ status: "error", error: "review-status 请求缺少 reviewId。" });
 					return;
 				}
 				answer({ status: "handled", result: getStoredReviewStatus(reviewStatusPath, reviewId) });
@@ -479,19 +479,19 @@ export function registerPlannotatorEventListeners(
 			}
 
 			if (!ctx) {
-				answer({ status: "unavailable", error: "Plannotator context is not ready yet." });
+				answer({ status: "unavailable", error: "Plannotator 上下文尚未就绪。" });
 				return;
 			}
 
 			switch (request.action) {
 				case "plan-mode": {
 					if (!options.handlePlanMode) {
-						answer({ status: "unavailable", error: "Plan mode control is not available in this session." });
+						answer({ status: "unavailable", error: "此会话不支持控制计划模式。" });
 						return;
 					}
 					const mode = request.payload?.mode ?? "toggle";
 					if (mode !== "enter" && mode !== "exit" && mode !== "toggle" && mode !== "status") {
-						answer({ status: "error", error: "Invalid plan-mode payload.mode." });
+						answer({ status: "error", error: "plan-mode 的 payload.mode 无效。" });
 						return;
 					}
 					const result = await options.handlePlanMode(mode, ctx);
@@ -501,7 +501,7 @@ export function registerPlannotatorEventListeners(
 				case "plan-review": {
 					const planContent = request.payload?.planContent;
 					if (typeof planContent !== "string" || !planContent.trim()) {
-						answer({ status: "error", error: "Missing planContent for plan-review request." });
+						answer({ status: "error", error: "plan-review 请求缺少 planContent。" });
 						return;
 					}
 					const session = await startPlanReview(ctx, planContent);
@@ -559,7 +559,7 @@ export function registerPlannotatorEventListeners(
 				case "annotate": {
 					const payload = request.payload;
 					if (!payload?.filePath) {
-						answer({ status: "error", error: "Missing filePath for annotate request." });
+						answer({ status: "error", error: "annotate 请求缺少 filePath。" });
 						return;
 					}
 					const sourceConverted = /\.html?$/i.test(payload.filePath) || /^https?:\/\//i.test(payload.filePath);
@@ -587,7 +587,7 @@ export function registerPlannotatorEventListeners(
 					const usePayloadText = !!payload?.markdown?.trim();
 					const lastText = usePayloadText ? payload!.markdown! : await getLastAssistantMessageText(ctx);
 					if (!lastText) {
-						answer({ status: "unavailable", error: "No assistant message found in session." });
+						answer({ status: "unavailable", error: "会话中找不到助手消息。" });
 						return;
 					}
 					const recent = usePayloadText ? [] : await getRecentAssistantMessages(ctx, 25);

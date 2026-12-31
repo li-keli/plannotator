@@ -50,13 +50,13 @@ export const CommentMeta: React.FC<CommentMetaProps> = ({
       ) : null}
       {author && (
         <span
-          title={isCurrentUser(author) ? `${author} (me)` : author}
+          title={isCurrentUser(author) ? `${author}（我）` : author}
           className={`min-w-0 text-xs truncate ${
             isCurrentUser(author) ? 'text-muted-foreground/50' : 'text-muted-foreground/70'
           }`}
         >
           {author}
-          {isCurrentUser(author) && ' (me)'}
+          {isCurrentUser(author) && " （我）"}
         </span>
       )}
     </div>

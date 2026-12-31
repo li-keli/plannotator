@@ -152,7 +152,7 @@ export const buildQuestionPanelRows = (
     const answerText = status === 'answered' && answer
       ? answerSummary(answer)
       : status === 'skipped'
-        ? 'Skipped'
+        ? "已跳过"
         : status === 'settled'
           ? `${settledLabels.join('; ')} (settled)`
           : undefined;
@@ -172,7 +172,7 @@ export const buildQuestionPanelRows = (
   for (const answer of answers.values()) {
     if (seen.has(answer.key)) continue;
     const status: QuestionStatus = isQuestionAnswered(answer) ? 'answered' : answer.skipped ? 'skipped' : 'open';
-    const answerText = status === 'answered' ? answerSummary(answer) : status === 'skipped' ? 'Skipped' : undefined;
+    const answerText = status === 'answered' ? answerSummary(answer) : status === 'skipped' ? "已跳过" : undefined;
     rows.push({
       key: answer.key,
       prompt: answer.prompt,

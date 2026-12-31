@@ -16,5 +16,5 @@ export function linesAfterLastHunk(hunks: readonly { additionStart: number; addi
  * them again on an upgrade, so this row reads as Pierre's once the file is read.
  */
 export function unmodifiedLinesLabel(count: number): string {
-  return `${count} unmodified line${count === 1 ? '' : 's'}`;
+  return `${count} 行未修改`;
 }

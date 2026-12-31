@@ -230,23 +230,23 @@ export async function listenOnPort(
 			if (isAddressInUse) {
 				if (!isRange) {
 					const hint = isRemoteSession()
-						? " (set PLANNOTATOR_PORT to use a different port)"
+						? " （设置 PLANNOTATOR_PORT 可使用其他端口）"
 						: "";
-					throw new Error(`Port ${port} in use after ${MAX_RETRIES} retries${hint}`);
+					throw new Error(`重试 ${MAX_RETRIES} 次后端口 ${port} 仍被占用${hint}`);
 				}
 
 				const configured = `${ports[0]}-${ports.at(-1)}`;
 				const hint = isRemoteSession()
-					? " (set PLANNOTATOR_PORT to use a different port or range)"
+					? " （设置 PLANNOTATOR_PORT 可使用其他端口或端口范围）"
 					: "";
-				throw new Error(`Port selection ${configured} exhausted${hint}`);
+				throw new Error(`指定的端口范围 ${configured} 内已无可用端口${hint}`);
 			}
 			throw err;
 		}
 	}
 
 	// Unreachable, but satisfies TypeScript
-	throw new Error("Failed to bind port");
+	throw new Error("绑定端口失败");
 }
 
 /**
@@ -410,7 +410,8 @@ export async function openBrowser(url: string): Promise<{
 		if (spawnError) {
 			if (plannotatorBrowser) {
 				process.stderr.write(
-					`Plannotator: could not launch PLANNOTATOR_BROWSER="${plannotatorBrowser}": ${spawnError.message}\n`,
+					`Plannotator：无法启动 PLANNOTATOR_BROWSER="${plannotatorBrowser}"：${spawnError.message}
+`,
 				);
 			}
 			return { opened: false };

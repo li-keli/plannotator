@@ -67,7 +67,7 @@ export function useCodeFilePopout(
           setState({
             filepath: codePath,
             contents: "",
-            error: data.error ?? `File not found in repo: ${codePath}`,
+            error: data.error ?? `仓库中未找到文件：${codePath}`,
             requestedPath: codePath,
           });
           setIsLoading(false);
@@ -86,7 +86,7 @@ export function useCodeFilePopout(
         setState({
           filepath: codePath,
           contents: "",
-          error: `Failed to load: ${codePath}`,
+          error: `加载失败：${codePath}`,
           requestedPath: codePath,
         });
         setIsLoading(false);

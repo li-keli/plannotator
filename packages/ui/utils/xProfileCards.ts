@@ -16,7 +16,7 @@ export const xProfileCardProvider: RefCardProvider = {
   },
   owns: (ref) => (ref.platform as string) === 'x',
   View: XProfileCardView,
-  label: () => 'X profile',
+  label: () => "X 个人资料",
   onlyWithData: true,
   local: (ref) => {
     const data: XProfileCardData = { platform: 'x', handle: ref.owner, url: `https://x.com/${ref.owner}`, title: `@${ref.owner}` };

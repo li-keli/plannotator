@@ -159,7 +159,7 @@ export function createExternalAnnotationHandler(mode: "plan" | "review") {
 					const created = store.add(parsed.annotations);
 					json(res, { ids: created.map((a: StorableAnnotation) => a.id) }, 201);
 				} catch {
-					json(res, { error: "Invalid JSON" }, 400);
+					json(res, { error: "JSON 无效" }, 400);
 				}
 				return true;
 			}
@@ -168,14 +168,14 @@ export function createExternalAnnotationHandler(mode: "plan" | "review") {
 			if (url.pathname === BASE && req.method === "PATCH") {
 				const id = url.searchParams.get("id");
 				if (!id) {
-					json(res, { error: "Missing ?id parameter" }, 400);
+					json(res, { error: "缺少 ?id 参数" }, 400);
 					return true;
 				}
 				let body: unknown;
 				try {
 					body = await parseBody(req);
 				} catch {
-					json(res, { error: "Invalid JSON" }, 400);
+					json(res, { error: "JSON 无效" }, 400);
 					return true;
 				}
 				// Field-level validation with the same validators POST applies:
@@ -209,7 +209,7 @@ export function createExternalAnnotationHandler(mode: "plan" | "review") {
 				}
 				const updated = store.update(id, patch.fields as Partial<StorableAnnotation>);
 				if (!updated) {
-					json(res, { error: "Not found" }, 404);
+					json(res, { error: "未找到" }, 404);
 					return true;
 				}
 				json(res, { annotation: updated });

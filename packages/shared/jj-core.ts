@@ -100,8 +100,8 @@ export async function getJjContext(
         "jj-line": {
           fallbackDiffType: "jj-current",
           message: jjLineBase.kind === "ambiguous"
-            ? "Jujutsu found multiple possible line-of-work bases. Showing Current change instead."
-            : `${jjLineBase.reason} Showing Current change instead.`,
+            ? "Jujutsu 找到了多个可能的工作线基点，已改为显示当前变更。"
+            : `${jjLineBase.reason} 已改为显示当前变更。`,
           ...(jjLineBase.kind === "ambiguous" && {
             candidates: jjLineBase.candidates.map((candidate) => ({
               revision: candidate.commitId,
@@ -118,11 +118,11 @@ export async function getJjContext(
     currentBranch: "",
     defaultBranch: defaultTarget,
     diffOptions: [
-      { id: "jj-current", label: "Current change" },
-      { id: "jj-last", label: "Last change" },
-      { id: "jj-line", label: "Line of work" },
-      ...(evologs.length >= 2 ? [{ id: "jj-evolog", label: "Evolution diff" }] : []),
-      { id: "jj-all", label: "Every file" },
+      { id: "jj-current", label: "当前变更" },
+      { id: "jj-last", label: "最近一次变更" },
+      { id: "jj-line", label: "工作脉络" },
+      ...(evologs.length >= 2 ? [{ id: "jj-evolog", label: "演变差异" }] : []),
+      { id: "jj-all", label: "所有文件" },
     ],
     worktrees: [],
     availableBranches: targets,
@@ -130,13 +130,13 @@ export async function getJjContext(
       diffTypes: ["jj-line"],
       fallback: defaultTarget,
       picker: {
-        rowLabel: "from revision",
+        rowLabel: "起始修订版",
         triggerLabel: "revision",
-        triggerTitlePrefix: "Compare against",
-        searchPlaceholder: "Search bookmarks...",
-        emptyText: "No bookmarks match.",
+        triggerTitlePrefix: "比较基准",
+        searchPlaceholder: "搜索书签…",
+        emptyText: "没有匹配的书签。",
         localGroupLabel: "Bookmarks",
-        remoteGroupLabel: "Remote bookmarks",
+        remoteGroupLabel: "远程书签",
       },
     },
     repository: contextCwd ? { displayFallback: basename(contextCwd) } : undefined,
@@ -223,7 +223,7 @@ export async function resolveJjSnapshotEndpoint(
   for (let step = 0; step < endpoint.firstParentSteps; step += 1) {
     const parent = await resolveJjFirstParentCommitId(runtime, revision, cwd);
     if (!parent) {
-      throw new Error("This Jujutsu revision has no parent revision to compare against.");
+      throw new Error("此 Jujutsu 修订版没有可供比较的父修订版。");
     }
     revision = parent;
   }
@@ -318,7 +318,7 @@ async function resolveJjFirstParentCommitId(
     'parents.map(|p| p.commit_id()).join("\n")',
   ], { cwd });
   if (result.exitCode !== 0) {
-    throw new Error(firstErrorLine(result.stderr) ?? "Jujutsu could not resolve the snapshot revision.");
+    throw new Error(firstErrorLine(result.stderr) ?? "Jujutsu 无法解析快照修订版。");
   }
   return result.stdout.split("\n").map((line) => line.trim()).find(Boolean) ?? null;
 }
@@ -342,13 +342,13 @@ export async function runJjDiff(
   if (diffType === "jj-evolog" && defaultBranch.length === 0) {
     const evologs = await getJjEvoLogEntries(runtime, cwd);
     if (evologs.length < 2) {
-      return { patch: "", label: "Evolution diff", error: "No previous evolution found" };
+      return { patch: "", label: "演变差异", error: "未找到更早的演变记录" };
     }
     compareTarget = evologs[1].commitId;
   }
 
   const args = getJjDiffArgs(diffType, compareTarget, options);
-  if (!args) return { patch: "", label: "Unknown diff type" };
+  if (!args) return { patch: "", label: "未知差异类型" };
 
   const result = await runtime.runJj(args.args, { cwd });
   if (result.exitCode !== 0) {
@@ -385,13 +385,13 @@ async function runJjCommitDiff(
   if (!fields || fields.length < 3) {
     return {
       patch: "",
-      label: `Commit ${commitId.slice(0, 12)}`,
-      error: firstErrorLine(header.stderr) ?? "Jujutsu could not resolve this revision.",
+      label: `提交 ${commitId.slice(0, 12)}`,
+      error: firstErrorLine(header.stderr) ?? "Jujutsu 无法解析此修订版。",
     };
   }
   const [changeId, subjectField, parentIds] = fields;
   const subject = parseSerializedJjString(subjectField) ?? "";
-  const label = subject ? `Commit ${changeId} — ${subject}` : `Commit ${changeId}`;
+  const label = subject ? `提交 ${changeId} — ${subject}` : `提交 ${changeId}`;
   const parent = parentIds.split(",").map((id) => id.trim()).find(Boolean);
   const from = parent && !JJ_ROOT_COMMIT_ID.test(parent) ? jjCommitRevset(parent) : "root()";
 
@@ -423,7 +423,7 @@ async function runJjCommitRangeDiff(
 ): Promise<DiffResult> {
   const oldestRevset = jjCommitRevset(range.oldest);
   const newestRevset = jjCommitRevset(range.newest);
-  const fallbackLabel = `Commits ${range.oldest.slice(0, 12)}..${range.newest.slice(0, 12)}`;
+  const fallbackLabel = `提交 ${range.oldest.slice(0, 12)}..${range.newest.slice(0, 12)}`;
   const log = await runtime.runJj([
     "log",
     "--no-graph",
@@ -433,7 +433,7 @@ async function runJjCommitRangeDiff(
     'commit_id ++ "\t" ++ change_id.short(8) ++ "\t" ++ parents.map(|p| p.commit_id()).join(",") ++ "\n"',
   ], { cwd });
   if (log.exitCode !== 0) {
-    return { patch: "", label: fallbackLabel, error: firstErrorLine(log.stderr) ?? "Jujutsu could not resolve these revisions." };
+    return { patch: "", label: fallbackLabel, error: firstErrorLine(log.stderr) ?? "Jujutsu 无法解析这些修订版。" };
   }
   const rows = new Map<string, { changeId: string; firstParent: string | undefined }>();
   for (const line of log.stdout.split("\n")) {
@@ -451,11 +451,11 @@ async function runJjCommitRangeDiff(
     if (at === oldest?.[0]) { reached = true; break; }
   }
   if (!newest || !oldest || !reached) {
-    return { patch: "", label: fallbackLabel, error: "These revisions are not one run of the history." };
+    return { patch: "", label: fallbackLabel, error: "这些修订版在历史记录中不构成一个连续区段。" };
   }
   const label = count === 1
-    ? `1 commit: ${newest[1].changeId}`
-    : `${count} commits: ${oldest[1].changeId}..${newest[1].changeId}`;
+    ? `1 个提交：${newest[1].changeId}`
+    : `${count} 个提交：${oldest[1].changeId}..${newest[1].changeId}`;
   const parent = oldest[1].firstParent;
   const from = parent && !JJ_ROOT_COMMIT_ID.test(parent) ? jjCommitRevset(parent) : "root()";
 
@@ -737,25 +737,25 @@ export function getJjDiffArgs(
 
   switch (diffType) {
     case "jj-current":
-      return { args: ["diff", "--git", ...whitespaceArgs, "-r", "@"], label: "Current change" };
+      return { args: ["diff", "--git", ...whitespaceArgs, "-r", "@"], label: "当前变更" };
     case "jj-last":
-      return { args: ["diff", "--git", ...whitespaceArgs, "-r", "@-"], label: "Last change" };
+      return { args: ["diff", "--git", ...whitespaceArgs, "-r", "@-"], label: "最近一次变更" };
     case "jj-line":
       return {
         args: ["diff", "--git", ...whitespaceArgs, "--from", jjLineBaseRevset(compareTarget), "--to", "@"],
         // A frozen full commit id would render as 40+ hex chars in the
         // header label; show the short form like jj itself does.
-        label: `Line of work vs ${/^[0-9a-f]{40,64}$/.test(compareTarget) ? compareTarget.slice(0, 12) : compareTarget}`,
+        label: `工作线与 ${/^[0-9a-f]{40,64}$/.test(compareTarget) ? compareTarget.slice(0, 12) : compareTarget} 的比较`,
       };
     case "jj-evolog":
       // compareTarget is the short commit ID of an older evolog entry.
       // Diff from that historical state to the current working copy.
       return {
         args: ["diff", "--git", ...whitespaceArgs, "--from", compareTarget, "--to", "@"],
-        label: `Evolution diff from ${compareTarget.slice(0, 8)}`,
+        label: `自 ${compareTarget.slice(0, 8)} 起的演变差异`,
       };
     case "jj-all":
-      return { args: ["diff", "--git", ...whitespaceArgs, "--from", "root()", "--to", "@"], label: "Every file" };
+      return { args: ["diff", "--git", ...whitespaceArgs, "--from", "root()", "--to", "@"], label: "所有文件" };
     default:
       return null;
   }

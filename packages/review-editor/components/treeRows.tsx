@@ -47,7 +47,7 @@ const THREAD_ICON = icon('pn-thread', 12);
  * alternative: the row is a `treeitem` named by the file name, so an
  * `aria-label` on this role-less span would never be read.
  */
-const STAGED_PART: FileTreeRowPart = { text: '\u25cf', title: 'Staged', color: 'var(--primary)' };
+const STAGED_PART: FileTreeRowPart = { text: '\u25cf', title: "已暂存", color: 'var(--primary)' };
 
 /**
  * The risk bars before a file's icon (approval "review-risk-bars"): three bars 2px wide, 2px apart, 6, 9 and 12px
@@ -58,8 +58,8 @@ const STAGED_PART: FileTreeRowPart = { text: '\u25cf', title: 'Staged', color: '
  */
 const RISK_ICON = { width: 10, height: 12, viewBox: '0 0 10 12' };
 export const RISK_BARS_PARTS: Record<'high' | 'medium', FileTreeRowPart> = {
-  high: { id: 'risk', disabled: true, icon: { name: 'pn-risk-high', ...RISK_ICON }, title: 'High risk', label: 'High risk' },
-  medium: { id: 'risk', disabled: true, icon: { name: 'pn-risk-medium', ...RISK_ICON }, title: 'Medium risk', label: 'Medium risk' },
+  high: { id: 'risk', disabled: true, icon: { name: 'pn-risk-high', ...RISK_ICON }, title: "高风险", label: "高风险" },
+  medium: { id: 'risk', disabled: true, icon: { name: 'pn-risk-medium', ...RISK_ICON }, title: "中风险", label: "中风险" },
 };
 
 /**
@@ -99,8 +99,8 @@ export function ancestorsOf(path: string): string[] {
 
 export function countParts(additions: number, deletions: number): FileTreeRowPart[] {
   const parts: FileTreeRowPart[] = [];
-  if (additions > 0) parts.push({ text: `+${shortCount(additions)}`, title: `${plural(additions, 'line')} added`, color: 'var(--success)' });
-  if (deletions > 0) parts.push({ text: `−${shortCount(deletions)}`, title: `${plural(deletions, 'line')} removed`, color: 'var(--destructive)' });
+  if (additions > 0) parts.push({ text: `+${shortCount(additions)}`, title: `新增 ${plural(additions, 'line')}`, color: 'var(--success)' });
+  if (deletions > 0) parts.push({ text: `−${shortCount(deletions)}`, title: `删除 ${plural(deletions, 'line')}`, color: 'var(--destructive)' });
   return parts;
 }
 
@@ -119,10 +119,10 @@ export function folderLineCounts(files: readonly DiffFile[]): Map<string, { addi
 
 export function notePart(path: string, p: FileRowState): FileTreeRowPart | null {
   const threads = p.threadCount?.(path) ?? 0;
-  if (threads > 0) return { icon: THREAD_ICON, text: shortCount(threads), title: plural(threads, 'open thread') };
+  if (threads > 0) return { icon: THREAD_ICON, text: shortCount(threads), title: plural(threads, "个未解决的讨论串") };
   const notes = p.annotationCounts.get(path) ?? 0;
   if (notes > 0) return { text: shortCount(notes), title: plural(notes, 'comment'), color: 'var(--primary)' };
-  if (p.markdownPreviewedPaths?.has(path)) return { icon: EYE_ICON, title: 'Shown rendered' };
+  if (p.markdownPreviewedPaths?.has(path)) return { icon: EYE_ICON, title: "已显示渲染结果" };
   return null;
 }
 
@@ -165,14 +165,14 @@ export const TreeRowMenu: React.FC<{
             close();
           }}
         >
-          Open to the side
+          在侧边打开
         </button>
       )}
-      <button type="button" role="menuitem" onClick={() => choose(path)}>Copy path</button>
-      <button type="button" role="menuitem" onClick={() => choose(name)}>Copy filename</button>
+      <button type="button" role="menuitem" onClick={() => choose(path)}>复制路径</button>
+      <button type="button" role="menuitem" onClick={() => choose(name)}>复制文件名</button>
       {repoRoot && (
         <button type="button" role="menuitem" onClick={() => choose(`${repoRoot.replace(/\/$/, '')}/${path}`)}>
-          Copy full path
+          复制完整路径
         </button>
       )}
     </div>
@@ -208,10 +208,10 @@ export const FolderRowMenu: React.FC<{
       >
         {folderViewedLabel(action)}
       </button>
-      {path && <button type="button" role="menuitem" onClick={() => choose(path)}>Copy path</button>}
+      {path && <button type="button" role="menuitem" onClick={() => choose(path)}>复制路径</button>}
       {path && repoRoot && (
         <button type="button" role="menuitem" onClick={() => choose(`${repoRoot.replace(/\/$/, '')}/${path}`)}>
-          Copy full path
+          复制完整路径
         </button>
       )}
     </div>

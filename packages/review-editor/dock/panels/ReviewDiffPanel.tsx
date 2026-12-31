@@ -98,7 +98,7 @@ export const ReviewDiffBody: React.FC<{
   if (!file) {
     return (
       <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-        File not found
+        未找到文件
       </div>
     );
   }
@@ -109,9 +109,9 @@ export const ReviewDiffBody: React.FC<{
   const fileView = view ?? (state.fileViewOf ? state.fileViewOf(file.path) : 'changes');
   const markdownFile = !!state.markdownPreview?.isPreviewable(file);
   const wholeUnavailableReason = file.status === 'deleted'
-    ? 'The diff deletes this file'
+    ? "此差异删除了该文件"
     : null;
-  const originalUnavailableReason = file.status === 'added' ? 'The diff adds this file: it has no original' : null;
+  const originalUnavailableReason = file.status === 'added' ? "此差异新增了该文件，因此没有原始版本" : null;
   const showSwitch = !!state.onFileViewChange && !markdownFile;
   const wholeView = showSwitch && fileView === 'whole' && !wholeUnavailableReason;
   const originalView = showSwitch && fileView === 'original' && !originalUnavailableReason;
@@ -133,7 +133,7 @@ export const ReviewDiffBody: React.FC<{
       <div className="flex-1 min-h-0 relative">
       {/* A file whose diff throws while it draws says so here; the panels around it stay (ui's RegionBoundary). Try
           again first clears the selection a "+" set (the app's, above the diff), which would fail it again. */}
-      <RegionBoundary name="Diff" onRetry={() => state.onLineSelection(null)}>
+      <RegionBoundary name={"差异"} onRetry={() => state.onLineSelection(null)}>
       <DiffViewer
         headerAccessory={switchControl}
         bodyOverride={originalView ? (

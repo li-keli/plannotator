@@ -59,7 +59,7 @@ export const ReviewHeaderStatus: React.FC<ReviewHeaderStatusProps> = (props) => 
   }
 
   if (kind === 'workspace-error') {
-    const text = props.hasFiles ? 'Some workspace changes could not be loaded' : 'Workspace changes could not be loaded';
+    const text = props.hasFiles ? "部分工作区变更无法加载" : "无法加载工作区变更";
     return strip ? (
       <div className={STRIP_WARN} data-review-status={kind}>{text}.</div>
     ) : (
@@ -71,9 +71,9 @@ export const ReviewHeaderStatus: React.FC<ReviewHeaderStatusProps> = (props) => 
 
   if (kind === 'partial-diff') {
     const action = !props.canLoadFullDiff ? null : props.isLoadingFullDiff ? (
-      <span className="flex items-center gap-1.5 font-medium" title="Recomputing the full diff from the local checkout. You can keep reviewing.">
+      <span className="flex items-center gap-1.5 font-medium" title={"正在根据本地检出的代码重新计算完整差异。你可以继续审阅。"}>
         <Spinner />
-        Loading full diff…
+        正在加载完整差异…
       </span>
     ) : (
       <button
@@ -81,9 +81,9 @@ export const ReviewHeaderStatus: React.FC<ReviewHeaderStatusProps> = (props) => 
         data-pn-touch-target={touch}
         onClick={props.onLoadFullDiff}
         className={ACTION}
-        title="Recompute the full diff from the local checkout (may wait for the background clone; you can keep reviewing)"
+        title={"根据本地检出的代码重新计算完整差异（可能需要等待后台克隆完成，期间可继续审阅）"}
       >
-        Load full diff
+        加载完整差异
       </button>
     );
     return (
@@ -91,10 +91,10 @@ export const ReviewHeaderStatus: React.FC<ReviewHeaderStatusProps> = (props) => 
         <span
           className="min-w-0 truncate"
           title={props.canLoadFullDiff
-            ? `${props.platformLabel} omitted diff content for some files because this PR is too large`
-            : 'The platform omitted diff content for some files and this session has no local checkout to recompute from. CLI sessions can re-run the review with --local.'}
+            ? `由于此 PR 过大，${props.platformLabel} 省略了部分文件的差异内容`
+            : "平台省略了部分文件的差异内容，且当前会话没有本地检出的代码可用于重新计算差异。CLI 会话可使用 --local 重新运行审阅。"}
         >
-          {strip ? 'The platform omitted part of this diff.' : props.canLoadFullDiff ? 'Partial diff' : 'Partial diff (no local checkout)'}
+          {strip ? "平台省略了此差异的部分内容。" : props.canLoadFullDiff ? "部分差异" : "部分差异（无本地检出）"}
         </span>
         {action}
       </div>
@@ -104,12 +104,12 @@ export const ReviewHeaderStatus: React.FC<ReviewHeaderStatusProps> = (props) => 
   if (kind === 'stale-diff') {
     return (
       <div className={strip ? STRIP_WARN : PILL_WARN} data-review-status={kind}>
-        <span>Diff out of date</span>
-        <button type="button" data-pn-touch-target={touch} onClick={props.onRefreshStaleDiff} className={ACTION} title="Re-run the diff with the current settings">
-          Refresh
+        <span>差异已过期</span>
+        <button type="button" data-pn-touch-target={touch} onClick={props.onRefreshStaleDiff} className={ACTION} title={"使用当前设置重新计算差异"}>
+          刷新
         </button>
         {!strip && (
-          <button type="button" onClick={props.onDismissStaleDiff} className="leading-none opacity-70 hover:opacity-100" title="Dismiss" aria-label="Dismiss stale diff notice">
+          <button type="button" onClick={props.onDismissStaleDiff} className="leading-none opacity-70 hover:opacity-100" title={"关闭"} aria-label={"关闭差异已过期的提示"}>
             ×
           </button>
         )}
@@ -119,15 +119,15 @@ export const ReviewHeaderStatus: React.FC<ReviewHeaderStatusProps> = (props) => 
 
   return (
     <div className={strip ? STRIP_WARN : PILL_WARN} data-review-status={kind}>
-      <span>{strip ? 'Baseline is behind the remote.' : 'Baseline is behind GitHub'}</span>
+      <span>{strip ? "基线落后于远程版本。" : "基线落后于 GitHub 上的版本"}</span>
       {props.isFetchingBase ? (
         <span className="flex items-center gap-1.5 font-medium">
           <Spinner />
-          Fetching…
+          正在获取…
         </span>
       ) : (
-        <button type="button" data-pn-touch-target={touch} onClick={props.onFetchBase} disabled={props.isFetchingBase} className={ACTION} title="git fetch the default branch and recompute the diff">
-          Fetch
+        <button type="button" data-pn-touch-target={touch} onClick={props.onFetchBase} disabled={props.isFetchingBase} className={ACTION} title={"使用 git fetch 获取默认分支并重新计算差异"}>
+          获取
         </button>
       )}
     </div>

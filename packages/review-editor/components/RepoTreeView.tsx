@@ -36,13 +36,13 @@ interface RepoTreeViewProps extends FileRowState {
 }
 
 const ON_DISK_TITLES: Record<RepoOnDiskChange, string> = {
-  A: 'Added on disk since this diff was taken. Refresh the diff to review it.',
-  M: 'Changed on disk since this diff was taken. Refresh the diff to see it.',
+  A: "生成此差异后，磁盘上新增了此文件。刷新差异即可审阅。",
+  M: "生成此差异后，磁盘上的此文件已变更。刷新差异即可查看。",
   D: 'Deleted on disk since this diff was taken. Refresh the diff to see it.',
 };
 
 const dirPath = (dir: string) => `${dir.replace(/\/$/, '')}/`;
-const LOADING = 'Loading\u2026';
+const LOADING = "正在加载…";
 
 function listPaths(paths: ReadyRepoFiles['paths'], dirs: ReadyRepoFiles['dirs'], changed: readonly string[], loading: ReadonlySet<string>): string[] {
   const out = new Set<string>();
@@ -294,7 +294,7 @@ export const RepoTreeView: React.FC<RepoTreeViewProps> = (props) => {
       data-repo-file-tree=""
       data-review-tree-filter={props.searchAccessory ? '' : undefined}
       data-lead-room={leadRoom ? '' : undefined}
-      aria-label="All files"
+      aria-label={"所有文件"}
       style={{ height: '100%' }}
       renderContextMenu={(item, context) =>
         item.kind === 'file' ? <TreeRowMenu path={item.path} repoRoot={live.current.props.repoRoot} close={context.close} anchor={context.anchorRect} /> : null

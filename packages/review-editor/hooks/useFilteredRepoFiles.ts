@@ -106,7 +106,7 @@ export function useFilteredRepoFiles({
   return {
     ...repo,
     state: failed
-      ? { status: 'error', message: 'Could not filter repository files.' }
+      ? { status: 'error', message: "无法筛选仓库文件。" }
       : result?.job.snapshotId === snapshotId && result
         ? { ...ready, paths: result.paths }
         : ready,

@@ -10,20 +10,20 @@ import { defineShortcutScope } from '../core';
 
 export const inputMethodShortcuts = defineShortcutScope({
   id: 'input-method',
-  title: 'Input Method',
+  title: "输入方式",
   shortcuts: {
     temporarySwitch: {
-      description: 'Temporarily switch input method',
+      description: "临时切换输入法",
       bindings: ['Alt hold'],
-      section: 'Input Method',
-      hint: 'Hold Alt to switch between Select and Pinpoint, then release to revert.',
+      section: "输入方式",
+      hint: "按住 Alt 可在选择和精确定位之间临时切换，松开后恢复。",
       displayOrder: 10,
     },
     toggleSwitch: {
-      description: 'Toggle input method',
+      description: "切换输入方式",
       bindings: ['Alt Alt'],
-      section: 'Input Method',
-      hint: 'Double-tap Alt to switch between Select and Pinpoint until you toggle again.',
+      section: "输入方式",
+      hint: "连按两次 Alt 可在选择和精确定位之间切换，再次切换前保持不变。",
       displayOrder: 20,
     },
   },

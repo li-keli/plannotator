@@ -52,7 +52,7 @@ export function CollapsibleEdge({
         role: "separator",
         "aria-orientation": "vertical",
         "aria-valuenow": Math.round(resize.value),
-        "aria-valuetext": `${Math.round(resize.value)} pixels wide`,
+        "aria-valuetext": `宽 ${Math.round(resize.value)} 像素`,
         "aria-valuemin": resize.min,
         "aria-valuemax": resize.max,
       } as const)
@@ -83,7 +83,7 @@ export function CollapsibleEdge({
           data-frame-motion="fade"
           className="text-frame-muted-fg"
         >
-          Click to collapse, drag to resize
+          点击折叠，拖动调整大小
         </TooltipContent>
       )}
     </Tooltip>

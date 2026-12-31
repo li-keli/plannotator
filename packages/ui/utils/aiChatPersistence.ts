@@ -79,7 +79,7 @@ export function readAIChatSnapshot(key: string | null): AIChatSnapshot | null {
           ...entry.response,
           isStreaming: false,
           status: undefined,
-          ...(interrupted && !entry.response.error && { notice: 'Answer stopped when the page was reloaded.' }),
+          ...(interrupted && !entry.response.error && { notice: "页面重新加载时，回答已停止生成。" }),
         },
       });
     }

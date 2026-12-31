@@ -14,12 +14,12 @@ const BODY_MAX = 216;
 const BODY_MAX_PINNED = 340;
 
 const FAILURE_TEXT: Record<ForgeRefCardError, string> = {
-  unsupported: "Linear details don't load in this window.",
-  cli_missing: 'Add a Linear API key to see details here.',
-  signed_out: 'Add a Linear API key to see details here.',
-  not_found: "Your Linear key can't see this issue, or it doesn't exist.",
-  rate_limited: 'Linear asked for a short break. Details come back in a minute.',
-  unavailable: "Details couldn't load right now.",
+  unsupported: "此窗口无法加载 Linear 详情。",
+  cli_missing: "添加 Linear API 密钥即可在此查看详情。",
+  signed_out: "添加 Linear API 密钥即可在此查看详情。",
+  not_found: "你的 Linear 密钥无权访问此议题，或该议题不存在。",
+  rate_limited: "Linear 暂时限制了请求。请稍等一分钟再查看详情。",
+  unavailable: "暂时无法加载详情。",
 };
 
 /** Open in Linear: the issue's own link only when it is an https link on linear.app, else the link the message had. */
@@ -129,7 +129,7 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
       <span className="min-w-0 flex-1 truncate">{extra}</span>
       {onClose && (pinned || sheet) ? (
         <button type="button" onClick={onClose} className={`${btn} rounded-md hover:bg-muted hover:text-foreground`} data-ref-card-close="">
-          Close
+          关闭
         </button>
       ) : null}
       <a
@@ -139,7 +139,7 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
         className={`${btn} inline-flex items-center gap-1 rounded-md bg-primary/10 font-medium text-primary hover:bg-primary/15`}
         data-ref-card-open=""
       >
-        Open in Linear <span aria-hidden="true">↗</span>
+        在 Linear 中打开 <span aria-hidden="true">↗</span>
       </a>
     </div>
   );
@@ -167,7 +167,7 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
       <div className="relative" data-ref-card-linear="">
         <div className="px-3.5 pb-3 pt-3">
           <div className="pr-7 text-[11.5px] text-muted-foreground">{target.owner}</div>
-          <div className="mt-1 text-[13.5px] font-semibold text-foreground">Issue {identifier}</div>
+          <div className="mt-1 text-[13.5px] font-semibold text-foreground">议题 {identifier}</div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground" data-ref-card-error={error}>
             {noKeyText && (error === 'signed_out' || error === 'cli_missing') ? noKeyText : FAILURE_TEXT[error]}
           </p>
@@ -184,12 +184,12 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
   const scroller = { 'data-ref-card-scroll': '', tabIndex: 0 };
   return (
     <div className="relative flex min-h-0 flex-1 flex-col" data-ref-card-linear="">
-      <div className={together ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain' : 'flex min-h-0 flex-1 flex-col'} {...(together ? { ...scroller, 'aria-label': 'Issue details' } : {})}>
+      <div className={together ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain' : 'flex min-h-0 flex-1 flex-col'} {...(together ? { ...scroller, 'aria-label': "议题详情" } : {})}>
         <div className="flex-none px-3.5 pt-3" data-ref-card-head="">
           <div className="flex items-center gap-1.5 pr-7 text-[11.5px] text-muted-foreground">
             <span className="truncate">{ln.team || d.repo}</span>
             <span aria-hidden="true">·</span>
-            <span className="flex-none">opened {refCardTimeAgo(d.createdAt)}</span>
+            <span className="flex-none">创建于 {refCardTimeAgo(d.createdAt)}</span>
           </div>
           <div className="mt-1.5 flex items-start gap-2">
             <LinearStateIcon type={ln.stateType} color={ln.stateColor} className="mt-[3px]" />
@@ -209,15 +209,15 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
             ) : null}
             {d.closedAt && d.state !== 'open' ? (
               <span>
-                {d.state === 'not_planned' ? 'canceled' : 'done'} {refCardTimeAgo(d.closedAt)}
+                {d.state === 'not_planned' ? "已取消" : "已完成"} {refCardTimeAgo(d.closedAt)}
               </span>
             ) : (
-              <span>updated {refCardTimeAgo(d.updatedAt)}</span>
+              <span>更新于 {refCardTimeAgo(d.updatedAt)}</span>
             )}
           </div>
           {ln.priority || ln.project || ln.estimate !== null ? (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground" data-ref-card-linear-fields="">
-              {ln.priority ? <span data-ref-card-priority={ln.priority}>{ln.priority} priority</span> : null}
+              {ln.priority ? <span data-ref-card-priority={ln.priority}>{ln.priority} 优先级</span> : null}
               {ln.project ? <span className="min-w-0 truncate">◇ {ln.project}</span> : null}
               {ln.estimate !== null ? (
                 <span>
@@ -235,7 +235,7 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
                 </span>
               ))}
               {d.assignees.length > 0 ? (
-                <span className="ml-auto inline-flex items-center gap-1" role="img" aria-label={`Assigned to ${d.assignees.map((a) => a.login).join(', ')}`}>
+                <span className="ml-auto inline-flex items-center gap-1" role="img" aria-label={`已分配给 ${d.assignees.map((a) => a.login).join(', ')}`}>
                   {d.assignees.map((a) => (
                     <RefCardAvatar key={a.login} person={a} size={16} />
                   ))}
@@ -249,13 +249,13 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
           className={`mt-2.5 border-t border-border px-3.5 py-2.5 ${together ? '' : 'min-h-0 flex-1 overflow-y-auto overscroll-contain'}`}
           style={sheet || together ? undefined : { maxHeight: pinned ? BODY_MAX_PINNED : BODY_MAX }}
           data-ref-card-body=""
-          {...(together ? {} : { ...scroller, 'aria-label': 'Issue description' })}
+          {...(together ? {} : { ...scroller, 'aria-label': "议题描述" })}
         >
-          {d.body.trim() ? <RefCardMarkdown markdown={htmlAsText(d.body)} /> : <p className="text-[12px] italic text-muted-foreground">No description.</p>}
-          {d.bodyCut ? <p className="mt-1 text-[11px] text-muted-foreground">The rest is in Linear.</p> : null}
+          {d.body.trim() ? <RefCardMarkdown markdown={htmlAsText(d.body)} /> : <p className="text-[12px] italic text-muted-foreground">暂无描述。</p>}
+          {d.bodyCut ? <p className="mt-1 text-[11px] text-muted-foreground">其余内容请在 Linear 中查看。</p> : null}
           {d.linked.length > 0 ? (
             <div className="mt-2.5 space-y-1">
-              <div className="text-[11.5px] font-medium text-muted-foreground">Pull requests</div>
+              <div className="text-[11.5px] font-medium text-muted-foreground">拉取请求</div>
               {d.linked.map((l) => (
                 <div key={l.number} className="flex items-center gap-1.5 text-[12px]">
                   <RefCardStateIcon kind="pull" tone={l.state === 'open' ? 'open' : l.state === 'merged' ? 'merged' : 'closed'} />
@@ -269,9 +269,9 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
             <div className="mt-2.5 border-t border-border pt-2" data-ref-card-comment="">
               <div className="mb-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 {d.lastComment.author ? <RefCardAvatar person={d.lastComment.author} size={14} /> : null}
-                <span className="font-medium text-foreground">{d.lastComment.author?.login ?? 'someone'}</span>
-                <span>commented {refCardTimeAgo(d.lastComment.at)}</span>
-                <span className="ml-auto">latest</span>
+                <span className="font-medium text-foreground">{d.lastComment.author?.login ?? "某人"}</span>
+                <span>评论于 {refCardTimeAgo(d.lastComment.at)}</span>
+                <span className="ml-auto">最新</span>
               </div>
               <RefCardMarkdown markdown={htmlAsText(d.lastComment.body)} />
             </div>
@@ -280,8 +280,8 @@ export function LinearRefCardView({ target, href, result, pinned, onClose, sheet
       </div>
       {footer(
         <span className="inline-flex items-center gap-1">
-          <span aria-hidden="true">💬</span> {d.comments} comment{d.comments === 1 ? '' : 's'}
-          {pinned && !sheet ? <span className="ml-1.5 text-muted-foreground/80">· pinned</span> : null}
+          <span aria-hidden="true">💬</span> {d.comments} 评论{d.comments === 1 ? '' : 's'}
+          {pinned && !sheet ? <span className="ml-1.5 text-muted-foreground/80">· 已置顶</span> : null}
         </span>,
       )}
       {copy}

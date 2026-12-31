@@ -214,7 +214,7 @@ export function useSharing(
         }
         // Paste fetch failed — short URL path can't fall back to hash parsing
         // (the hash contains #key=, not plan data).
-        setShareLoadError('Failed to load shared plan — the link may be expired or incomplete.');
+        setShareLoadError("加载共享计划失败，链接可能已过期或不完整。");
         return false;
       }
 
@@ -269,12 +269,12 @@ export function useSharing(
 
       // Hash was present but failed to decompress (likely truncated by browser)
       if (hash) {
-        setShareLoadError('Failed to load shared plan — the URL may have been truncated by your browser.');
+        setShareLoadError("加载共享计划失败，URL 可能被浏览器截断。");
       }
       return false;
     } catch (e) {
-      console.error('Failed to load from share hash:', e);
-      setShareLoadError('Failed to load shared plan — an unexpected error occurred.');
+      console.error("从分享哈希值加载失败：", e);
+      setShareLoadError("加载共享计划失败，发生意外错误。");
       return false;
     }
   }, [setMarkdown, setAnnotations, setGlobalAttachments, onSharedLoad, pasteApiUrl, setRawHtml, setShareHtml, setRenderAs]);
@@ -305,7 +305,7 @@ export function useSharing(
       setShareUrlSize(url ? formatUrlSize(url) : '');
     } catch (e) {
       if (latestShareRequestContextRef.current !== requestContext) return;
-      console.error('Failed to generate share URL:', e);
+      console.error("生成分享链接失败：", e);
       setShareUrl('');
       setShareUrlSize('');
     }
@@ -396,14 +396,14 @@ export function useSharing(
       } else {
         shortShareUrlLifecycleRef.current = { _tag: 'failed', requestContext };
         setShortShareUrl('');
-        setShortUrlError('Short URL service unavailable');
+        setShortUrlError("短链接服务不可用");
         return null;
       }
     } catch (e) {
       if (latestShareRequestContextRef.current !== requestContext) return null;
       shortShareUrlLifecycleRef.current = { _tag: 'failed', requestContext };
       setShortShareUrl('');
-      setShortUrlError(e instanceof Error ? e.message : 'Failed to generate short URL');
+      setShortUrlError(e instanceof Error ? e.message : "生成短链接失败");
       return null;
     } finally {
       if (latestShareRequestContextRef.current === requestContext) setIsGeneratingShortUrl(false);
@@ -432,25 +432,25 @@ export function useSharing(
           : undefined;
         const loaded = await loadFromPasteId(pasteId, pasteFromFragment ?? pasteApiUrl, encryptionKey);
         if (!loaded) {
-          return { success: false, count: 0, planTitle: '', error: 'Failed to load from short URL — paste may have expired' };
+          return { success: false, count: 0, planTitle: '', error: "无法通过短链接加载，共享内容可能已过期" };
         }
         payload = loaded;
       } else {
         // Fall back to hash-based URL
         const hashIndex = url.indexOf('#');
         if (hashIndex === -1) {
-          return { success: false, count: 0, planTitle: '', error: 'Invalid share URL: no hash fragment or short link found' };
+          return { success: false, count: 0, planTitle: '', error: "分享链接无效：未找到哈希片段或短链接" };
         }
         const hash = shareFragmentValue(url.slice(hashIndex + 1));
         if (!hash) {
-          return { success: false, count: 0, planTitle: '', error: 'Invalid share URL: empty hash' };
+          return { success: false, count: 0, planTitle: '', error: "分享链接无效：哈希值为空" };
         }
 
         payload = (await decompress(hash)) as SharePayload;
       }
 
       // Extract plan title from embedded plan text (or HTML <title>)
-      let planTitle = 'Unknown Plan';
+      let planTitle = "未知计划";
       if (payload.p) {
         const titleLine = payload.p.trim().split('\n').find(l => l.startsWith('#'));
         if (titleLine) planTitle = titleLine.replace(/^#+\s*/, '').trim();
@@ -463,7 +463,7 @@ export function useSharing(
       const importedAnnotations = fromShareable(payload.a, payload.d, payload.s);
 
       if (importedAnnotations.length === 0) {
-        return { success: true, count: 0, planTitle, error: 'No annotations found in share link' };
+        return { success: true, count: 0, planTitle, error: "分享链接中未找到批注" };
       }
 
       // Estimate count from current closure (may be slightly stale, but
@@ -507,7 +507,7 @@ export function useSharing(
 
       return { success: true, count: estimatedNew.length, planTitle };
     } catch (e) {
-      const errorMessage = e instanceof Error ? e.message : 'Failed to decompress share URL';
+      const errorMessage = e instanceof Error ? e.message : "解压分享链接失败";
       return { success: false, count: 0, planTitle: '', error: errorMessage };
     }
   }, [annotations, globalAttachments, setAnnotations, setGlobalAttachments, pasteApiUrl]);

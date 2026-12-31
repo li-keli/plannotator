@@ -201,7 +201,7 @@ function runSessionStops(stops: Iterable<() => void>): void {
 			stop();
 		} catch (err) {
 			console.error(
-				`Plannotator: failed to stop a browser session: ${err instanceof Error ? err.message : String(err)}`,
+				`Plannotator：停止浏览器会话失败：${err instanceof Error ? err.message : String(err)}`,
 			);
 		}
 	}
@@ -217,7 +217,7 @@ export function getActiveBrowserSessionCount(): number {
 }
 
 const createStoppedError = () => {
-	const e = new Error("Plannotator browser session was stopped.");
+	const e = new Error("Plannotator 浏览器会话已停止。");
 	e.name = BROWSER_SESSION_STOPPED;
 	return e;
 };
@@ -312,11 +312,11 @@ async function openBrowserForServer(
 			return;
 		}
 		trackPresentation(serverUrl, presented.presentation);
-		if (!announcedInTurn) ctx.ui.notify(`Plannotator session ready: ${serverUrl}`, "info");
+		if (!announcedInTurn) ctx.ui.notify(`Plannotator 会话已就绪：${serverUrl}`, "info");
 		return;
 	}
 	if (presented.attempted) {
-		presenterDebug(`External presenter failed; opening the default browser: ${presented.error}`);
+		presenterDebug(`外部展示工具启动失败，正在打开默认浏览器：${presented.error}`);
 	}
 
 	const browserResult = await openBrowser(serverUrl);
@@ -327,10 +327,10 @@ async function openBrowserForServer(
 	if (!announcedInTurn) {
 		const suffix = notOpening
 			? ` — ${notOpening}`
-			: failedLocally ? " (could not open a browser automatically; open this URL)" : "";
-		ctx.ui.notify(`Plannotator session ready: ${serverUrl}${suffix}`, "info");
+			: failedLocally ? " （无法自动打开浏览器，请手动打开此 URL）" : "";
+		ctx.ui.notify(`Plannotator 会话已就绪：${serverUrl}${suffix}`, "info");
 	} else if (failedLocally) {
-		ctx.ui.notify(`Could not open a browser automatically. Open ${serverUrl} to review.`, "info");
+		ctx.ui.notify(`无法自动打开浏览器。请打开 ${serverUrl} 进行审阅。`, "info");
 	}
 }
 
@@ -424,7 +424,7 @@ export function startBrowserDecisionSession<T>(
 			isStopped: () => stopped,
 		}).catch((err: unknown) => {
 			console.error(
-				`Plannotator: could not announce the browser URL ${server.url} (${err instanceof Error ? err.message : String(err)})`,
+				`Plannotator：无法发布浏览器 URL ${server.url}（${err instanceof Error ? err.message : String(err)}）`,
 			);
 		});
 	}
@@ -461,11 +461,11 @@ export async function startPlanReviewBrowserSession(
 	options: { sessionBridge?: SessionBridge; planRevisions?: boolean; announcedInTurn?: boolean } = {},
 ): Promise<PlanReviewBrowserSession> {
 	if (!ctx.hasUI) {
-		throw new Error("Plannotator browser review is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 浏览器审阅功能。");
 	}
 	const planHtmlContent = getPlanBrowserHtml();
 	if (!planHtmlContent) {
-		throw new Error("Plannotator browser review is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 浏览器审阅功能。");
 	}
 
 	const server = await startServerWithSelfPreemption(() => startPlanReviewServer({
@@ -542,11 +542,11 @@ async function createCodeReviewBrowserSession(
 	options: CodeReviewOptions,
 ): Promise<BrowserDecisionSession<CodeReviewDecision>> {
 	if (!ctx.hasUI) {
-		throw new Error("Plannotator code review browser is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 代码审阅浏览器。");
 	}
 	const reviewHtmlContent = getReviewBrowserHtml();
 	if (!reviewHtmlContent) {
-		throw new Error("Plannotator code review browser is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 代码审阅浏览器。");
 	}
 
 	const urlArg = options.prUrl;
@@ -615,14 +615,14 @@ async function createCodeReviewBrowserSession(
 			// REST-only platforms (Bitbucket, Forgejo) have no CLI to be missing; their auth
 			// error already names the env vars and token scopes to set.
 			if (cliName && (msg.includes("not found") || msg.includes("ENOENT"))) {
-				throw new Error(`${getPlatformLabel(prRef)} CLI (${cliName}) is not installed. Install it from ${cliUrl}`);
+				throw new Error(`未安装 ${getPlatformLabel(prRef)} CLI（${cliName}）。请从 ${cliUrl} 安装。`);
 			}
 			throw err;
 		}
 
 		setCodeReviewProgress(
 			ctx,
-			`Fetching ${getMRLabel(prRef)} ${getMRNumberLabel(prRef)} from ${getDisplayRepo(prRef)}...`,
+			`正在从 ${getDisplayRepo(prRef)} 获取 ${getMRLabel(prRef)} ${getMRNumberLabel(prRef)}...`,
 		);
 		const pr = await fetchPR(prRef);
 		rawPatch = pr.rawPatch;
@@ -656,8 +656,8 @@ async function createCodeReviewBrowserSession(
 				};
 
 				// Validate inputs from platform API to prevent git flag/path injection
-				if (prMetadata.baseBranch.includes('..') || prMetadata.baseBranch.startsWith('-')) throw new Error(`Invalid base branch: ${prMetadata.baseBranch}`);
-				if (!/^[0-9a-f]{40,64}$/i.test(prMetadata.baseSha)) throw new Error(`Invalid base SHA: ${prMetadata.baseSha}`);
+				if (prMetadata.baseBranch.includes('..') || prMetadata.baseBranch.startsWith('-')) throw new Error(`基准分支无效：${prMetadata.baseBranch}`);
+				if (!/^[0-9a-f]{40,64}$/i.test(prMetadata.baseSha)) throw new Error(`基准 SHA 无效：${prMetadata.baseSha}`);
 
 				// Detect same-repo vs cross-repo (must match both owner/repo AND host)
 				let isSameRepo = false;
@@ -678,12 +678,12 @@ async function createCodeReviewBrowserSession(
 
 				if (isSameRepo) {
 					// ── Same-repo: fast worktree path ──
-					setCodeReviewProgress(ctx, `Preparing local ${getMRLabel(prRef)} checkout...`);
+					setCodeReviewProgress(ctx, `正在准备在本地检出 ${getMRLabel(prRef)}...`);
 					await fetchRef(checkoutRuntime, prMetadata.baseBranch, { cwd: repoDir });
 					await ensureObjectAvailable(checkoutRuntime, prMetadata.baseSha, { cwd: repoDir });
 					if (headFetch.remote) {
 						const res = await fetchHead(["fetch", headRemote, "--", fetchRefStr], repoDir);
-						if (res.exitCode !== 0) throw new Error(`git fetch ${headRemote} ${fetchRefStr} failed: ${res.stderr.trim()}`);
+						if (res.exitCode !== 0) throw new Error(`git fetch ${headRemote} ${fetchRefStr} 失败：${res.stderr.trim()}`);
 					} else {
 						await fetchRef(checkoutRuntime, fetchRefStr, { cwd: repoDir });
 					}
@@ -713,32 +713,32 @@ async function createCodeReviewBrowserSession(
 				} else {
 					// ── Cross-repo: shallow clone + fetch PR head ──
 					const prRepo = getDisplayRepo(prMetadata);
-					if (/^-/.test(prRepo)) throw new Error(`Invalid repository identifier: ${prRepo}`);
+					if (/^-/.test(prRepo)) throw new Error(`仓库标识符无效：${prRepo}`);
 					// gh/glab repo clone doesn't accept --hostname, so the clone
 					// command carries GH_HOST/GITLAB_HOST env overrides instead.
 					const cloneCommand = getPRCloneCommand(prMetadata, localPath);
 					const cloneEnv = cloneCommand.env || ghAccountEnv ? { ...process.env, ...ghAccountEnv, ...cloneCommand.env } : undefined;
 					const [cloneCmd, ...cloneArgs] = cloneCommand.argv;
 
-					setCodeReviewProgress(ctx, `Cloning ${prRepo}...`);
+					setCodeReviewProgress(ctx, `正在克隆 ${prRepo}...`);
 					const cloneResult = spawnSync(cloneCmd, cloneArgs, { encoding: "utf-8", env: cloneEnv ?? process.env, windowsHide: true });
 					if ((cloneResult.status ?? 1) !== 0) {
-						throw new Error(`${cloneCmd === "git" ? "git clone" : `${cloneCmd} repo clone`} failed: ${(cloneResult.stderr ?? "").trim()}`);
+						throw new Error(`${cloneCmd === "git" ? "git clone" : `${cloneCmd} repo clone`} 失败：${(cloneResult.stderr ?? "").trim()}`);
 					}
 
-					setCodeReviewProgress(ctx, `Fetching ${getMRLabel(prRef)} branch...`);
+					setCodeReviewProgress(ctx, `正在获取 ${getMRLabel(prRef)} 分支...`);
 					const fetchResult = await fetchHead(["fetch", "--depth=200", headRemote, fetchRefStr], localPath);
-					if (fetchResult.exitCode !== 0) throw new Error(`Failed to fetch PR head ref: ${fetchResult.stderr.trim()}`);
+					if (fetchResult.exitCode !== 0) throw new Error(`获取 PR 头部引用失败：${fetchResult.stderr.trim()}`);
 
 					const checkoutResult = await checkoutRuntime.runGit(["checkout", "FETCH_HEAD"], { cwd: localPath });
 					if (checkoutResult.exitCode !== 0) {
-						throw new Error(`git checkout FETCH_HEAD failed: ${checkoutResult.stderr.trim()}`);
+						throw new Error(`git checkout FETCH_HEAD 失败：${checkoutResult.stderr.trim()}`);
 					}
 
 					// Best-effort: create base refs so agent diffs work
 					const baseFetch = await checkoutRuntime.runGit(["fetch", "--depth=200", "origin", prMetadata.baseSha], { cwd: localPath });
 					if (baseFetch.exitCode !== 0) {
-						ctx.ui.notify("Failed to fetch the PR base commit; agent diffs may be inaccurate.", "warning");
+						ctx.ui.notify("获取 PR 基准提交失败，智能体生成的差异可能不准确。", "warning");
 					}
 					await checkoutRuntime.runGit(["branch", "--", prMetadata.baseBranch, prMetadata.baseSha], { cwd: localPath });
 					await checkoutRuntime.runGit(["update-ref", `refs/remotes/origin/${prMetadata.baseBranch}`, prMetadata.baseSha], { cwd: localPath });
@@ -758,11 +758,11 @@ async function createCodeReviewBrowserSession(
 					{ sessionDir: sessionDir!, repoDir, isSameRepo },
 					{ path: localPath, prUrl: prMetadata.url, number: prNumber, ready: true },
 				);
-				setCodeReviewProgress(ctx, "Starting code review...");
+				setCodeReviewProgress(ctx, "正在启动代码审阅...");
 			} catch (err) {
 				const detail = err instanceof Error ? err.message : String(err);
-				ctx.ui.notify(`Local checkout failed; using the remote diff instead: ${detail}`, "warning");
-				setCodeReviewProgress(ctx, "Starting code review from remote diff...");
+				ctx.ui.notify(`本地检出失败，改用远程差异：${detail}`, "warning");
+				setCodeReviewProgress(ctx, "正在使用远程差异启动代码审阅...");
 				if (exitHandler) { process.removeListener("exit", exitHandler); exitHandler = undefined; }
 				if (sessionDir) try { rmSync(sessionDir, { recursive: true, force: true }); } catch {}
 				agentCwd = undefined;
@@ -782,12 +782,12 @@ async function createCodeReviewBrowserSession(
 		// rather than reading a file literally named "-".
 		if (options.patchFile === "-") {
 			throw new Error(
-				"--patch-file - (stdin) is not available here; pass a file path instead",
+				"此处不支持 --patch-file -（stdin），请改为传入文件路径",
 			);
 		}
 		rawPatch = readFileSync(resolve(options.cwd ?? ctx.cwd, options.patchFile), "utf-8");
 		if (!rawPatch.trim()) {
-			throw new Error("Static patch review requires non-empty unified-diff content.");
+			throw new Error("静态补丁审阅需要非空的统一差异格式内容。");
 		}
 		gitRef = options.patchFile;
 		diffType = "static-patch";
@@ -875,7 +875,7 @@ async function createCodeReviewBrowserSession(
 				hideWhitespace: config.diffOptions?.hideWhitespace ?? false,
 			});
 			if (workspace.repos.length === 0) {
-				throw new Error("Not in a VCS repo and no nested Git/JJ/GitButler repositories were found.");
+				throw new Error("当前目录不在版本控制仓库中，也未找到嵌套的 Git/JJ/GitButler 仓库。");
 			}
 			rawPatch = workspace.rawPatch;
 			gitRef = workspace.gitRef;
@@ -992,11 +992,11 @@ export async function startMarkdownAnnotationSession(
 	clientLease = true,
 ): Promise<BrowserDecisionSession<AnnotateDecision>> {
 	if (!ctx.hasUI) {
-		throw new Error("Plannotator annotation browser is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 批注浏览器。");
 	}
 	const planHtmlContent = getPlanBrowserHtml();
 	if (!planHtmlContent) {
-		throw new Error("Plannotator annotation browser is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 批注浏览器。");
 	}
 
 	// Live sessions serve the page through the proxy; the bridge constants are
@@ -1054,7 +1054,7 @@ export async function startMarkdownAnnotationSession(
 	}));
 
 	if (liveTargetUrl && server.liveProxyPort !== undefined) {
-		ctx.ui.notify(`Live app: ${liveTargetUrl} (proxy port ${server.liveProxyPort})`, "info");
+		ctx.ui.notify(`运行中的应用：${liveTargetUrl}（代理端口 ${server.liveProxyPort}）`, "info");
 	}
 
 	return startBrowserDecisionSession(server, ctx, server.waitForDecision, undefined, { announcedInTurn, kind: "annotate" });
@@ -1107,11 +1107,11 @@ export async function openArchiveBrowserAction(
 	customPlanPath?: string,
 ): Promise<{ opened: boolean }> {
 	if (!ctx.hasUI) {
-		throw new Error("Plannotator archive browser is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 归档浏览器。");
 	}
 	const planHtmlContent = getPlanBrowserHtml();
 	if (!planHtmlContent) {
-		throw new Error("Plannotator archive browser is unavailable in this session.");
+		throw new Error("此会话无法使用 Plannotator 归档浏览器。");
 	}
 
 	const server = await startServerWithSelfPreemption(() => startPlanReviewServer({

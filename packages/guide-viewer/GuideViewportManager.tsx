@@ -668,7 +668,7 @@ export function useGuideFileWindow(id: string, pinned = false): {
   jumpTo: (options?: { instant?: boolean }) => void;
 } {
   const manager = useContext(GuideViewportContext);
-  if (!manager) throw new Error('useGuideFileWindow must be used within GuideViewportProvider');
+  if (!manager) throw new Error("useGuideFileWindow 必须在 GuideViewportProvider 内使用");
 
   const subscribe = useCallback((callback: Subscriber) => manager.subscribe(id, callback), [manager, id]);
   const getSnapshot = useCallback(() => manager.isMounted(id), [manager, id]);

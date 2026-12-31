@@ -39,7 +39,7 @@ export const ArchiveBrowser: React.FC<ArchiveBrowserProps> = ({
   if (isLoading) {
     return (
       <div className="p-4 text-xs text-muted-foreground text-center">
-        Loading archive...
+        正在加载归档…
       </div>
     );
   }
@@ -47,7 +47,7 @@ export const ArchiveBrowser: React.FC<ArchiveBrowserProps> = ({
   if (plans.length === 0) {
     return (
       <div className="p-4 text-xs text-muted-foreground text-center">
-        No archived plans found.
+        未找到已归档的计划。
       </div>
     );
   }

@@ -196,7 +196,7 @@ export const SpaceTabs = ({
                   id={tabId(idPrefix, tab.key)}
                   aria-controls={spaceTabPanelProps(idPrefix, tab.key).id}
                   aria-selected={on}
-                  aria-keyshortcuts={closable(tab) ? "Delete" : undefined}
+                  aria-keyshortcuts={closable(tab) ? "删除" : undefined}
                   tabIndex={on || (at === -1 && tab === tabs[0]) ? 0 : -1}
                   data-key={tab.key}
                   className="pn-space-tab-open"

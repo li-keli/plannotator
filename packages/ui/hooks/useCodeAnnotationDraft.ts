@@ -18,12 +18,12 @@ export const TARGET_LOAD_TIMEOUT_MS = 5000;
 /** A target-bound transport refuses to write into a different review. The host
  * must refresh/adopt a target before saving can resume; retrying cannot fix it. */
 export class DraftTargetChangedError extends DraftRefusedError {
-  constructor() { super('Review draft target changed'); }
+  constructor() { super("审阅草稿的目标已变更"); }
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('draft load timed out')), ms);
+    const timer = setTimeout(() => reject(new Error("加载草稿超时")), ms);
     promise.then(
       (value) => { clearTimeout(timer); resolve(value); },
       (error) => { clearTimeout(timer); reject(error); },
@@ -64,7 +64,7 @@ function readDraftGeneration(value: unknown): number | null {
 
 function formatTimeAgo(ts: number): string {
   const seconds = Math.floor((Date.now() - ts) / 1000);
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return "刚刚";
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
   const hours = Math.floor(minutes / 60);

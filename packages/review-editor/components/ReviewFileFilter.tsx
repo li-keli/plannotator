@@ -22,10 +22,10 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
   const toggle = (
     <button
       type="button"
-      aria-label={active ? 'Filter files (active)' : 'Filter files'}
+      aria-label={active ? "筛选文件（已启用）" : "筛选文件"}
       aria-expanded={open}
       aria-controls={open ? id : undefined}
-      title={active && shown !== undefined && total !== undefined ? `Filter files: ${shown} of ${total} shown` : 'Filter files'}
+      title={active && shown !== undefined && total !== undefined ? `筛选文件：已显示 ${shown} 个，共 ${total} 个` : "筛选文件"}
       onClick={input.toggle}
       className={`relative col-start-2 row-start-1 grid size-7 shrink-0 place-items-center self-center rounded-md focus-visible:ring-2 focus-visible:ring-primary [@media(pointer:coarse)]:size-11 ${
         open || active ? 'bg-primary/15 text-primary hover:bg-primary/20' : 'text-muted-foreground hover:bg-muted'
@@ -60,8 +60,8 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
           ))}
           {showSummary && (
             <div className="col-span-full flex items-center gap-2" data-review-file-filter-summary="">
-              <span role="status" className="tabular-nums">{shown} of {total} files</span>
-              <button type="button" onClick={input.clear} className="text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary rounded-sm">Clear</button>
+              <span role="status" className="tabular-nums">{shown} / {total} 文件</span>
+              <button type="button" onClick={input.clear} className="text-primary hover:underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary rounded-sm">清除</button>
             </div>
           )}
         </div>
@@ -73,8 +73,8 @@ export function ReviewFileFilterControls({ input, active, renderRow, shown, tota
 export function NoMatchingReviewFiles({ onClear }: { onClear: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center gap-1 px-2 py-6 text-center text-xs text-muted-foreground">
-      <div role="status">No files match</div>
-      <button type="button" onClick={onClear} className="text-primary underline underline-offset-2">Clear filter</button>
+      <div role="status">没有匹配的文件</div>
+      <button type="button" onClick={onClear} className="text-primary underline underline-offset-2">清除筛选条件</button>
     </div>
   );
 }

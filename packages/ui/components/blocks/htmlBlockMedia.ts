@@ -53,10 +53,10 @@ export function wireHtmlBlockPlayers(root: HTMLElement): () => void {
     if (src && !player.hasAttribute("src")) player.setAttribute("src", src);
     const onError = () => {
       if (player.hidden) return;
-      const noun = player.tagName === "AUDIO" ? "Sound" : "Video";
+      const noun = player.tagName === "AUDIO" ? "音频" : "视频";
       const chip = player.ownerDocument.createElement("span");
       chip.className = `${UNAVAILABLE_IMAGE_CLASS} annotation-exclude`;
-      chip.title = `${noun} could not be loaded`;
+      chip.title = `无法加载${noun}`;
       chip.setAttribute("data-image-unavailable", "");
       chip.textContent = player.getAttribute("title") || noun;
       player.before(chip);

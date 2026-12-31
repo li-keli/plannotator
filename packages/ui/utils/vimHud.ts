@@ -58,8 +58,8 @@ interface VimHudLegendGroupSpec {
 const VIM_HUD_LEGEND_GROUP_SPECS: readonly VimHudLegendGroupSpec[] = [
   {
     id: 'structure',
-    title: 'Document',
-    description: 'Move by blocks and semantic structure',
+    title: "文档",
+    description: "按区块和语义结构移动",
     context: 'block',
     actionIds: [
       'moveDown',
@@ -72,8 +72,8 @@ const VIM_HUD_LEGEND_GROUP_SPECS: readonly VimHudLegendGroupSpec[] = [
   },
   {
     id: 'text',
-    title: 'Text',
-    description: 'Move by characters, lines, words, and paragraphs',
+    title: "文本",
+    description: "按字符、行、单词和段落移动",
     context: 'text',
     actionIds: [
       'moveOut',
@@ -91,15 +91,15 @@ const VIM_HUD_LEGEND_GROUP_SPECS: readonly VimHudLegendGroupSpec[] = [
   },
   {
     id: 'selection',
-    title: 'Select',
-    description: 'Grow an exact or whole-block selection',
+    title: "选择",
+    description: "精确扩展选区或按整块扩展选区",
     context: 'block',
     actionIds: ['visual', 'visualBlock', 'swapSelectionEnds'],
   },
   {
     id: 'annotation',
-    title: 'Annotate',
-    description: 'Act on the current target or selection',
+    title: "批注",
+    description: "对当前目标或选区执行操作",
     context: 'block',
     actionIds: [
       'activeAnnotation',
@@ -114,7 +114,7 @@ const VIM_HUD_LEGEND_GROUP_SPECS: readonly VimHudLegendGroupSpec[] = [
   {
     id: 'control',
     title: 'Control',
-    description: 'Back out or show this key map',
+    description: "返回或显示此按键映射表",
     context: 'block',
     actionIds: ['cancel', 'help'],
   },

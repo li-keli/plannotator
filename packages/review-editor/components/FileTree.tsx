@@ -552,7 +552,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
         detectedEvoBase && (
           <div className="px-2 py-1.5 border-b border-border/30 flex items-center gap-2">
             <span className="text-xs text-muted-foreground flex-shrink-0">
-              from evolution
+              从演进版本
             </span>
             <div className="flex-1 min-w-0">
               <EvoLogPicker
@@ -577,7 +577,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
           style={countColumnVars(totalAdditions, totalDeletions)}
         >
           <nav
-            aria-label="Review views"
+            aria-label={"审阅视图"}
             className={`flex flex-col empty:hidden ${fileFilter ? '' : 'pb-1'}`}
             data-review-views-nav=""
           >
@@ -604,10 +604,10 @@ export const FileTree: React.FC<FileTreeProps> = ({
             <SidebarActionRow
               active={isPRArtifactsActive}
               onClick={onSelectPRArtifacts}
-              title="View attachments shared in this pull request or merge request"
+              title={"查看此拉取请求或合并请求中共享的附件"}
             >
               <Paperclip className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>Artifacts</span>
+              <span>产物</span>
               <span className="ml-auto rounded bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums text-muted-foreground" data-nav-count="">
                 {prArtifactCount}
               </span>
@@ -629,12 +629,12 @@ export const FileTree: React.FC<FileTreeProps> = ({
           {panelControls}
           {searchAccessory ? null : filterControls ?? searchField}
           {showAllFiles && repoFiles?.filtering && repoReady && !hasSearchQuery && (
-            <div className="px-2 py-1 text-xs text-muted-foreground" role="status">Filtering files…</div>
+            <div className="px-2 py-1 text-xs text-muted-foreground" role="status">正在筛选文件…</div>
           )}
 
           {!filterInTree && filterEmptyState ? filterEmptyState : hasSearchQuery ? (
             isSearchPending ? (
-              <div className="py-6 text-center text-xs text-muted-foreground/50">Searching…</div>
+              <div className="py-6 text-center text-xs text-muted-foreground/50">正在搜索…</div>
             ) : searchGroups.length > 0 ? (
               searchGroups.map((group) => (
                 <SearchFileGroup
@@ -646,7 +646,7 @@ export const FileTree: React.FC<FileTreeProps> = ({
                 />
               ))
             ) : (
-              <div className="py-6 text-center text-xs text-muted-foreground/50">No matches found</div>
+              <div className="py-6 text-center text-xs text-muted-foreground/50">未找到匹配项</div>
             )
           ) : showAllFiles && !repoReady ? (
             <RepoListingPlaceholder state={repoState} onRetry={repoFiles?.reload} />
@@ -729,7 +729,7 @@ const INITIALLY_FOLDED: ReadonlySet<string> = new Set(['generated']);
 /** The All files list while it loads, or why there is none. */
 export const RepoListingPlaceholder: React.FC<{ state: RepoFiles['state'] | undefined; onRetry?: () => void }> = ({ state, onRetry }) => {
   if (!state || state.status === 'idle' || state.status === 'loading') {
-    return <div className="py-6 text-center text-xs text-muted-foreground/60" data-repo-files-loading>Listing the repository…</div>;
+    return <div className="py-6 text-center text-xs text-muted-foreground/60" data-repo-files-loading>正在列出仓库内容…</div>;
   }
   if (state.status === 'unavailable') {
     return <div className="px-3 py-6 text-center text-xs text-muted-foreground/70" data-repo-files-unavailable={state.reason}>{state.message}</div>;
@@ -737,10 +737,10 @@ export const RepoListingPlaceholder: React.FC<{ state: RepoFiles['state'] | unde
   if (state.status === 'error') {
     return (
       <div className="px-3 py-6 text-center text-xs text-muted-foreground/70" data-repo-files-error>
-        <div>The repository could not be listed.</div>
+        <div>无法列出仓库内容。</div>
         {onRetry && (
           <button type="button" className="mt-2 text-primary hover:underline" onClick={onRetry}>
-            Try again
+            重试
           </button>
         )}
       </div>
@@ -754,9 +754,9 @@ export const RepoListingPlaceholder: React.FC<{ state: RepoFiles['state'] | unde
  *  (approved design record "review-file-kinds"); this says what it means. */
 const KIND_COVERS: Record<FileKindBlock['kind'], string> = {
   code: 'Everything that is not a test, documentation or a generated file, config included',
-  test: 'Test files (such as *.test.ts, *_test.go, test_*.py) and files in test folders (tests, __tests__, spec, e2e, fixtures)',
-  docs: 'Documentation: Markdown and other prose, READMEs, changelogs, licences, and files in docs folders',
-  generated: 'Generated files: lockfiles, minified and source-map files, and files marked linguist-generated in .gitattributes',
+  test: "测试文件（如 *.test.ts、*_test.go、test_*.py）及测试文件夹（tests、__tests__、spec、e2e、fixtures）中的文件",
+  docs: "文档：Markdown 及其他文本、README、变更日志、许可证及 docs 文件夹中的文件",
+  generated: "生成的文件：锁文件、压缩文件、源码映射文件，以及在 .gitattributes 中标记为 linguist-generated 的文件",
 };
 
 export type FileGroupBy = 'none' | 'kind' | 'status';
@@ -879,7 +879,7 @@ const SearchMatchRow: React.FC<{
       onClick={onSelect}
     >
       <span className="flex-shrink-0 text-muted-foreground/40 w-7 text-right tabular-nums">{match.lineNumber}</span>
-      <span className={`flex-shrink-0 w-3 text-center ${sideColor}`} title={match.side === 'addition' ? 'Added line' : match.side === 'deletion' ? 'Removed line' : 'Unchanged line'} data-search-side={match.side}>{match.side === 'addition' ? '+' : match.side === 'deletion' ? '−' : ''}</span>
+      <span className={`flex-shrink-0 w-3 text-center ${sideColor}`} title={match.side === 'addition' ? "新增行" : match.side === 'deletion' ? "删除行" : "未变更行"} data-search-side={match.side}>{match.side === 'addition' ? '+' : match.side === 'deletion' ? '−' : ''}</span>
       <span className="truncate leading-relaxed">{highlightQuery(match.snippet, searchQuery)}</span>
     </button>
   );

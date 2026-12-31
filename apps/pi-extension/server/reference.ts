@@ -301,7 +301,7 @@ function readDocument(res: Res, path: string, convert: boolean, options: HandleD
 		const renderKind = documentRenderKindForPath(path);
 		jsonDoc(res, { markdown: snapshot.text, filepath: path, renderAs: renderKind ?? "markdown" }, options, undefined, snapshot);
 	} catch {
-		json(res, { error: "Failed to read file" }, 500);
+		json(res, { error: "读取文件失败" }, 500);
 	}
 }
 
@@ -331,7 +331,7 @@ async function readCodeFile(res: Res, path: string, input: string, parsed: Parse
 		}
 		json(res, { codeFile: true, contents, filepath: path, prerenderedHTML, line: parsed.line, lineEnd: parsed.lineEnd });
 	} catch {
-		json(res, { error: `File not found: ${input}` }, 404);
+		json(res, { error: `找不到文件：${input}` }, 404);
 	}
 }
 
@@ -339,7 +339,7 @@ async function readCodeFile(res: Res, path: string, input: string, parsed: Parse
 export async function handleDocRequest(res: Res, url: URL, options: HandleDocOptions = {}): Promise<void> {
 	const requestedPath = url.searchParams.get("path");
 	if (!requestedPath) {
-		json(res, { error: "Missing path parameter" }, 400);
+		json(res, { error: "缺少 path 参数" }, 400);
 		return;
 	}
 
@@ -391,11 +391,11 @@ export async function handleDocExistsRequest(res: Res, req: IncomingMessage, opt
 	const body = await parseBody(req);
 	const paths = (body as { paths?: unknown }).paths;
 	if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
-		json(res, { error: "Expected { paths: string[] }" }, 400);
+		json(res, { error: "应为 { paths: string[] }" }, 400);
 		return;
 	}
 	if (paths.length > 500) {
-		json(res, { error: "Too many paths (max 500)" }, 400);
+		json(res, { error: "路径过多（最多 500 个）" }, 400);
 		return;
 	}
 	const allowedRoots = getAllowedRootPaths(options);
@@ -458,12 +458,12 @@ export function handleObsidianVaultsRequest(res: Res): void {
 export function handleObsidianFilesRequest(res: Res, url: URL): void {
 	const vaultPath = url.searchParams.get("vaultPath");
 	if (!vaultPath) {
-		json(res, { error: "Missing vaultPath parameter" }, 400);
+		json(res, { error: "缺少 vaultPath 参数" }, 400);
 		return;
 	}
 	const resolvedVault = resolveUserPath(vaultPath);
 	if (!existsSync(resolvedVault) || !statSync(resolvedVault).isDirectory()) {
-		json(res, { error: "Invalid vault path" }, 400);
+		json(res, { error: "仓库路径无效" }, 400);
 		return;
 	}
 	try {
@@ -472,7 +472,7 @@ export function handleObsidianFilesRequest(res: Res, url: URL): void {
 		files.sort();
 		json(res, { tree: buildFileTree(files) });
 	} catch {
-		json(res, { error: "Failed to list vault files" }, 500);
+		json(res, { error: "列出仓库文件失败" }, 500);
 	}
 }
 
@@ -481,11 +481,11 @@ export function handleObsidianDocRequest(res: Res, url: URL, thisMachine = false
 	const vaultPath = url.searchParams.get("vaultPath");
 	const filePath = url.searchParams.get("path");
 	if (!vaultPath || !filePath) {
-		json(res, { error: "Missing vaultPath or path parameter" }, 400);
+		json(res, { error: "缺少 vaultPath 或 path 参数" }, 400);
 		return;
 	}
 	if (!/\.mdx?$/i.test(filePath)) {
-		json(res, { error: "Only markdown files are supported" }, 400);
+		json(res, { error: "仅支持 Markdown 文件" }, 400);
 		return;
 	}
 	const resolvedVault = resolveUserPath(vaultPath);
@@ -504,7 +504,7 @@ export function handleObsidianDocRequest(res: Res, url: URL, thisMachine = false
 			json(
 				res,
 				{
-					error: `Ambiguous filename '${filePath}': found ${matches.length} matches`,
+					error: `文件名 '${filePath}' 不唯一：找到 ${matches.length} 个匹配项`,
 					matches,
 				},
 				400,
@@ -521,26 +521,26 @@ export function handleObsidianDocRequest(res: Res, url: URL, thisMachine = false
 	}
 
 	if (!existsSync(resolvedFile)) {
-		json(res, { error: `File not found: ${filePath}` }, 404);
+		json(res, { error: `找不到文件：${filePath}` }, 404);
 		return;
 	}
 	try {
 		const markdown = readFileSync(resolvedFile, "utf-8");
 		json(res, { markdown, filepath: resolvedFile });
 	} catch {
-		json(res, { error: "Failed to read file" }, 500);
+		json(res, { error: "读取文件失败" }, 500);
 	}
 }
 
 export async function handleFileBrowserRequest(res: Res, url: URL): Promise<void> {
 	const dirPath = url.searchParams.get("dirPath");
 	if (!dirPath) {
-		json(res, { error: "Missing dirPath parameter" }, 400);
+		json(res, { error: "缺少 dirPath 参数" }, 400);
 		return;
 	}
 	const resolvedDir = resolveUserPath(dirPath);
 	if (!existsSync(resolvedDir) || !statSync(resolvedDir).isDirectory()) {
-		json(res, { error: "Invalid directory path" }, 400);
+		json(res, { error: "目录路径无效" }, 400);
 		return;
 	}
 	try {
@@ -558,6 +558,6 @@ export async function handleFileBrowserRequest(res: Res, url: URL): Promise<void
 			...(Number.isFinite(listing.limit) ? { fileLimit: listing.limit } : {}),
 		});
 	} catch {
-		json(res, { error: "Failed to list directory files" }, 500);
+		json(res, { error: "列出目录中的文件失败" }, 500);
 	}
 }

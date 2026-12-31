@@ -144,7 +144,7 @@ export const PaneTabs: React.FC<{
     <div
       ref={listRef}
       role="tablist"
-      aria-label={paneIndex === 0 ? 'Open files' : 'Open files beside'}
+      aria-label={paneIndex === 0 ? "已打开的文件" : "在侧边打开的文件"}
       data-pane-tabs=""
       onKeyDown={onKeyDown}
       onScroll={(event) => { event.currentTarget.scrollLeft = 0; }}
@@ -174,7 +174,7 @@ export const PaneTabs: React.FC<{
               tabIndex={active ? 0 : -1}
               data-pane-tab={tab.id}
               data-preview-tab={preview || undefined}
-              title={preview ? `${tabTooltip(tab)} (preview: double-click to keep it open)` : tabTooltip(tab)}
+              title={preview ? `${tabTooltip(tab)}（预览：双击以保持打开）` : tabTooltip(tab)}
               onClick={() => onActivate(tab.id)}
               onDoubleClick={preview && onKeep ? () => onKeep(tab.id) : undefined}
               onAuxClick={(event) => {
@@ -190,7 +190,7 @@ export const PaneTabs: React.FC<{
             </button>
             {closable && <button
               type="button"
-              aria-label={`Close ${tab.title}`}
+              aria-label={`关闭${tab.title}`}
               data-pane-tab-close={tab.id}
               tabIndex={-1}
               onClick={() => close(tab.id)}

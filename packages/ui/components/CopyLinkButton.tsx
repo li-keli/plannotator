@@ -31,7 +31,7 @@ export function CopyLinkButton({ url, of, className }: { url: string; /** What t
   const copy = async () => {
     const ok = await copyTextToClipboard(url);
     if (current.current !== url) return;
-    const words = ok ? 'Copied' : "Couldn't copy";
+    const words = ok ? "已复制" : "Couldn't copy";
     setSaid(words);
     setFading(words);
     if (timer.current) clearTimeout(timer.current);
@@ -42,8 +42,8 @@ export function CopyLinkButton({ url, of, className }: { url: string; /** What t
   };
   return (
     <>
-      <Tip content={fading ?? 'Copy link'} open={said !== null}>
-        <button type="button" className={className} aria-label={of ? `Copy link to ${of}` : 'Copy link'} onClick={() => void copy()} data-copy-link={said === null ? '' : said === 'Copied' ? 'copied' : 'failed'}>
+      <Tip content={fading ?? "复制链接"} open={said !== null}>
+        <button type="button" className={className} aria-label={of ? `复制指向 ${of} 的链接` : "复制链接"} onClick={() => void copy()} data-copy-link={said === null ? '' : said === 'Copied' ? 'copied' : 'failed'}>
           {/* Its own strokes: the Inbox's `Icon` takes them from the Inbox's stylesheet, which plan and code review don't load. */}
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={said === 'Copied' ? 'm4.5 12.75 6 6 9-13.5' : COPY_PATH} />

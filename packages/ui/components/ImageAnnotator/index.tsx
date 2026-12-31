@@ -165,7 +165,7 @@ export const ImageAnnotator: React.FC<ImageAnnotatorProps> = ({
       // Composite image + drawings
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas 2D context is unavailable');
+      if (!ctx) throw new Error("Canvas 2D 上下文不可用");
 
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
@@ -189,7 +189,7 @@ export const ImageAnnotator: React.FC<ImageAnnotatorProps> = ({
         onClose();
       }, 'image/png');
     } catch (err) {
-      console.error('Failed to save annotated image:', err);
+      console.error("保存批注图片失败：", err);
       onClose();
     } finally {
       setSaving(false);
@@ -294,7 +294,7 @@ export const ImageAnnotator: React.FC<ImageAnnotatorProps> = ({
         {/* Image name input */}
         {initialName && (
           <div className="flex items-center gap-2 w-full max-w-xs">
-            <label className="text-xs text-muted-foreground whitespace-nowrap">Name</label>
+            <label className="text-xs text-muted-foreground whitespace-nowrap">名称</label>
             <input
               ref={nameInputRef}
               type="text"
@@ -313,7 +313,7 @@ export const ImageAnnotator: React.FC<ImageAnnotatorProps> = ({
                 }
               }}
               className="flex-1 px-2 py-1 text-xs bg-muted/50 border border-border rounded-md text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              placeholder="Image name..."
+              placeholder={"图片名称..."}
             />
           </div>
         )}
@@ -322,7 +322,7 @@ export const ImageAnnotator: React.FC<ImageAnnotatorProps> = ({
         <div className="text-xs text-muted-foreground" data-pn-image-annotator-hint>
           {hint ?? (
             <>
-              Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-foreground">Esc</kbd> or <kbd className="px-1.5 py-0.5 bg-muted rounded text-foreground">Enter</kbd> or click outside to accept
+              按下 <kbd className="px-1.5 py-0.5 bg-muted rounded text-foreground">Esc</kbd> 或 <kbd className="px-1.5 py-0.5 bg-muted rounded text-foreground">Enter</kbd> 或点击外部确认
             </>
           )}
         </div>
@@ -331,7 +331,7 @@ export const ImageAnnotator: React.FC<ImageAnnotatorProps> = ({
       {/* Loading overlay */}
       {saving && (
         <div className="absolute inset-0 flex items-center justify-center bg-background/50">
-          <div className="text-sm text-muted-foreground">Saving...</div>
+          <div className="text-sm text-muted-foreground">正在保存...</div>
         </div>
       )}
     </div>

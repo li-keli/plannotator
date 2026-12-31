@@ -108,12 +108,12 @@ export interface BesideLabels {
 }
 
 const DEFAULT_LABELS: BesideLabels = {
-  gone: 'That comment is gone. It may have been deleted.',
-  resolved: 'Resolved',
-  comments: 'Comments',
-  beside: 'Comments beside the text',
-  sheet: 'Comment',
-  mark: 'Comment',
+  gone: "该评论已不存在，可能已被删除。",
+  resolved: "已解决",
+  comments: "评论",
+  beside: "正文旁的评论",
+  sheet: "评论",
+  mark: "评论",
 };
 
 export type CommentsArrangement = 'beside' | 'list';

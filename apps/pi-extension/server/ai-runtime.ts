@@ -274,14 +274,14 @@ export async function handlePiAIRequest(
 				res.end();
 			}
 		} catch (err) {
-			json(res, { error: err instanceof Error ? err.message : "AI endpoint error" }, 500);
+			json(res, { error: err instanceof Error ? err.message : "AI 端点错误" }, 500);
 		}
 	} else if (runtime || !isAIEndpointPath(url.pathname)) {
 		handleApiNotFound(res, url.pathname);
 	} else if (url.pathname === "/api/ai/capabilities" && req.method === "GET") {
 		json(res, { available: false, providers: [] });
 	} else {
-		json(res, { error: "AI backend not available" }, 503);
+		json(res, { error: "AI 后端不可用" }, 503);
 	}
 
 	return true;

@@ -99,7 +99,7 @@ function ShortcutDescription({ id, binding }: { id: string; binding: string | nu
   if (!binding) return null;
   return (
     <span id={id} hidden>
-      {`Shortcut: ${formatShortcutBindingText(binding)}`}
+      {`快捷键：${formatShortcutBindingText(binding)}`}
     </span>
   );
 }
@@ -136,16 +136,16 @@ export interface HtmlSurfaceControlLabels {
 export const DEFAULT_HTML_SURFACE_CONTROL_LABELS: Required<
   Omit<HtmlSurfaceControlLabels, 'annotateLabel' | 'interactLabel'>
 > = {
-  annotateTitle: `Annotate mode: click an element or select text to comment; links open (${modKey}-click one to comment on it). Esc to interact`,
-  interactTitle: 'Interact mode: clicks reach the page (text selection still comments). Click to annotate',
-  hideTools: 'Hide tools',
-  showTools: 'Show tools',
-  refresh: 'Refresh',
-  refreshing: 'Refreshing',
-  refreshTitle: 'Refresh document',
-  refreshingTitle: 'Refreshing document',
-  back: 'Back',
-  backTitle: 'Back to the document this one was opened from',
+  annotateTitle: `批注模式：点击元素或选中文本即可评论；点击链接会打开链接（按住 ${modKey} 点击链接可对其评论）。按 Esc 切换到交互模式`,
+  interactTitle: "交互模式：点击操作直接作用于页面（选中文本仍可评论）。点击切换到批注模式",
+  hideTools: "隐藏工具",
+  showTools: "显示工具",
+  refresh: "刷新",
+  refreshing: "正在刷新",
+  refreshTitle: "刷新文档",
+  refreshingTitle: "正在刷新文档",
+  back: "返回",
+  backTitle: "返回打开当前文档的来源文档",
 };
 
 // Stable ids: one HTML surface renders at most one of each control.

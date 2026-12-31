@@ -17,7 +17,7 @@ import type { AgentLaunchParams } from './useAgentJobs';
 export type LaunchKind = 'review' | 'guide';
 export type LaunchChoice = { value: string; label: string };
 
-const PI_THINKING_SHORT_LABELS: Record<string, string> = { minimal: 'Min', medium: 'Med' };
+const PI_THINKING_SHORT_LABELS: Record<string, string> = { minimal: "最低", medium: "中等" };
 export const PI_THINKING: LaunchChoice[] = PI_THINKING_LEVELS
   .filter((level) => level !== 'max')
   .map((level) => ({ value: level, label: PI_THINKING_SHORT_LABELS[level] ?? EFFORT_LABELS[level] ?? level }));
@@ -29,17 +29,17 @@ const REVIEW_ONLY_ENGINES: ReadonlySet<ReviewEngine> = new Set(['antigravity']);
 
 type MarkerEngine = 'cursor' | 'opencode' | 'pi' | 'copilot' | 'antigravity';
 const MARKER_FALLBACK: Record<MarkerEngine, LaunchChoice[]> = {
-  cursor: [{ value: 'auto', label: 'Auto' }],
-  opencode: [{ value: '', label: 'Default' }],
-  pi: [{ value: '', label: 'Default' }],
-  copilot: [{ value: '', label: 'Default' }],
-  antigravity: [{ value: '', label: 'Default' }],
+  cursor: [{ value: 'auto', label: "自动" }],
+  opencode: [{ value: '', label: "默认" }],
+  pi: [{ value: '', label: "默认" }],
+  copilot: [{ value: '', label: "默认" }],
+  antigravity: [{ value: '', label: "默认" }],
 };
 
 /** Antigravity's efforts as its own session reports them, after its default; none reported: no effort choice. */
 export function antigravityEffortChoices(capabilities: AgentCapabilities | null): LaunchChoice[] {
   const reported = (capabilities?.providers.find((p) => p.id === 'antigravity')?.efforts ?? []).map((e) => ({ value: e.id, label: e.label }));
-  return reported.length > 0 ? [{ value: '', label: 'Default' }, ...reported] : [];
+  return reported.length > 0 ? [{ value: '', label: "默认" }, ...reported] : [];
 }
 
 export function markerModelChoices(capabilities: AgentCapabilities | null, engine: MarkerEngine): LaunchChoice[] {
@@ -131,7 +131,7 @@ export function useLaunchConfig(
   useEffect(() => loadCatalog(reviewEngine), [loadCatalog, reviewEngine]);
   useEffect(() => loadCatalog(guideEngine), [loadCatalog, guideEngine]);
 
-  const [profiles, setProfiles] = useState<LaunchProfile[]>([{ id: BUILTIN_PROFILE, label: 'Default', source: 'builtin', default: true }]);
+  const [profiles, setProfiles] = useState<LaunchProfile[]>([{ id: BUILTIN_PROFILE, label: "默认", source: 'builtin', default: true }]);
   const [profilesLoaded, setProfilesLoaded] = useState(false);
   const refreshProfiles = useCallback(() => {
     fetch('/api/agents/review-profiles')
@@ -172,14 +172,14 @@ export function useLaunchConfig(
       const efforts = catalog.settled ? effortSelectOptions(catalog.models, model) : [];
       const fastOffered = !guide && engine === 'codex' && catalog.models.find((m) => m.id === model)?.fastMode === true;
       const fastOn = fastOffered && s.codexFast;
-      const label = model ? modelLabel(catalog.models, model).replace(/ \(latest\)$/, '') : 'Default';
+      const label = model ? modelLabel(catalog.models, model).replace(/ \(latest\)$/, '') : "默认";
       const effortField = engine === 'claude' ? 'effort' : 'reasoningEffort';
       return {
         ...base,
         models: catalog.settled ? modelSelectOptions(catalog.models, model) : null,
         model,
         setModel,
-        effortName: engine === 'claude' ? 'Effort' : 'Reasoning',
+        effortName: engine === 'claude' ? "投入程度" : "推理",
         efforts,
         effort,
         setEffort,
@@ -188,10 +188,10 @@ export function useLaunchConfig(
         catalogEngine: engine,
         experimental: false,
         ready: available && catalog.settled && (guide || profileReady),
-        summary: launchSummary([engineName, label, efforts.length > 0 && effort ? effortWord(effort) : null, fastOn && 'Fast']),
+        summary: launchSummary([engineName, label, efforts.length > 0 && effort ? effortWord(effort) : null, fastOn && "快速"]),
         buildParams: (extra) => ({
           provider: guide ? 'guide' : engine,
-          label: guide ? 'Guided Review' : 'Code Review',
+          label: guide ? "引导式审阅" : "代码审阅",
           ...(guide ? { engine } : {}),
           model,
           ...(efforts.length > 0 || !catalog.settled ? { [effortField]: effort } : {}),
@@ -220,7 +220,7 @@ export function useLaunchConfig(
     const thinking = agy ? agyEffort : guide ? s.guidePiThinking : s.piThinking;
     const setThinking = agy ? s.setAntigravityEffort : guide ? s.setGuidePiThinking : s.setPiThinking;
     const discovered = (listed?.providers.find((p) => p.id === marker)?.models ?? []).length > 0;
-    const label = choices.find((c) => c.value === model)?.label ?? (model || 'Default');
+    const label = choices.find((c) => c.value === model)?.label ?? (model || "默认");
     const sendModel = model && !(marker === 'cursor' && model.toLowerCase() === 'auto');
     const efforts = marker === 'pi' ? PI_THINKING : agyEfforts;
     const effortLabel = agy ? agyEfforts.find((e) => e.value === agyEffort && e.value)?.label : marker === 'pi' && thinking ? effortWord(thinking) : null;
@@ -229,7 +229,7 @@ export function useLaunchConfig(
       models: choices,
       model,
       setModel,
-      effortName: agy ? 'Effort' : 'Thinking',
+      effortName: agy ? "投入程度" : "思考",
       efforts,
       effort: efforts.length > 0 ? thinking : '',
       setEffort: efforts.length > 0 ? setThinking : () => {},
@@ -243,7 +243,7 @@ export function useLaunchConfig(
       summary: launchSummary([engineName, label, effortLabel]),
       buildParams: (extra) => ({
         provider: guide ? 'guide' : marker,
-        label: guide ? 'Guided Review' : 'Code Review',
+        label: guide ? "引导式审阅" : "代码审阅",
         ...(guide ? { engine: marker } : {}),
         ...(sendModel ? { model } : {}),
         ...(marker === 'pi' || (agy && agyEfforts.length > 0 && agyEffort) ? { thinking } : {}),

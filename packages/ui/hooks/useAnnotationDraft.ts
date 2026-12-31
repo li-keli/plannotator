@@ -82,10 +82,10 @@ const draftUrl = (query: Record<string, string> = {}) => {
   return params ? `/api/draft?${params}` : '/api/draft';
 };
 const refuseFailed = async (res: Response) => {
-  if (res.status >= 500) throw new Error('The draft was not saved');
+  if (res.status >= 500) throw new Error("草稿未保存");
   if (res.status !== 409) return null;
   const refusal = (await res.json().catch(() => null)) as (MissingDraftData & { decided?: boolean; code?: string }) | null;
-  if (refusal?.code === 'draft_target_changed') throw new DraftRefusedError('This address holds another review now');
+  if (refusal?.code === 'draft_target_changed') throw new DraftRefusedError("此地址现在对应另一项审阅");
   return refusal;
 };
 const defaultDraftTransport: DraftTransport = keepingUnsaved({
@@ -322,7 +322,7 @@ function readDraftGeneration(value: unknown): number | null {
 
 function formatTimeAgo(ts: number): string {
   const seconds = Math.floor((Date.now() - ts) / 1000);
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return "刚刚";
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
   const hours = Math.floor(minutes / 60);

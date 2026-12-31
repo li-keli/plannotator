@@ -22,7 +22,7 @@ export function PagesRailHead({
         cloneElement(backLink, {
           className: RAIL_ROW,
           "data-pages-back-link": "",
-          "aria-label": `Back to ${label}`,
+          "aria-label": `返回${label}`,
           children: (
             <>
               <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" />

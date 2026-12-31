@@ -45,7 +45,7 @@ interface CommitsPanelProps {
   headLabel?: string;
 }
 
-const RANGE_HINT = 'Shift-click a second commit to review every commit between them as one diff.';
+const RANGE_HINT = "按住 Shift 点击第二个提交，即可将两者之间的所有提交合并为一份差异进行审阅。";
 
 /** Where a selected row sits in the selection: one fill runs down a range, so
  * only its first row rounds its top and only its last rounds its bottom. */
@@ -100,11 +100,11 @@ const CommitRow: React.FC<{
 const BaseBoundary: React.FC<{ base: string }> = ({ base }) => (
   <div
     className="flex items-center gap-2 px-2 py-2"
-    title={`Commits from here down are already part of ${base} — shared history, not branch work.`}
+    title={`从这里往下的提交已包含在 ${base} 中，属于共有历史，而非此分支特有的工作。`}
   >
     <span className="h-px flex-1 bg-foreground/30" />
     <span className="text-xs font-semibold text-foreground/80 truncate max-w-[160px]">
-      In {base}
+      位于 {base}
     </span>
     <span className="h-px flex-1 bg-foreground/30" />
   </div>
@@ -179,7 +179,7 @@ export const CommitsPanel: React.FC<CommitsPanelProps> = ({
     : null;
   const countLabel = (
     <span className="text-xs text-muted-foreground tabular-nums" data-commit-count="">
-      {rangeCount ? `${rangeCount} of ` : ''}{commits.length} {commits.length === 1 ? 'commit' : 'commits'}
+      {rangeCount ? `${rangeCount}，共 ` : ''}{commits.length} {"提交"}
     </span>
   );
 
@@ -210,21 +210,21 @@ export const CommitsPanel: React.FC<CommitsPanelProps> = ({
                 onClick={onRetry}
                 className="text-xs text-primary/80 underline underline-offset-2 decoration-primary/40 hover:text-primary transition-colors"
               >
-                Retry
+                重试
               </button>
             </div>
           ) : isLoading && commits.length === 0 ? (
-            <div className="py-6 text-center text-xs text-muted-foreground/50">Loading commits…</div>
+            <div className="py-6 text-center text-xs text-muted-foreground/50">正在加载提交…</div>
           ) : commits.length === 0 ? (
-            <div className="py-6 text-center text-xs text-muted-foreground/50">No commits</div>
+            <div className="py-6 text-center text-xs text-muted-foreground/50">暂无提交</div>
           ) : (
             <>
               {commits.map((commit, index) => (
                 <React.Fragment key={commit.sha}>
                   {showGroups && index === 0 && boundaryIndex > 0 && (
                     <GroupHeader
-                      label="On this branch"
-                      title={`Commits that exist only on this branch — not yet part of ${base}.`}
+                      label={"当前分支"}
+                      title={`仅存在于此分支、尚未包含在 ${base} 中的提交。`}
                     />
                   )}
                   {showGroups && index === boundaryIndex && <BaseBoundary base={base!} />}
@@ -242,7 +242,7 @@ export const CommitsPanel: React.FC<CommitsPanelProps> = ({
                   disabled={isLoadingMore}
                   className="w-full text-left px-2 py-1 text-xs text-primary/80 underline underline-offset-2 decoration-primary/40 hover:text-primary hover:decoration-primary transition-colors disabled:opacity-50"
                 >
-                  {isLoadingMore ? 'Loading…' : 'Show more'}
+                  {isLoadingMore ? "正在加载…" : "展开更多"}
                 </button>
               )}
               {error && (
@@ -252,7 +252,7 @@ export const CommitsPanel: React.FC<CommitsPanelProps> = ({
                     onClick={onRetry}
                     className="flex-shrink-0 text-primary/80 underline underline-offset-2 decoration-primary/40 hover:text-primary transition-colors"
                   >
-                    Retry
+                    重试
                   </button>
                 </div>
               )}

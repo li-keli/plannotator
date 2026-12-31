@@ -453,7 +453,7 @@ export function FilmStrip({ videoRef, src, frameKey, span, ratio, name, comments
     if (active.kind === 'stretch') {
       const back = active.edge === 'start' || (active.edge === 'new' && time < active.anchor);
       live.current = back ? { start: Math.min(time, active.anchor), end: active.anchor } : { start: active.anchor, end: Math.max(time, active.anchor) };
-      range.current?.setAttribute('data-says', `${clock(live.current.start, true)} to ${clock(live.current.end, true)}`);
+      range.current?.setAttribute('data-says', `${clock(live.current.start, true)} 至 ${clock(live.current.end, true)}`);
     }
     go(time);
     if (view.current.scroll !== was) edgeFrame.current = requestAnimationFrame(() => dragTo(x));
@@ -582,7 +582,7 @@ export function FilmStrip({ videoRef, src, frameKey, span, ratio, name, comments
         role="slider"
         tabIndex={line ? -1 : 0}
         aria-hidden={line || undefined}
-        aria-label={`Timeline of ${name}`}
+        aria-label={`${name} 的时间轴`}
         aria-valuemin={0}
         aria-valuemax={span ?? 0}
         aria-valuenow={0}
@@ -633,7 +633,7 @@ export function FilmStrip({ videoRef, src, frameKey, span, ratio, name, comments
           ref={(el) => { grips.current[edge] = el; }}
           role="slider"
           tabIndex={0}
-          aria-label={edge === 'start' ? 'Start of the stretch' : 'End of the stretch'}
+          aria-label={edge === 'start' ? "片段起点" : "片段终点"}
           aria-valuemin={0}
           aria-valuemax={span}
           aria-valuenow={edge === 'start' ? draft.start : (draft.end ?? draft.start)}
@@ -650,7 +650,7 @@ export function FilmStrip({ videoRef, src, frameKey, span, ratio, name, comments
           data-film-grip={edge}
         />
       ))}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20" style={{ height: rulerHeight + 2 }} role="group" aria-label="Comments on the timeline" data-video-rail="">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20" style={{ height: rulerHeight + 2 }} role="group" aria-label={"时间轴上的评论"} data-video-rail="">
         {span !== null && sorted.map((one) => (
           <button
             key={one.id}
@@ -702,7 +702,7 @@ export function FilmStrip({ videoRef, src, frameKey, span, ratio, name, comments
           <span className="flex items-baseline gap-2 bg-popover px-2 py-1.5 text-xs">
             <span ref={previewTime} className="font-medium tabular-nums" />
             {quoted?.text && <span className="line-clamp-2 min-w-0 break-words text-muted-foreground">{quoted.text}</span>}
-            {quoted?.sent && <span className="ml-auto flex-none whitespace-nowrap text-muted-foreground/70">Sent</span>}
+            {quoted?.sent && <span className="ml-auto flex-none whitespace-nowrap text-muted-foreground/70">已发送</span>}
           </span>
         </div>
       )}
@@ -729,7 +729,7 @@ export function FilmStrip({ videoRef, src, frameKey, span, ratio, name, comments
         ref={strip}
         role="slider"
         tabIndex={0}
-        aria-label={`Timeline of ${name}`}
+        aria-label={`${name} 的时间轴`}
         aria-valuemin={0}
         aria-valuemax={span ?? 0}
         aria-valuenow={0}

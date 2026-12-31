@@ -110,7 +110,8 @@ export async function checkGlAuth(runtime: PRRuntime, host: string): Promise<voi
     const stderr = result.stderr.trim();
     const hostHint = host !== "gitlab.com" ? ` --hostname ${host}` : "";
     throw new Error(
-      `GitLab CLI not authenticated. Run \`glab auth login${hostHint}\` first.\n${stderr}`,
+      `GitLab CLI 尚未通过身份验证。请先运行 \`glab auth login${hostHint}\`。
+${stderr}`,
     );
   }
 }
@@ -169,7 +170,7 @@ export async function fetchGlMR(
 
   if (viewResult.exitCode !== 0) {
     throw new Error(
-      `Failed to fetch MR metadata: ${viewResult.stderr.trim() || `exit code ${viewResult.exitCode}`}`,
+      `获取 MR 元数据失败：${viewResult.stderr.trim() || `exit code ${viewResult.exitCode}`}`,
     );
   }
 
@@ -187,21 +188,21 @@ export async function fetchGlMR(
       apiArgs(ref.host, `projects/${encoded}/merge_requests/${ref.iid}/diffs?per_page=100`, ["--paginate"]),
     );
     if (fallback.exitCode !== 0) {
-      const rawErr = diffResult.stderr.trim() || `exit code ${diffResult.exitCode}`;
-      const fbErr = fallback.stderr.trim() || `exit code ${fallback.exitCode}`;
-      throw new Error(`Failed to fetch MR diff (raw_diffs: ${rawErr}; diffs: ${fbErr}).`);
+      const rawErr = diffResult.stderr.trim() || `退出码 ${diffResult.exitCode}`;
+      const fbErr = fallback.stderr.trim() || `退出码 ${fallback.exitCode}`;
+      throw new Error(`获取 MR 差异失败（raw_diffs：${rawErr}；diffs：${fbErr}）。`);
     }
     const entries = parsePaginatedArray<GitLabDiffEntry>(fallback.stdout);
     rawPatch = reconstructPatch(entries);
     if (!rawPatch.trim()) {
       throw new Error(
-        "MR diff is empty — the diff may be too large to fetch via the GitLab API. Review it on the GitLab web UI.",
+        "MR 差异为空，可能是差异过大，无法通过 GitLab API 获取。请在 GitLab 网页端审阅。",
       );
     }
     const missingContent = entries.filter(entryMissingContent).length;
     if (missingContent > 0) {
       console.error(
-        `Warning: GitLab omitted diff content for ${missingContent} file(s) (MR too large). They appear in the review without hunks; the full diff can be recomputed locally once the checkout is ready.`,
+        `警告：由于 MR 过大，GitLab 省略了 ${missingContent} 个文件的差异内容。这些文件在审阅中不显示差异块；检出完成后，可在本地重新计算完整差异。`,
       );
       patchIncomplete = true;
     }
@@ -218,7 +219,7 @@ export async function fetchGlMR(
   };
 
   if (!raw.diff_refs) {
-    throw new Error("MR has no diff refs — it may have been merged or the source branch deleted.");
+    throw new Error("MR 没有差异引用，可能已合并或源分支已删除。");
   }
 
   let defaultBranch: string | undefined;
@@ -304,7 +305,7 @@ export async function fetchGlMRContext(
   // --- MR details ---
   if (mrResult.exitCode !== 0) {
     throw new Error(
-      `Failed to fetch MR context: ${mrResult.stderr.trim() || `exit code ${mrResult.exitCode}`}`,
+      `获取 MR 上下文失败：${mrResult.stderr.trim() || `exit code ${mrResult.exitCode}`}`,
     );
   }
 
@@ -312,11 +313,11 @@ export async function fetchGlMRContext(
   try {
     const parsed: unknown = JSON.parse(mrResult.stdout);
     if (!isRecord(parsed)) {
-      throw new Error("non-object MR response");
+      throw new Error("MR 响应不是对象");
     }
     mr = parsed;
   } catch {
-    throw new Error("Failed to fetch MR context: invalid MR response");
+    throw new Error("获取 MR 上下文失败：MR 响应无效");
   }
 
   // Normalize state: GitLab uses "opened"/"closed"/"merged" → uppercase
@@ -650,7 +651,7 @@ export async function fetchGlFileBytes(
   );
   if (result.exitCode !== 0) {
     if (isNotFoundCommandFailure(result.stderr)) return { kind: "missing" };
-    throw new Error(`GitLab files API failed: ${result.stderr.trim() || `exit ${result.exitCode}`}`);
+    throw new Error(`GitLab 文件 API 调用失败：${result.stderr.trim() || `exit ${result.exitCode}`}`);
   }
   const body = JSON.parse(result.stdout) as {
     size?: number; encoding?: string; content?: string; blob_id?: string;
@@ -667,7 +668,7 @@ export async function fetchGlFileBytes(
 type RunWithInput = NonNullable<PRRuntime["runCommandWithInput"]>;
 
 function commandFailure(result: CommandResult): string {
-  return result.stderr.trim() || result.stdout.trim() || `exit code ${result.exitCode}`;
+  return result.stderr.trim() || result.stdout.trim() || `退出码 ${result.exitCode}`;
 }
 
 /**
@@ -684,7 +685,7 @@ function glApprovalRefusal(result: CommandResult): string | null {
   } catch {
     // Not JSON: glab's stderr carries the answer.
   }
-  return message || result.stderr.trim().replace(/^glab:\s*/, "") || `exit code ${result.exitCode}`;
+  return message || result.stderr.trim().replace(/^glab:\s*/, "") || `退出码 ${result.exitCode}`;
 }
 
 /** Approve the MR. Returns the failure message, or null on success. */
@@ -699,8 +700,8 @@ async function approveGlMR(run: RunWithInput, host: string, mrEndpoint: string):
   // then answers 401 (also when they already approved). Say so in plain words.
   const refusal = glApprovalRefusal(result);
   return refusal
-    ? `GitLab refused the approval (${refusal}). The project may not let you approve this merge request, for example because you are its author, or you already approved it.`
-    : `Failed to approve MR: ${commandFailure(result)}`;
+    ? `GitLab 拒绝了批准操作（${refusal}）。项目可能不允许你批准此合并请求，例如你是其作者，或你已经批准过了。`
+    : `批准 MR 失败：${commandFailure(result)}`;
 }
 
 // GitLab records requested changes only for a reviewer, and runs a document's
@@ -755,7 +756,7 @@ async function requestGlMRChanges(
   ref: GlMRRef,
 ): Promise<string | null | typeof REQUEST_CHANGES_MISSING> {
   const username = await getGlUser(runtime, ref.host);
-  if (!username) return "could not read the current GitLab user";
+  if (!username) return "无法读取当前 GitLab 用户信息";
   const result = await run(
     "glab",
     apiArgs(ref.host, "graphql", ["--method", "POST", "--input", "-", "-H", "Content-Type:application/json"]),
@@ -769,7 +770,7 @@ async function requestGlMRChanges(
     parsed = JSON.parse(result.stdout);
   } catch {
     if (result.exitCode !== 0) return commandFailure(result);
-    return `unexpected GraphQL response: ${result.stdout.trim().slice(0, 200)}`;
+    return `GraphQL 响应不符合预期：${result.stdout.trim().slice(0, 200)}`;
   }
   if (requestChangesMissing(parsed)) return REQUEST_CHANGES_MISSING;
   if (result.exitCode !== 0) return commandFailure(result);
@@ -878,7 +879,7 @@ export async function submitGlMRReview(
   fileLevelComments: PRReviewFileLevelComment[] = [],
 ): Promise<PRReviewSubmissionResult> {
   if (!runtime.runCommandWithInput) {
-    throw new Error("Runtime does not support stdin input; cannot submit MR review");
+    throw new Error("运行环境不支持通过 stdin 输入，无法提交 MR 审阅");
   }
   const runCommandWithInput = runtime.runCommandWithInput.bind(runtime);
 
@@ -905,8 +906,8 @@ export async function submitGlMRReview(
     );
     if (noteResult.exitCode !== 0) {
       const msg = commandFailure(noteResult);
-      if (threads.posted === 0) throw new Error(`Failed to post MR note: ${msg}`);
-      reviewBodyError = `Failed to post MR note: ${msg}`;
+      if (threads.posted === 0) throw new Error(`发布 MR 备注失败：${msg}`);
+      reviewBodyError = `发布 MR 备注失败：${msg}`;
       console.error(`[plannotator] ${reviewBodyError}`);
     } else {
       reviewBodyPosted = true;
@@ -945,7 +946,7 @@ export async function submitGlMRReview(
           startSha = version.startSha;
           versionFiles = version.diffs ? glPositionFilesOf(reconstructPatch(version.diffs)) : null;
         } else {
-          diffRefsError = `GitLab has no version of this merge request at ${headSha.slice(0, 7)}`;
+          diffRefsError = `GitLab 中没有此合并请求在 ${headSha.slice(0, 7)} 处的版本`;
         }
       }
     } catch (error) {
@@ -955,7 +956,7 @@ export async function submitGlMRReview(
     if (diffRefsError) {
       failedFileComments = fileComments.map((comment) => ({
         comment,
-        error: `${comment.path}:${comment.line}: Failed to prepare inline comment: ${diffRefsError}`,
+        error: `${comment.path}:${comment.line}：准备行内评论失败：${diffRefsError}`,
       }));
     } else {
       const positionFiles = olderHead ? versionFiles : await readGlPositionFiles(runtime, ref);
@@ -1008,13 +1009,14 @@ export async function submitGlMRReview(
         console.error(`[plannotator] Failed to persist unposted comments: ${writeErr instanceof Error ? writeErr.message : String(writeErr)}`);
       }
       recoveryFile = savedTo ?? undefined;
-      const suffix = savedTo ? ` (unposted bodies saved to ${savedTo})` : "";
+      const suffix = savedTo ? ` （未发布的评论正文已保存至 ${savedTo}）` : "";
 
       if (errors.length === fileComments.length && !reviewBodyPosted && threads.posted === 0) {
         // All failed and there was no review body — safe to throw because the
         // MR was not mutated. The client can replay the original request.
         throw new Error(
-          `Failed to post inline comments${suffix}:\n${errors.join("\n")}`,
+          `发布行内评论失败${suffix}：
+${errors.join("\n")}`,
         );
       }
 
@@ -1032,7 +1034,7 @@ export async function submitGlMRReview(
   // An older GitLab without request changes: the review stays the plain comment it already is.
   let postedAs: "comment" | undefined;
   if (action === "approve" || action === "request_changes") {
-    const verb = action === "approve" ? "approve MR" : "request changes on MR";
+    const verb = action === "approve" ? "批准 MR" : "要求修改 MR";
     try {
       if (action === "approve") {
         const failure = await approveGlMR(runCommandWithInput, ref.host, mrEndpoint);
@@ -1048,7 +1050,7 @@ export async function submitGlMRReview(
           postedAs = "comment";
         } else if (failure) {
           approval = "failed";
-          approvalError = `Failed to ${verb}: ${failure}`;
+          approvalError = `${verb}失败：${failure}`;
         } else {
           approval = "succeeded";
         }
@@ -1056,7 +1058,7 @@ export async function submitGlMRReview(
     } catch (error) {
       approval = "failed";
       const message = error instanceof Error ? error.message : String(error);
-      approvalError = `Failed to ${verb}: ${message}`;
+      approvalError = `${verb}失败：${message}`;
     }
     if (approval === "failed" && !reviewBodyPosted && threads.posted === 0 && failedFileComments.length === fileComments.length) {
       // A decision refused before anything else landed changed nothing on the
@@ -1107,7 +1109,7 @@ interface GlNote {
 
 const glMrUrl = (ref: GlMRRef) => `https://${ref.host}/${ref.projectPath}/-/merge_requests/${ref.iid}`;
 
-const glFailure = (result: CommandResult) => result.stderr.trim() || result.stdout.trim() || `exit code ${result.exitCode}`;
+const glFailure = (result: CommandResult) => result.stderr.trim() || result.stdout.trim() || `退出码 ${result.exitCode}`;
 
 /**
  * The person's own note on the MR that starts with `input.marker`, edited in place (PUT); else a new note. Found on
@@ -1115,23 +1117,23 @@ const glFailure = (result: CommandResult) => result.stderr.trim() || result.stdo
  * the time it is edited (404) is posted again as new.
  */
 export async function upsertGlMarkedNote(runtime: PRRuntime, ref: GlMRRef, input: PRMarkedCommentInput): Promise<PRMarkedResult> {
-  if (!runtime.runCommandWithInput) throw new Error("Runtime does not support stdin input; cannot post a note");
+  if (!runtime.runCommandWithInput) throw new Error("运行环境不支持通过 stdin 输入，无法发布备注");
   const run = runtime.runCommandWithInput.bind(runtime);
   const text = markedCommentText(input, GL_NOTE_MAX);
   const notes = `projects/${encodeProject(ref.projectPath)}/merge_requests/${ref.iid}/notes`;
   const json = ["-H", "Content-Type:application/json"];
   const listed = await runtime.runCommand("glab", apiArgs(ref.host, `${notes}?per_page=100&sort=asc`, ["--paginate"]));
-  if (listed.exitCode !== 0) throw new Error(`Couldn't read the merge request's notes: ${glFailure(listed)}`);
+  if (listed.exitCode !== 0) throw new Error(`无法读取合并请求的备注：${glFailure(listed)}`);
   const marked = parsePaginatedArray<GlNote>(listed.stdout).filter((note) => !note.system && startsWithMarker(note.body, input.marker));
   const me = marked.length > 0 ? await getGlUser(runtime, ref.host) : null;
   const existing = marked.filter((note) => me !== null && note.author?.username?.toLowerCase() === me.toLowerCase()).at(-1);
   if (existing) {
     const edited = await run("glab", apiArgs(ref.host, `${notes}/${existing.id}`, ["--method", "PUT", "--input", "-", ...json]), JSON.stringify({ body: text }));
     if (edited.exitCode === 0) return { action: "updated", url: `${glMrUrl(ref)}#note_${existing.id}` };
-    if (!isNotFoundCommandFailure(edited.stderr)) throw new Error(`Couldn't update the note: ${glFailure(edited)}`);
+    if (!isNotFoundCommandFailure(edited.stderr)) throw new Error(`无法更新备注：${glFailure(edited)}`);
   }
   const posted = await run("glab", apiArgs(ref.host, notes, ["--method", "POST", "--input", "-", ...json]), JSON.stringify({ body: text }));
-  if (posted.exitCode !== 0) throw new Error(`Couldn't post the note: ${glFailure(posted)}`);
+  if (posted.exitCode !== 0) throw new Error(`无法发布备注：${glFailure(posted)}`);
   let id: unknown;
   try {
     id = JSON.parse(posted.stdout)?.id;
@@ -1147,11 +1149,11 @@ export async function upsertGlMarkedNote(runtime: PRRuntime, ref: GlMRRef, input
  * (PRMarkedRaceError) when another edit landed in between.
  */
 export async function upsertGlDescriptionSection(runtime: PRRuntime, ref: GlMRRef, input: PRMarkedSectionInput): Promise<PRMarkedResult> {
-  if (!runtime.runCommandWithInput) throw new Error("Runtime does not support stdin input; cannot edit a description");
+  if (!runtime.runCommandWithInput) throw new Error("运行环境不支持通过 stdin 输入，无法编辑描述");
   const path = `projects/${encodeProject(ref.projectPath)}/merge_requests/${ref.iid}`;
   const read = async (): Promise<{ body: string; url: string }> => {
     const result = await runtime.runCommand("glab", apiArgs(ref.host, path));
-    if (result.exitCode !== 0) throw new Error(`Couldn't read the merge request: ${glFailure(result)}`);
+    if (result.exitCode !== 0) throw new Error(`无法读取合并请求：${glFailure(result)}`);
     const parsed = JSON.parse(result.stdout) as { description?: string | null; web_url?: string };
     return { body: parsed.description ?? "", url: parsed.web_url ?? glMrUrl(ref) };
   };
@@ -1161,7 +1163,7 @@ export async function upsertGlDescriptionSection(runtime: PRRuntime, ref: GlMRRe
   const written = await runtime.runCommandWithInput("glab", apiArgs(ref.host, path, ["--method", "PUT", "--input", "-", "-H", "Content-Type:application/json"]), JSON.stringify({ description: planned.text }));
   if (written.exitCode !== 0) {
     if (isAccessRefusal(written.stderr, written.stdout)) throw new PRMarkedForbiddenError(glFailure(written));
-    throw new Error(`Couldn't edit the description: ${glFailure(written)}`);
+    throw new Error(`无法编辑描述：${glFailure(written)}`);
   }
   return { action: planned.replaced ? "updated" : "created", url: first.url };
 }

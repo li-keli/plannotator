@@ -164,7 +164,7 @@ export function lightboxImageName(image: Pick<LightboxImage, 'src' | 'alt' | 'na
   } catch {
     // Not a URL: fall back to the alt text.
   }
-  return image.alt || 'Image';
+  return image.alt || "图片";
 }
 
 const NO_ANNOTATIONS: readonly Annotation[] = [];
@@ -488,7 +488,7 @@ export const ImageLightbox: React.FC<{
       setDraft(null);
       setSelectedId(null);
       setPending(event.box);
-      setAnnounced(isImagePin(event.box) ? 'Pinned. Write the comment.' : `Box drawn, ${event.box.w} by ${event.box.h} pixels. Write the comment.`);
+      setAnnounced(isImagePin(event.box) ? "已标记位置。请填写评论。" : `已框选区域，大小为 ${event.box.w} × ${event.box.h} 像素。请填写评论。`);
     } else {
       setDraft(null);
     }
@@ -500,7 +500,7 @@ export const ImageLightbox: React.FC<{
     if (!box) return;
     setSelectedId(null);
     setPending(box);
-    setAnnounced(`Commenting on the part of the image on screen, ${box.w} by ${box.h} pixels.`);
+    setAnnounced(`正在评论屏幕上可见的图像区域，大小为 ${box.w} × ${box.h} 像素。`);
   };
 
   const saveRegion = (text: string, attachments?: ImageAttachment[], mentions?: readonly string[], quick = false) => {
@@ -533,7 +533,7 @@ export const ImageLightbox: React.FC<{
     regions.onAdd(annotation);
     setStays([...stays, annotation.id]);
     setPending(null);
-    setAnnounced(`Comment ${n} saved.`);
+    setAnnounced(`评论 ${n} 已保存。`);
   };
 
   const saveMoment = (text: string, attachments?: ImageAttachment[], mentions?: readonly string[], quick = false) => {
@@ -542,7 +542,7 @@ export const ImageLightbox: React.FC<{
     regions?.onAddMoment?.({ ...moment, src: current.writtenSrc, id, text, ...(attachments?.length ? { attachments } : {}), ...(mentions?.length ? { mentions } : {}), ...(quick ? { quick } : {}) });
     setStays([...stays, id]);
     setMoment(null);
-    setAnnounced(`Comment ${wholeHere.length + 1} saved.`);
+    setAnnounced(`评论 ${wholeHere.length + 1} 已保存。`);
   };
   /** The film stops where the comment is; its frame is read there and then. */
   const placeMoment = (at: { time?: number; end?: number | null; mark?: LightboxMoment['mark'] }) => {
@@ -557,7 +557,7 @@ export const ImageLightbox: React.FC<{
     const frame = same || filmStage.frameOf(video, film.src, time);
     setSelectedId(null);
     setMoment({ time, end, mark: mark ?? null, frame, endFrame: () => (end === null ? Promise.resolve(null) : filmStage.frameApart(film.src, end)) });
-    setAnnounced('Pinned. Write the comment.');
+    setAnnounced("已标记位置。请填写评论。");
   };
 
   // The box a closed or reloaded viewer left with words in it comes back where it stood.
@@ -614,14 +614,14 @@ export const ImageLightbox: React.FC<{
   /** A box waiting for its comment keeps the viewer on it: stepping away would throw the words away. */
   const waitingComment = () => {
     if (!hasPending) return false;
-    showNote('Save or close the comment first');
+    showNote("请先保存或关闭评论");
     return true;
   };
   const step = (dir: 1 | -1) => {
     if (!stepping) return;
     const next = dir > 0 ? following : index - 1;
     if (next < 0 || next >= list!.length) {
-      showNote(dir > 0 ? 'This is the last one' : 'This is the first one');
+      showNote(dir > 0 ? "已是最后一个" : "已是第一个");
       return;
     }
     go(next);
@@ -643,7 +643,7 @@ export const ImageLightbox: React.FC<{
     setMoment(null);
     if (zoomOnLoad.current === null) setSelectedId(null);
     const image = list![next]!;
-    setAnnounced(`${next + 1} of ${list!.length}, ${lightboxImageName(image)}${image.section ? `, in “${image.section}”` : ''}`);
+    setAnnounced(`第 ${next + 1} 个，共 ${list!.length} 个，${lightboxImageName(image)}${image.section ? `, in “${image.section}”` : ''}`);
   };
   useLayoutEffect(() => {
     if (!refocusStage.current) return;
@@ -776,7 +776,7 @@ export const ImageLightbox: React.FC<{
         }
         if (r.commenting) {
           r.setCommenting(false);
-          setAnnounced('Comment off.');
+          setAnnounced("评论模式已关闭。");
           return;
         }
         if (r.drawerOpen) {
@@ -848,7 +848,7 @@ export const ImageLightbox: React.FC<{
     if (!stepping || !peekOpen) return [];
     const out: ImagePeekRow[] = [];
     list!.forEach((image, i) => {
-      const label = image.section ?? 'Document';
+      const label = image.section ?? "文档";
       let row = out.at(-1);
       if (!row || row.label !== label) {
         row = { key: `row-${i}`, label, items: [] };
@@ -895,7 +895,7 @@ export const ImageLightbox: React.FC<{
   const total = list?.length ?? 1;
   const first = index === 0;
   const last = following >= total;
-  const place = gone ? null : `${index + 1} of ${total}`;
+  const place = gone ? null : `第 ${index + 1} 个，共 ${total} 个`;
   const drawing = canDraw && commenting;
   const pendingNumber = here.length + 1;
   /** A phone's comment box docks at the foot, over the keyboard: the image has the room above it. */
@@ -909,7 +909,7 @@ export const ImageLightbox: React.FC<{
         setDraft(null);
         if (next) setSelectedId(null);
         if (film && next) filmRef.current?.video?.pause();
-        setAnnounced(next ? 'Comment on: click to pin a comment, or drag to mark an area.' : 'Comment off.');
+        setAnnounced(next ? "评论模式已开启：点击定位评论，或拖动标记区域。" : "评论模式已关闭。");
       }}
       canDraw={canDraw}
       count={here.length + wholeHere.length}
@@ -927,21 +927,21 @@ export const ImageLightbox: React.FC<{
       ref={drawerRef}
       id={drawerId}
       data-region-drawer=""
-      aria-label={film ? 'Comments on this video' : 'Comments on this image'}
+      aria-label={film ? "此视频的评论" : "此图片的评论"}
       className={phone
         ? 'fixed inset-x-0 bottom-0 z-[205] flex h-[46vh] flex-col rounded-t-2xl border-t border-border bg-card text-foreground shadow-[0_-12px_40px_-16px_rgb(0_0_0/0.5)]'
         : 'flex w-[320px] flex-none flex-col border-l border-border/50 bg-card text-foreground'}
     >
       {phone && <div className="mx-auto mb-0.5 mt-2 h-[5px] w-9 flex-none rounded-full bg-border" aria-hidden="true" />}
       <div className="flex h-11 flex-none items-center gap-2 border-b border-border/50 px-3">
-        <h2 className="text-[13px] font-medium">Comments</h2>
+        <h2 className="text-[13px] font-medium">评论</h2>
         {(drawerAnnotations.length > 0 || sentListed.length === 0) && (
         <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary/10 px-1 font-mono text-[10px] font-medium tabular-nums text-primary">
           {drawerAnnotations.length}
         </span>
         )}
         {stepping && (
-          <div role="group" aria-label="Show comments on" className="ml-auto flex items-center gap-0.5 rounded-md bg-muted/60 p-0.5">
+          <div role="group" aria-label={"显示以下范围的评论"} className="ml-auto flex items-center gap-0.5 rounded-md bg-muted/60 p-0.5">
             {(['image', 'all'] as const).map((value) => (
               <button
                 key={value}
@@ -951,14 +951,14 @@ export const ImageLightbox: React.FC<{
                 onClick={() => setScope(value)}
                 className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${scope === value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
               >
-                {value === 'image' ? 'This one' : 'All'}
+                {value === 'image' ? "当前项" : "全部"}
               </button>
             ))}
           </div>
         )}
         <button
           type="button"
-          aria-label="Close comments"
+          aria-label={"关闭评论"}
           data-region-drawer-close=""
           onClick={() => {
             setDrawerOpen(false);
@@ -992,7 +992,7 @@ export const ImageLightbox: React.FC<{
           mentionSource={regions!.mentionSource}
           hideEmptyMessage={sentListed.length > 0}
           timelineFooter={sentListed.length > 0 ? <SentComments comments={sentListed} selectedId={selectedId} onPick={pickComment} thumbSrc={(id) => thumbFor(placed.find((r) => r.ann.id === id)?.region.src ?? '')} /> : undefined}
-          emptyHint={canDraw ? 'Choose Comment, then click a spot or drag over an area' : 'No comments yet'}
+          emptyHint={canDraw ? "选择“评论”，然后点击某个位置或拖动框选区域" : "暂无评论"}
         />
       </div>
     </aside>
@@ -1036,7 +1036,7 @@ export const ImageLightbox: React.FC<{
     <MoreMenu trigger={{ className: round(), icon: <FilmIcon name="more" /> }} actions={current.actions}>
       {(close) => (
         <MenuRow attributes={{ 'data-lightbox-fit': '' }} onSelect={() => { close(); if (zoomMode === 'fit') setZoomMode('actual'); else fitWhole(); }}>
-          {zoomMode === 'fit' ? 'Actual size' : 'Fit'}
+          {zoomMode === 'fit' ? "实际大小" : "适应窗口"}
         </MenuRow>
       )}
     </MoreMenu>
@@ -1115,8 +1115,8 @@ export const ImageLightbox: React.FC<{
               src={current.src}
               alt={current.alt}
               preview={preview}
-              label={`Image: ${name}`}
-              description={drawing ? 'Click to pin a comment, or drag to mark an area. Or frame the spot with Actual size and the scroll keys, then press Enter to comment on what is on screen.' : undefined}
+              label={`图片：${name}`}
+              description={drawing ? "点击定位评论，或拖动标记区域。也可以选择“实际大小”，用滚动键将目标区域移到屏幕内，然后按 Enter 评论屏幕上可见的内容。" : undefined}
               mode={zoomMode}
               onModeChange={setZoomMode}
               fitAxis={fitAxis}
@@ -1174,7 +1174,7 @@ export const ImageLightbox: React.FC<{
                 className={`${PILL} ${PILL_PRESS}`}
                 aria-haspopup="grid"
                 aria-expanded={peekOpen}
-                aria-label={`${place ? `${place}, ` : ''}${name}${current.section ? `, in “${current.section}”` : ''}. Show all`}
+                aria-label={`${place ? `${place}, ` : ''}${name}${current.section ? `, in “${current.section}”` : ''}。显示全部`}
                 onClick={() => setPeekOpen((v) => !v)}
                 data-peek-opener=""
                 data-lightbox-pill=""
@@ -1191,7 +1191,7 @@ export const ImageLightbox: React.FC<{
                   ref={peekRef}
                   rows={rows}
                   current={gone ? null : String(index)}
-                  label="Everything in this set"
+                  label={"本组全部内容"}
                   onPick={(key) => {
                     setPeekOpen(false);
                     go(Number(key));
@@ -1208,7 +1208,7 @@ export const ImageLightbox: React.FC<{
           <span className="flex-1" />
           <div className="pointer-events-auto flex flex-none items-center gap-2">
             {scale !== null && !film && (!shownWhole || reads !== 'contain') && (
-              <button type="button" className={`${round()} px-3.5`} onClick={shownWhole ? () => setWhole(false) : fitWhole} aria-label={`Zoom ${Math.round(scale * 100)}%, ${shownWhole ? 'back to reading size' : 'fit the whole picture'}`} data-lightbox-zoom="">
+              <button type="button" className={`${round()} px-3.5`} onClick={shownWhole ? () => setWhole(false) : fitWhole} aria-label={`缩放比例 ${Math.round(scale * 100)}%，${shownWhole ? 'back to reading size' : 'fit the whole picture'}`} data-lightbox-zoom="">
                 {Math.round(scale * 100)}%
               </button>
             )}
@@ -1216,7 +1216,7 @@ export const ImageLightbox: React.FC<{
             {!phone && tools}
             {current.tools}
             {menu}
-            <button type="button" className={round()} onClick={leave} aria-label="Close" data-lightbox-close="">
+            <button type="button" className={round()} onClick={leave} aria-label={"关闭"} data-lightbox-close="">
               <ViewerIcon name="close" />
             </button>
           </div>
@@ -1224,10 +1224,10 @@ export const ImageLightbox: React.FC<{
 
         {stepping && !phone && (
           <>
-            <button type="button" className={`${round()} !absolute left-3 top-1/2 z-10 -translate-y-1/2 aria-disabled:text-white/25 ${FADES}`} onClick={() => step(-1)} aria-label="Previous" aria-disabled={first || undefined} data-lightbox-prev="">
+            <button type="button" className={`${round()} !absolute left-3 top-1/2 z-10 -translate-y-1/2 aria-disabled:text-white/25 ${FADES}`} onClick={() => step(-1)} aria-label={"上一版本"} aria-disabled={first || undefined} data-lightbox-prev="">
               <ViewerIcon name="previous" />
             </button>
-            <button type="button" className={`${round()} !absolute right-3 top-1/2 z-10 -translate-y-1/2 aria-disabled:text-white/25 ${FADES}`} onClick={() => step(1)} aria-label="Next" aria-disabled={last || undefined} data-lightbox-next="">
+            <button type="button" className={`${round()} !absolute right-3 top-1/2 z-10 -translate-y-1/2 aria-disabled:text-white/25 ${FADES}`} onClick={() => step(1)} aria-label={"下一个"} aria-disabled={last || undefined} data-lightbox-next="">
               <ViewerIcon name="next" />
             </button>
           </>
@@ -1250,7 +1250,7 @@ export const ImageLightbox: React.FC<{
           key="moment"
           anchorEl={pendingEl}
           contextText={name}
-          headerText={`Comment ${filmed.comments.length + 1} at ${filmed.clock(moment.time)}${moment.end === null ? '' : ` to ${filmed.clock(moment.end)}`}`}
+          headerText={`评论 ${filmed.comments.length + 1}，位于 ${filmed.clock(moment.time)}${moment.end === null ? '' : ` to ${filmed.clock(moment.end)}`}`}
           isGlobal={false}
           placement="side"
           zIndex={210}
@@ -1258,7 +1258,7 @@ export const ImageLightbox: React.FC<{
           draftKey={boxKey}
           mentionSource={regions!.mentionSource}
           onAskAI={askAI}
-          askAIContext={askAI ? { kind: 'selection', label: name, text: `Video at ${formatInboxVideoStretch(moment.time, moment.end)}${moment.mark ? `, ${inboxVideoMarkWords(moment.mark)}` : ''}` } : undefined}
+          askAIContext={askAI ? { kind: 'selection', label: name, text: `视频位置：${formatInboxVideoStretch(moment.time, moment.end)}${moment.mark ? `, ${inboxVideoMarkWords(moment.mark)}` : ''}` } : undefined}
           onSubmit={(text, attachments, mentions) => saveMoment(text, attachments, mentions)}
           onQuickLookGood={() => saveMoment(`${THUMBS_UP_LABEL.emoji} ${THUMBS_UP_LABEL.text}`, undefined, undefined, true)}
           onClose={() => setMoment(null)}
@@ -1280,7 +1280,7 @@ export const ImageLightbox: React.FC<{
           onAskAI={askAI}
           askAIContext={askAI ? {
             kind: 'selection',
-            label: `${isImagePin(pending) ? 'Pin' : 'Region'} ${pendingNumber} of ${imageRegionFileName(current.writtenSrc!)}`,
+            label: `${isImagePin(pending) ? 'Pin' : 'Region'}，第 ${pendingNumber} 个，共 ${imageRegionFileName(current.writtenSrc!)} 个`,
             text: current.writtenSrc!,
             detail: imageRegionLocationLines({
               v: 1,

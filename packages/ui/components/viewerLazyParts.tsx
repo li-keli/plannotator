@@ -76,7 +76,7 @@ function KeyHolder({ held, draftKey, openingId }: { held: HeldKeys; draftKey: st
     <textarea
       ref={ref}
       data-pn-portal=""
-      aria-label="Comment"
+      aria-label={"评论"}
       onCompositionStart={() => composing(true)}
       onCompositionEnd={() => composing(false)}
       onBlur={() => composing(false)}

@@ -131,7 +131,7 @@ function run(
 	return new Promise((resolve) => {
 		const failure = (msg: string): { ok: false; error: string } =>
 			/ENOENT|not found/i.test(msg)
-				? { ok: false, error: `${notFoundLabel} was not found on this system.` }
+				? { ok: false, error: `此系统上未找到 ${notFoundLabel}。` }
 				: { ok: false, error: msg };
 
 		let child: ReturnType<typeof spawn>;
@@ -165,13 +165,13 @@ function run(
 		const concludeExit = () => {
 			if (!exitInfo) return;
 			if (/not found|ENOENT/i.test(stderr)) {
-				finish({ ok: false, error: `${notFoundLabel} was not found on this system.` });
+				finish({ ok: false, error: `此系统上未找到 ${notFoundLabel}。` });
 				return;
 			}
 			const status = exitInfo.code ?? exitInfo.signal ?? "unknown";
 			finish({
 				ok: false,
-				error: `Failed to open ${notFoundLabel} (exit ${status})${stderr ? `: ${stderr.trim()}` : ""}`,
+				error: `打开 ${notFoundLabel} 失败（退出码 ${status}）${stderr ? `: ${stderr.trim()}` : ""}`,
 			});
 		};
 
@@ -255,7 +255,7 @@ export function openFileInApp(
 		// explorer.exe exits non-zero even on success; launch fire-and-forget so
 		// a successful reveal doesn't report failure.
 		if (platform === "win") return spawnDetached("explorer", [`/select,${absPath}`]);
-		return run("xdg-open", [dirname(absPath)], "File manager");
+		return run("xdg-open", [dirname(absPath)], "文件管理器");
 	}
 
 	if (app.kind === "terminal") {
@@ -263,43 +263,43 @@ export function openFileInApp(
 		const dir = dirname(absPath);
 		if (platform === "mac") {
 			if (!app.mac?.appName)
-				return Promise.resolve({ ok: false, error: `${app.label} is not available on this platform.` });
+				return Promise.resolve({ ok: false, error: `${app.label} 在此平台上不可用。` });
 			return run("open", ["-a", app.mac.appName, dir], app.label);
 		}
 		if (platform === "win") {
 			if (!app.win?.bin)
-				return Promise.resolve({ ok: false, error: `${app.label} is not available on this platform.` });
+				return Promise.resolve({ ok: false, error: `${app.label} 在此平台上不可用。` });
 			// Open a new console window for the terminal. The directory is passed
 			// via cwd (NOT a cmd argument) so a repo-controlled path never reaches
 			// cmd's parser; `start` inherits that cwd. bin is a trusted catalog value.
 			return run("cmd", ["/c", "start", "", app.win.bin], app.label, { cwd: dir });
 		}
 		if (!app.linux?.bin)
-			return Promise.resolve({ ok: false, error: `${app.label} is not available on this platform.` });
+			return Promise.resolve({ ok: false, error: `${app.label} 在此平台上不可用。` });
 		const terminal = locateApp(app);
-		if (!terminal) return Promise.resolve({ ok: false, error: `${app.label} was not found on this system.` });
+		if (!terminal) return Promise.resolve({ ok: false, error: `此系统上未找到 ${app.label}。` });
 		return run(terminal, openInLinuxTerminalArgv(terminal, dir), app.label, { cwd: dir });
 	}
 
 	// editor -> open the file itself, at `line` when its launcher can.
 	if (platform === "mac") {
 		if (!app.mac?.appName)
-			return Promise.resolve({ ok: false, error: `${app.label} is not available on this platform.` });
+			return Promise.resolve({ ok: false, error: `${app.label} 在此平台上不可用。` });
 		// The installed bundle's name; a line rides a URL scheme or the launcher's `--line`.
 		const appName = locateApp(app) ?? app.mac.appName;
 		return run("open", openInMacArgv(app, appName, absPath, line), app.label);
 	}
 	if (platform === "win") {
 		if (!app.win?.bin)
-			return Promise.resolve({ ok: false, error: `${app.label} is not available on this platform.` });
+			return Promise.resolve({ ok: false, error: `${app.label} 在此平台上不可用。` });
 		// An `exeOnly` app runs only its own .exe, by absolute path: never a
 		// .cmd/.bat, which cmd.exe would run with the file path on its command line.
 		const winBin = app.win.exeOnly ? locateApp(app) : app.win.bin;
-		if (!winBin) return Promise.resolve({ ok: false, error: `${app.label} was not found on this system.` });
+		if (!winBin) return Promise.resolve({ ok: false, error: `此系统上未找到 ${app.label}。` });
 		return run(winBin, openInFileArgv(app, absPath, line), app.label);
 	}
 	if (!app.linux?.bin)
-		return Promise.resolve({ ok: false, error: `${app.label} is not available on this platform.` });
+		return Promise.resolve({ ok: false, error: `${app.label} 在此平台上不可用。` });
 	// The first of its names on PATH (a snap command, say); else its catalog bin.
 	return run(locateApp(app) ?? app.linux.bin, openInFileArgv(app, absPath, line), app.label);
 }
@@ -320,7 +320,7 @@ export async function handleOpenInRequest(
 	options: { serverSession: string; resolveRoot: () => string | string[] },
 ): Promise<void> {
 	if (!isSameOriginOrNoOrigin(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-		json(res, { ok: false, error: "Cross-origin requests are not allowed" }, 403);
+		json(res, { ok: false, error: "不允许跨域请求" }, 403);
 		return;
 	}
 	try {
@@ -328,11 +328,11 @@ export async function handleOpenInRequest(
 		try {
 			body = await parseJsonBody(req);
 		} catch {
-			json(res, { ok: false, error: "Invalid request" }, 400);
+			json(res, { ok: false, error: "请求无效" }, 400);
 			return;
 		}
 		if (!body || typeof body !== "object") {
-			json(res, { ok: false, error: "Invalid request" }, 400);
+			json(res, { ok: false, error: "请求无效" }, 400);
 			return;
 		}
 		// Stale-tab guard: a tab left open on a reused port must not launch apps
@@ -343,7 +343,7 @@ export async function handleOpenInRequest(
 		}
 		const { filePath, appId, line } = body as { filePath?: unknown; appId?: unknown; line?: unknown };
 		if (typeof filePath !== "string" || !filePath) {
-			json(res, { ok: false, error: "Missing filePath" }, 400);
+			json(res, { ok: false, error: "缺少 filePath" }, 400);
 			return;
 		}
 		const app = checkOpenInAppId(appId);
@@ -355,11 +355,11 @@ export async function handleOpenInRequest(
 		// then containment-check.
 		const abs = resolveOpenInTarget(filePath, null, options.resolveRoot);
 		if (abs == null) {
-			json(res, { ok: false, error: "Path is outside the allowed directory" }, 403);
+			json(res, { ok: false, error: "路径不在允许的目录内" }, 403);
 			return;
 		}
 		json(res, await openFileInApp(abs, app.app.id, parseOpenInLine(line)), 200);
 	} catch (err) {
-		json(res, { ok: false, error: err instanceof Error ? err.message : "Failed to open file" }, 500);
+		json(res, { ok: false, error: err instanceof Error ? err.message : "打开文件失败" }, 500);
 	}
 }

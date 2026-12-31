@@ -72,7 +72,7 @@ function SheetContent({
                 variant="ghost"
                 size="icon"
                 className="absolute top-3 right-3"
-                aria-label="Close"
+                aria-label={"关闭"}
               >
                 <X className="size-3.5" />
               </Button>

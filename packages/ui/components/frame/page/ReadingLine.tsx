@@ -17,19 +17,19 @@ function readingWords(
 ): { readonly tag: string | null; readonly rest: string; readonly spoken: string } {
   if (!older) {
     return shownNumber === null
-      ? { tag: null, rest: "", spoken: "Versions" }
-      : { tag: `v${shownNumber}`, rest: " · newest", spoken: `Version ${shownNumber}, the newest` };
+      ? { tag: null, rest: "", spoken: "版本" }
+      : { tag: `v${shownNumber}`, rest: " · newest", spoken: `版本 ${shownNumber}，最新版本` };
   }
   if (shownNumber === null) {
-    return { tag: null, rest: "Versions", spoken: "Versions" };
+    return { tag: null, rest: "版本", spoken: "版本" };
   }
   if (currentNumber === null) {
-    return { tag: `v${shownNumber}`, rest: "", spoken: `Version ${shownNumber}, an older version` };
+    return { tag: `v${shownNumber}`, rest: "", spoken: `版本 ${shownNumber}，旧版本` };
   }
   return {
     tag: `v${shownNumber}`,
-    rest: ` of ${currentNumber}`,
-    spoken: `Version ${shownNumber} of ${currentNumber}, an older version`,
+    rest: ` 共 ${currentNumber} 个版本`,
+    spoken: `版本 ${shownNumber}，共 ${currentNumber} 个版本，当前为旧版本`,
   };
 }
 
@@ -142,7 +142,7 @@ export function ReadingLine({
       {end ? (
         <>
           {older === null && approved !== null && <span className="flex min-w-0">{approved}</span>}
-          {older !== null && <span role="status">You are looking at an older version.</span>}
+          {older !== null && <span role="status">你正在查看旧版本。</span>}
         </>
       ) : (
         <span className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2", older !== null && "max-md:basis-full")}>
@@ -150,7 +150,7 @@ export function ReadingLine({
           {older !== null && (
             <>
               <span aria-hidden="true">·</span>
-              <span role="status">You are looking at an older version.</span>
+              <span role="status">你正在查看旧版本。</span>
             </>
           )}
         </span>
@@ -171,8 +171,8 @@ export function ReadingLine({
               render={older.back}
             >
               {currentNumber === null
-                ? "Back to the newest version"
-                : `Back to version ${currentNumber}`}
+                ? "返回最新版本"
+                : `返回版本 ${currentNumber}`}
             </Button>
             {older.restore}
           </span>

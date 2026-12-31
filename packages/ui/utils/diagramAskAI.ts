@@ -138,7 +138,7 @@ export function diagramIdentityForAskAI(input: DiagramAskAIInput): string {
     const body = window.body;
     const docFirst = window.first + sourceLineOffset;
     const docLast = window.last + sourceLineOffset;
-    const range = docLast > docFirst ? `lines ${docFirst}–${docLast}` : `line ${docFirst}`;
+    const range = docLast > docFirst ? `第 ${docFirst}–${docLast} 行` : `第 ${docFirst} 行`;
     const partial = window.excerpt ? ' (excerpt)' : '';
     const fence = fenceFor(body);
     out.push(`Diagram source${partial}, document ${range}:`);
@@ -153,7 +153,7 @@ export function diagramAskAIContext(input: DiagramAskAIInput): CommentAskAIConte
   const engine = ENGINE_LABELS[kind];
   return {
     kind: 'selection',
-    label: anchor.kind === 'diagram' ? `${engine} diagram` : `${engine} diagram ${diagramTargetName(anchor)}`,
+    label: anchor.kind === 'diagram' ? `${engine} 图表` : `${engine} 图表 ${diagramTargetName(anchor)}`,
     text: diagramTargetText(anchor),
     ...(input.sourcePath !== undefined ? { sourcePath: input.sourcePath } : {}),
     detail: diagramIdentityForAskAI(input),

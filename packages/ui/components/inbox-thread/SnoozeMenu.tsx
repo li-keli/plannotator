@@ -61,7 +61,7 @@ export function focusAfterSwap(find: () => HTMLElement | null | undefined): () =
 }
 
 /** The swapped-in list. The menu's own keys move through it; focus starts on its first choice. */
-export function SnoozeTimes({ view, onView, onBack, onPick, onClose, title = 'Snooze until', choices: given, goWord }: SnoozeTimesProps) {
+export function SnoozeTimes({ view, onView, onBack, onPick, onClose, title = "稍后提醒时间", choices: given, goWord }: SnoozeTimesProps) {
   const body = useRef<HTMLDivElement>(null);
   // A menu keeps focus on an item that a swap has taken away: the view's first row takes it.
   useLayoutEffect(() => focusAfterSwap(() => body.current?.querySelector<HTMLElement>(view === 'times' ? '[data-snooze-choice]' : '[role="listbox"]')), [view]);
@@ -71,7 +71,7 @@ export function SnoozeTimes({ view, onView, onBack, onPick, onClose, title = 'Sn
     <div ref={body} data-snooze-view={view}>
       {view === 'pick' ? (
         <>
-          <BackRow label="Pick a time" onBack={() => onView('times')} />
+          <BackRow label={"选择时间"} onBack={() => onView('times')} />
           <SnoozePicker
             now={now}
             goWord={goWord}
@@ -97,8 +97,8 @@ export function SnoozeTimes({ view, onView, onBack, onPick, onClose, title = 'Sn
             </Menu.Item>
           ))}
           <Menu.Separator className="ib-pm-sep" />
-          <Menu.Item className="ib-pmi" label="Pick a time" closeOnClick={false} onClick={() => onView('pick')} data-snooze-pick-time="">
-            Pick a time…
+          <Menu.Item className="ib-pmi" label={"选择时间"} closeOnClick={false} onClick={() => onView('pick')} data-snooze-pick-time="">
+            选择时间…
           </Menu.Item>
         </>
       )}
@@ -199,7 +199,7 @@ function PickList({ label, id, options, value, onChange, onNeighbour, onDone, ce
  * `now`, and a day has no half hour the clocks skip. A day that lacks the
  * picked time moves it to the next one on.
  */
-export function SnoozePicker({ now, onPick, goWord = 'Snooze' }: { now: Date; onPick: (until: string) => void; goWord?: string }) {
+export function SnoozePicker({ now, onPick, goWord = "稍后提醒" }: { now: Date; onPick: (until: string) => void; goWord?: string }) {
   const days = useMemo(() => inboxSnoozeDays(now), [now]);
   const first = useMemo(() => inboxSnoozeFirstPick(now), [now]);
   const [day, setDay] = useState(first.day);
@@ -225,8 +225,8 @@ export function SnoozePicker({ now, onPick, goWord = 'Snooze' }: { now: Date; on
       }}
     >
       <div className="ib-zlists">
-        <PickList label="Day" id={`${uid}day`} options={days} value={day} onChange={setDay} onNeighbour={cross('Time')} onDone={go} centreOn="" />
-        <PickList label="Time" id={`${uid}time`} options={times} value={shownTime ?? ''} onChange={setTime} onNeighbour={cross('Day')} onDone={go} centreOn={day} />
+        <PickList label={"日期"} id={`${uid}day`} options={days} value={day} onChange={setDay} onNeighbour={cross("时间")} onDone={go} centreOn="" />
+        <PickList label={"时间"} id={`${uid}time`} options={times} value={shownTime ?? ''} onChange={setTime} onNeighbour={cross("日期")} onDone={go} centreOn={day} />
       </div>
       <div className="ib-zfoot">
         <button type="button" className="ib-zgo" onClick={go} disabled={!until} data-snooze-go="">

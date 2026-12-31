@@ -53,10 +53,10 @@ function ChecksDisclosure({ context }: { context: PRContext }) {
     : { dot: 'bg-muted-foreground/40', text: 'text-muted-foreground' };
 
   const label =
-    s.total === 0 ? 'No checks'
-    : s.failed > 0 ? `${s.failed} failing · ${s.passed}/${s.total} passed`
-    : s.pending > 0 ? `${s.pending} pending · ${s.passed}/${s.total} passed`
-    : `${s.passed}/${s.total} passed`;
+    s.total === 0 ? "无检查项"
+    : s.failed > 0 ? `${s.failed} 项失败 · ${s.passed}/${s.total} 项通过`
+    : s.pending > 0 ? `${s.pending} 项待完成 · ${s.passed}/${s.total} 项通过`
+    : `已通过 ${s.passed}/${s.total} 项`;
 
   return (
     <div className="mt-4 border-t border-border/30 pt-3">
@@ -71,7 +71,7 @@ function ChecksDisclosure({ context }: { context: PRContext }) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${tone.dot}`} />
-        <span className="text-xs font-semibold text-muted-foreground">Checks</span>
+        <span className="text-xs font-semibold text-muted-foreground">检查</span>
         <span className={`text-xs font-mono ${tone.text}`}>{label}</span>
       </button>
       {open && (
@@ -100,13 +100,13 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
   }, [prContext, prContextError, isPRContextLoading, fetchPRContext]);
 
   if (!prMetadata) {
-    return <div className="h-full flex items-center justify-center text-muted-foreground text-sm">No PR metadata</div>;
+    return <div className="h-full flex items-center justify-center text-muted-foreground text-sm">无 PR 元数据</div>;
   }
 
   if (isPRContextLoading && !prContext) {
     return (
       <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-        Loading PR…
+        正在加载 PR…
       </div>
     );
   }
@@ -120,7 +120,7 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
           onClick={fetchPRContext}
           className="px-2.5 py-1 rounded-md text-xs font-medium bg-muted hover:bg-muted/80 transition-colors"
         >
-          Retry
+          重试
         </button>
       </div>
     );
@@ -139,14 +139,14 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 normal-case tracking-normal font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            Open {getMRLabel(prMetadata)}
+            打开 {getMRLabel(prMetadata)}
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </a>
         }
       >
-        {isCompactTouchLayout ? 'PR details' : 'Summary'}
+        {isCompactTouchLayout ? "PR 详情" : "摘要"}
       </RegionHeader>
       <OverlayScrollArea className="flex-1 min-h-0 scroll-fade">
         <PRSummaryTab context={prContext} metadata={prMetadata} compact={isCompactTouchLayout} />
@@ -159,7 +159,7 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
 
   const commentsRegion = discussionCount > 0 ? (
     <section className="flex-1 min-w-0 min-h-0 flex flex-col rounded-lg border border-border/30 bg-surface-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)] overflow-hidden">
-      {!isCompactTouchLayout && <RegionHeader>Comments</RegionHeader>}
+      {!isCompactTouchLayout && <RegionHeader>评论</RegionHeader>}
       <div className="flex-1 min-h-0">
         <PRCommentsTab context={prContext} platformUser={platformUser} />
       </div>
@@ -170,13 +170,13 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
     <div className={`h-full flex flex-col gap-2 ${isCompactTouchLayout ? 'p-2' : 'p-3'} bg-background`}>
       {prContextError && (
         <div className="shrink-0 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning-foreground">
-          PR context may be stale: {prContextError}
+          PR 上下文可能已过时： {prContextError}
         </div>
       )}
       {isCompactTouchLayout ? (
         <>
           {commentsRegion && (
-            <div className="shrink-0 grid grid-cols-2 rounded-lg bg-muted p-0.5" aria-label="PR overview section">
+            <div className="shrink-0 grid grid-cols-2 rounded-lg bg-muted p-0.5" aria-label={"PR 概览区域"}>
               <button
                 data-pn-touch-target
                 type="button"
@@ -184,7 +184,7 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
                 aria-pressed={compactSection === 'summary'}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium ${compactSection === 'summary' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
               >
-                Summary
+                摘要
               </button>
               <button
                 data-pn-touch-target
@@ -193,7 +193,7 @@ export const ReviewPROverviewPanel: React.FC<IDockviewPanelProps> = () => {
                 aria-pressed={compactSection === 'comments'}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium ${compactSection === 'comments' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
               >
-                Comments · {discussionCount}
+                评论 · {discussionCount}
               </button>
             </div>
           )}

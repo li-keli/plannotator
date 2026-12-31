@@ -23,7 +23,7 @@ export function openEditorDiff(
 			if (err.message.includes("ENOENT")) {
 				resolve({
 					error:
-						"VS Code CLI not found. Run 'Shell Command: Install code command in PATH' from the VS Code command palette.",
+						"未找到 VS Code CLI。请在 VS Code 命令面板中运行 'Shell Command: Install code command in PATH'。",
 				});
 			} else {
 				resolve({ error: err.message });
@@ -34,10 +34,10 @@ export function openEditorDiff(
 				if (stderr.includes("not found") || stderr.includes("ENOENT")) {
 					resolve({
 						error:
-							"VS Code CLI not found. Run 'Shell Command: Install code command in PATH' from the VS Code command palette.",
+							"未找到 VS Code CLI。请在 VS Code 命令面板中运行 'Shell Command: Install code command in PATH'。",
 					});
 				} else {
-					resolve({ error: `code --diff exited with ${code}: ${stderr}` });
+					resolve({ error: `code --diff 已退出，退出码为 ${code}：${stderr}` });
 				}
 			} else {
 				resolve({ ok: true });

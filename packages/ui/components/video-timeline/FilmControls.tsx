@@ -88,7 +88,7 @@ export function FilmControls({ videoRef, playerRef, span, touch, speed, zoom, on
   const silent = sound.muted || sound.volume === 0;
   return (
     <div className={`@container/row relative z-10 flex w-full items-center ${touch ? 'h-11' : 'h-9 gap-0.5'}`} data-film-controls="">
-      <button type="button" className={quiet.replace('text-muted-foreground', 'text-foreground')} aria-label={playing ? 'Pause' : 'Play'} onClick={() => film() && togglePlay(film()!)} data-film-play={playing ? 'playing' : 'paused'}>
+      <button type="button" className={quiet.replace('text-muted-foreground', 'text-foreground')} aria-label={playing ? "暂停" : "播放"} onClick={() => film() && togglePlay(film()!)} data-film-play={playing ? 'playing' : 'paused'}>
         <FilmIcon name={playing ? 'pause' : 'play'} />
       </button>
       <span className="ml-1 min-w-0 overflow-hidden whitespace-nowrap text-[13px] tabular-nums text-muted-foreground" data-film-time="">
@@ -97,17 +97,17 @@ export function FilmControls({ videoRef, playerRef, span, touch, speed, zoom, on
       </span>
       <span className="min-w-0 flex-1" />
       {strip && <span className={zooms}>
-      <button type="button" className={quiet} aria-label="Zoom the timeline out" disabled={!zoom.out} onClick={() => onZoom(1 / 1.8)} data-film-zoom="out">
+      <button type="button" className={quiet} aria-label={"缩小时间轴"} disabled={!zoom.out} onClick={() => onZoom(1 / 1.8)} data-film-zoom="out">
         <FilmIcon name="minus" />
       </button>
-      <button type="button" className={quiet} aria-label="Zoom the timeline in" disabled={!zoom.in} onClick={() => onZoom(1.8)} data-film-zoom="in">
+      <button type="button" className={quiet} aria-label={"放大时间轴"} disabled={!zoom.in} onClick={() => onZoom(1.8)} data-film-zoom="in">
         <FilmIcon name="plus" />
       </button>
       </span>}
       {speed === undefined ? (
         <select
           className="h-8 shrink-0 cursor-pointer appearance-none rounded-md bg-transparent px-2 text-center text-xs font-medium tabular-nums text-muted-foreground outline-none hover:bg-foreground/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Playback speed"
+          aria-label={"播放速度"}
           value={rate}
           onChange={(event) => {
             const video = film();
@@ -116,7 +116,7 @@ export function FilmControls({ videoRef, playerRef, span, touch, speed, zoom, on
           data-film-speed=""
         >
           {[...new Set([...RATES, rate])].sort((a, b) => a - b).map((one) => (
-            <option key={one} value={one}>{`${Number(one.toFixed(2))}x`}</option>
+            <option key={one} value={one}>{`${Number(one.toFixed(2))} 倍`}</option>
           ))}
         </select>
       ) : (
@@ -126,7 +126,7 @@ export function FilmControls({ videoRef, playerRef, span, touch, speed, zoom, on
         <button
           type="button"
           className={quiet}
-          aria-label={silent ? 'Unmute' : 'Mute'}
+          aria-label={silent ? "取消静音" : "静音"}
           onClick={() => {
             const video = film();
             if (!video) return;
@@ -145,7 +145,7 @@ export function FilmControls({ videoRef, playerRef, span, touch, speed, zoom, on
               max={1}
               step={0.05}
               value={silent ? 0 : sound.volume}
-              aria-label="Volume"
+              aria-label={"音量"}
               className="h-1 w-24 cursor-pointer accent-primary"
               onChange={(event) => {
                 const video = film();
@@ -158,7 +158,7 @@ export function FilmControls({ videoRef, playerRef, span, touch, speed, zoom, on
           </span>
         )}
       </span>
-      <button type="button" className={quiet} aria-label={full ? 'Leave full screen' : 'Full screen'} onClick={() => toggleFullScreen(playerRef.current, film())} data-film-full="">
+      <button type="button" className={quiet} aria-label={full ? "退出全屏" : "全屏"} onClick={() => toggleFullScreen(playerRef.current, film())} data-film-full="">
         <FilmIcon name="expand" />
       </button>
     </div>

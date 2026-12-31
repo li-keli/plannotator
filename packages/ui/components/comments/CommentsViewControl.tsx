@@ -23,11 +23,11 @@ export interface CommentsViewControlLabels {
 }
 
 const DEFAULT_LABELS: CommentsViewControlLabels = {
-  comments: 'Comments',
-  beside: 'Beside the text',
-  list: 'List',
-  hidden: 'Hidden',
-  pending: 'Comments, not available yet',
+  comments: "评论",
+  beside: "正文旁",
+  list: "列表",
+  hidden: "隐藏",
+  pending: "评论暂不可用",
 };
 
 /** The pressed look: the quiet fill, with the hover one step up. */

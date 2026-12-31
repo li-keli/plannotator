@@ -849,18 +849,18 @@ export async function getGitContext(
   // the diff degrades to HEAD — silently hiding all committed branch work. When
   // it's absent, resolveInitialDiffType falls through to `uncommitted`.
   if (baseResolves) {
-    diffOptions.push({ id: "since-base", label: `All changes since ${displayRef(defaultBranch)}` });
+    diffOptions.push({ id: "since-base", label: `自 ${displayRef(defaultBranch)} 以来的所有变更` });
   }
 
   if (upstreamBranch) {
-    diffOptions.push({ id: "local-vs-remote", label: "Local vs remote branch" });
+    diffOptions.push({ id: "local-vs-remote", label: "本地分支与远程分支对比" });
   }
 
   diffOptions.push(
-    { id: "uncommitted", label: "Uncommitted changes" },
-    { id: "staged", label: "Staged changes" },
-    { id: "unstaged", label: "Unstaged changes" },
-    { id: "last-commit", label: "Last commit" },
+    { id: "uncommitted", label: "未提交的变更" },
+    { id: "staged", label: "已暂存的变更" },
+    { id: "unstaged", label: "未暂存的变更" },
+    { id: "last-commit", label: "最近一次提交" },
   );
 
   // Always offer Branch diff / PR Diff when a default branch exists. The
@@ -873,10 +873,10 @@ export async function getGitContext(
   // old guard hid the active mode's option, trapping them. Unconditional
   // emission keeps the active option reachable in every flow.
   if (defaultBranch) {
-    diffOptions.push({ id: "merge-base", label: "Committed changes (PR view)" });
+    diffOptions.push({ id: "merge-base", label: "已提交的变更（PR 视图）" });
   }
 
-  diffOptions.push({ id: "all", label: "Every file (HEAD)" });
+  diffOptions.push({ id: "all", label: "所有文件（HEAD）" });
 
   const currentTreePath =
     currentTreePathResult.exitCode === 0
@@ -893,11 +893,11 @@ export async function getGitContext(
       diffTypes: ["since-base", "branch", "merge-base"],
       fallback: "main",
       picker: {
-        rowLabel: "compare against",
+        rowLabel: "对比基准",
         triggerLabel: "base",
-        triggerTitlePrefix: "Review base",
-        searchPlaceholder: "Search branches…",
-        emptyText: "No branches match.",
+        triggerTitlePrefix: "审阅基准",
+        searchPlaceholder: "搜索分支…",
+        emptyText: "没有匹配的分支。",
         localGroupLabel: "Local",
         remoteGroupLabel: "Remote",
       },
@@ -1005,19 +1005,19 @@ function parseRawDiffEntries(output: string): RawDiffEntry[] {
     const header = fields[index++];
     if (!header) continue;
     if (!header.startsWith(":")) {
-      throw new Error("git diff --raw returned an invalid record");
+      throw new Error("git diff --raw 返回了无效记录");
     }
 
     const metadata = header.slice(1).split(" ");
     if (metadata.length !== 5 || !metadata[4]) {
-      throw new Error("git diff --raw returned malformed metadata");
+      throw new Error("git diff --raw 返回的元数据格式错误");
     }
     const [oldMode, newMode, oldObjectId, newObjectId, status] = metadata;
     const renamedOrCopied = status[0] === "R" || status[0] === "C";
     const oldPath = fields[index++] ?? null;
     const newPath = renamedOrCopied ? fields[index++] ?? null : oldPath;
     if (!oldPath || !newPath) {
-      throw new Error("git diff --raw returned a record without a path");
+      throw new Error("git diff --raw 返回的记录缺少路径");
     }
 
     entries.push({
@@ -1215,7 +1215,7 @@ async function buildBoundedTrackedDiff(
   fileIdentities?: Record<string, string>,
 ): Promise<BoundedTrackedDiff> {
   const diffIndex = args.indexOf("diff");
-  if (diffIndex === -1) throw new Error("Expected a git diff command");
+  if (diffIndex === -1) throw new Error("需要 git diff 命令");
   // Textconv is disabled only for the machine-readable preflight. The rendered
   // diff retains Git's normal textconv behavior for sub-threshold paths, while
   // every oversized path is excluded before that rendered invocation begins.
@@ -1632,8 +1632,8 @@ async function getUntrackedFileDiffs(
         const stderr = diffResult.stderr.trim();
         throw new Error(
           stderr
-            ? `git diff --no-index failed for ${JSON.stringify(file)}: ${stderr}`
-            : `git diff --no-index failed for ${JSON.stringify(file)} with exit code ${diffResult.exitCode}`,
+            ? `对 ${JSON.stringify(file)} 执行 git diff --no-index 失败：${stderr}`
+            : `对 ${JSON.stringify(file)} 执行 git diff --no-index 失败，退出码为 ${diffResult.exitCode}`,
         );
       }
       return diffResult.stdout;
@@ -1732,7 +1732,7 @@ export async function getGitSnapshotMaterializationPatch(
   let effectiveDiffType = diffType as string;
   const worktree = parseWorktreeDiffType(effectiveDiffType);
   if (effectiveDiffType.startsWith("worktree:")) {
-    if (!worktree) throw new Error("Could not parse the worktree snapshot.");
+    if (!worktree) throw new Error("无法解析工作树快照。");
     cwd = worktree.path;
     effectiveDiffType = worktree.subType;
   }
@@ -1778,7 +1778,7 @@ export async function getGitSnapshotMaterializationPatch(
 
   if (effectiveDiffType === "local-vs-remote") {
     const upstreamBranch = await getCurrentUpstreamBranch(runtime, cwd);
-    if (!upstreamBranch) throw new Error("The current branch does not have a remote tracking branch.");
+    if (!upstreamBranch) throw new Error("当前分支没有远程跟踪分支。");
     const tracked = await binaryDiff([...common, "--end-of-options", upstreamBranch]);
     return removeTrackedDeletions(tracked, new Set(files.paths)) + files.diff;
   }
@@ -1822,8 +1822,8 @@ function assertGitSuccess(
   const stderr = result.stderr.trim();
   throw new Error(
     stderr
-      ? `${command} failed: ${stderr}`
-      : `${command} failed with exit code ${result.exitCode}`,
+      ? `${command} 失败：${stderr}`
+      : `${command} 执行失败，退出码为 ${result.exitCode}`,
   );
 }
 
@@ -1858,7 +1858,7 @@ export async function resolveGitCommitRange(
   cwd?: string,
 ): Promise<{ baseRef: string; label: string; count: number }> {
   const refuse = () =>
-    new Error(`${range.oldest.slice(0, 7)} is not an earlier commit of ${range.newest.slice(0, 7)}`);
+    new Error(`${range.oldest.slice(0, 7)} 不是 ${range.newest.slice(0, 7)} 的祖先提交`);
   // Steps down the newest commit's first-parent line until the oldest one's
   // history; the oldest is on that line exactly when `newest~steps` IS it.
   const [stepsResult, oldestResult] = await Promise.all([
@@ -1884,8 +1884,8 @@ export async function resolveGitCommitRange(
   const shortNewest = shorts[1]?.trim() || range.newest.slice(0, 7);
   const count = steps + 1;
   const label = count === 1 || shortOldest === shortNewest
-    ? `1 commit: ${shortNewest}`
-    : `${count > 0 ? count : "Several"} commits: ${shortOldest}..${shortNewest}`;
+    ? `1 个提交：${shortNewest}`
+    : `${count > 0 ? count : "Several"} 个提交：${shortOldest}..${shortNewest}`;
   return { baseRef, label, count };
 }
 
@@ -1940,8 +1940,8 @@ export async function runGitDiff(
     if (!parsed) {
       return {
         patch: "",
-        label: "Worktree error",
-        error: "Could not parse worktree diff type",
+        label: "工作树错误",
+        error: "无法解析工作树差异类型",
       };
     }
     cwd = parsed.path;
@@ -1984,12 +1984,12 @@ export async function runGitDiff(
         `${baseRef}..${sha}`,
       ];
       patch = await runBoundedTrackedDiff(runtime, commitDiffArgs, cwd, fileIdentities);
-      label = subject ? `Commit ${shortSha} — ${subject}` : `Commit ${shortSha}`;
+      label = subject ? `提交 ${shortSha} — ${subject}` : `提交 ${shortSha}`;
     } else if (effectiveDiffType.startsWith("commit:")) {
-      return { patch: "", label: `Error: ${diffType}`, error: "Invalid commit ref" };
+      return { patch: "", label: `错误：${diffType}`, error: "提交引用无效" };
     } else if (effectiveDiffType.startsWith("commits:")) {
       const range = parseCommitRangeDiffType(effectiveDiffType);
-      if (!range) return { patch: "", label: `Error: ${diffType}`, error: "Invalid commit range" };
+      if (!range) return { patch: "", label: `错误：${diffType}`, error: "提交范围无效" };
       const resolved = await resolveGitCommitRange(runtime, range, cwd);
       const rangeDiffArgs = [
         "diff",
@@ -2006,10 +2006,10 @@ export async function runGitDiff(
       case "local-vs-remote": {
         const upstreamBranch = await getCurrentUpstreamBranch(runtime, cwd);
         if (!upstreamBranch) {
-          throw new Error("The current branch does not have a remote tracking branch.");
+          throw new Error("当前分支没有远程跟踪分支。");
         }
         patch = await getWorkingTreeDiffFromBase(runtime, upstreamBranch, cwd, options);
-        label = `Local vs ${displayRef(upstreamBranch)}`;
+        label = `本地与 ${displayRef(upstreamBranch)} 的对比`;
         break;
       }
 
@@ -2029,7 +2029,7 @@ export async function runGitDiff(
           base = await getEmptyTreeSha(runtime, cwd);
         }
         patch = await getWorkingTreeDiffFromBase(runtime, base, cwd, options, "best-effort", fileIdentities);
-        label = `All changes since ${displayRef(defaultBranch)}`;
+        label = `自 ${displayRef(defaultBranch)} 以来的所有变更`;
         break;
       }
 
@@ -2039,7 +2039,7 @@ export async function runGitDiff(
             .exitCode === 0;
         const base = hasHead ? "HEAD" : await getEmptyTreeSha(runtime, cwd);
         patch = await getWorkingTreeDiffFromBase(runtime, base, cwd, options, "best-effort", fileIdentities);
-        label = "Uncommitted changes";
+        label = "未提交的变更";
         break;
       }
 
@@ -2053,7 +2053,7 @@ export async function runGitDiff(
           "--dst-prefix=b/",
         ];
         patch = await runBoundedTrackedDiff(runtime, stagedDiffArgs, cwd, fileIdentities);
-        label = "Staged changes";
+        label = "已暂存的变更";
         break;
       }
 
@@ -2066,7 +2066,7 @@ export async function runGitDiff(
           "--dst-prefix=b/",
         ];
         patch = await getWorkingTreeDiff(runtime, trackedDiffArgs, cwd, options, "best-effort", fileIdentities);
-        label = "Unstaged changes";
+        label = "未暂存的变更";
         break;
       }
 
@@ -2078,7 +2078,7 @@ export async function runGitDiff(
         const baseRef = hasParent.exitCode === 0 ? "HEAD~1" : await getEmptyTreeSha(runtime, cwd);
         const args = ["diff", "--no-ext-diff", ...wFlag, "--src-prefix=a/", "--dst-prefix=b/", `${baseRef}..HEAD`];
         patch = await runBoundedTrackedDiff(runtime, args, cwd, fileIdentities);
-        label = "Last commit";
+        label = "最近一次提交";
         break;
       }
 
@@ -2097,7 +2097,7 @@ export async function runGitDiff(
           `${defaultBranch}..HEAD`,
         ];
         patch = await runBoundedTrackedDiff(runtime, branchDiffArgs, cwd, fileIdentities);
-        label = `Changes vs ${displayRef(defaultBranch)}`;
+        label = `相对于 ${displayRef(defaultBranch)} 的变更`;
         break;
       }
 
@@ -2118,7 +2118,7 @@ export async function runGitDiff(
           `${mergeBase}..HEAD`,
         ];
         patch = await runBoundedTrackedDiff(runtime, mergeBaseDiffArgs, cwd, fileIdentities);
-        label = `PR diff vs ${displayRef(defaultBranch)}`;
+        label = `PR 与 ${displayRef(defaultBranch)} 的差异`;
         break;
       }
 
@@ -2135,12 +2135,12 @@ export async function runGitDiff(
           `${emptyTree}..HEAD`,
         ];
         patch = await runBoundedTrackedDiff(runtime, allDiffArgs, cwd, fileIdentities);
-        label = "Every file";
+        label = "所有文件";
         break;
       }
 
       default:
-        return { patch: "", label: "Unknown diff type" };
+        return { patch: "", label: "未知差异类型" };
     }
   } catch (error) {
     const raw = error instanceof Error ? error.message : String(error);
@@ -2150,7 +2150,7 @@ export async function runGitDiff(
     const message = firstLine.length > 200 ? firstLine.slice(0, 200) + "…" : firstLine;
     return {
       patch: "",
-      label: cwd ? "Worktree error" : `Error: ${diffType}`,
+      label: cwd ? "工作树错误" : `错误：${diffType}`,
       error: message,
     };
   }
@@ -2667,7 +2667,7 @@ export async function listGitSideFiles(
     const removed = new Set(splitNulList(deleted.stdout));
     // Unmerged entries are listed once per stage; the Set dedupes them.
     paths = [...new Set(splitNulList(listed.stdout))].filter((path) => !removed.has(path));
-    revision = { kind: "worktree", label: "working tree" };
+    revision = { kind: "worktree", label: "工作树" };
   } else if (side.kind === "index") {
     const listed = await runtime.runGit(["ls-files", "-z", "--cached"], opts);
     if (listed.exitCode !== 0) return null;
@@ -3049,7 +3049,7 @@ export function validateFilePath(filePath: string): void {
     /^[A-Za-z]:/.test(filePath) ||
     filePath.split(/[\\/]/).some((segment) => /^\.+$/.test(segment))
   ) {
-    throw new Error("Invalid file path");
+    throw new Error("文件路径无效");
   }
 }
 
@@ -3060,7 +3060,7 @@ async function ensureGitSuccess(
 ): Promise<void> {
   const result = await runtime.runGit(args, { cwd });
   if (result.exitCode !== 0) {
-    throw new Error(result.stderr.trim() || `git ${args.join(" ")} failed`);
+    throw new Error(result.stderr.trim() || `git ${args.join(" ")} 执行失败`);
   }
 }
 

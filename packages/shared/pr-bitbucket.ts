@@ -54,7 +54,7 @@ const TOKEN_HELP =
   `or put bitbucketEmail and a bitbucketTokenCommand that prints the token (e.g. a Keychain lookup) in ~/.plannotator/config.json.`;
 
 export const BITBUCKET_MISSING_TOKEN_MESSAGE =
-  `Bitbucket Cloud PR review needs an Atlassian API token. ${TOKEN_HELP}`;
+  `审阅 Bitbucket Cloud PR 需要 Atlassian API 令牌。${TOKEN_HELP}`;
 
 /** A Bitbucket REST failure. `message` is safe to show: it never carries the token. */
 export class BitbucketApiError extends Error {
@@ -128,7 +128,7 @@ async function commandCredentials(runtime: PRRuntime, command: BitbucketTokenCom
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
         // The timeout settles first, so the killed command's own exit never stands in for it.
-        reject(new BitbucketTokenCommandError(`The Bitbucket token command (${cmd}) did not answer within ${Math.ceil(tokenCommandTimeoutMs / 1000)}s.`));
+        reject(new BitbucketTokenCommandError(`Bitbucket 令牌命令（${cmd}）未在 ${Math.ceil(tokenCommandTimeoutMs / 1000)} 秒内响应。`));
         giveUp.abort();
       }, tokenCommandTimeoutMs);
     });
@@ -136,15 +136,15 @@ async function commandCredentials(runtime: PRRuntime, command: BitbucketTokenCom
       .then((result) => {
         const value = result.exitCode === 0 ? result.stdout.trim() : "";
         if (result.exitCode !== 0) {
-          throw new BitbucketTokenCommandError(`The Bitbucket token command (${cmd}) exited with code ${result.exitCode}. Run it yourself to see why.`);
+          throw new BitbucketTokenCommandError(`Bitbucket 令牌命令（${cmd}）已退出，退出码为 ${result.exitCode}。请手动运行该命令以查看原因。`);
         }
         if (!value || /\s/.test(value)) {
-          throw new BitbucketTokenCommandError(`The Bitbucket token command (${cmd}) did not print a token. It must print the token and nothing else.`);
+          throw new BitbucketTokenCommandError(`Bitbucket 令牌命令（${cmd}）未输出令牌。该命令必须且只能输出令牌。`);
         }
         return value;
       })
       .catch((error: unknown) => {
-        throw error instanceof BitbucketTokenCommandError ? error : new BitbucketTokenCommandError(`The Bitbucket token command (${cmd}) could not run.`);
+        throw error instanceof BitbucketTokenCommandError ? error : new BitbucketTokenCommandError(`无法运行 Bitbucket 令牌命令（${cmd}）。`);
       })
       .finally(() => clearTimeout(timer));
     entry = { at: Date.now(), token };
@@ -209,7 +209,7 @@ async function errorDetail(res: Response): Promise<string> {
         : [];
       const detail = typeof rawDetail === "string"
         ? rawDetail
-        : required.length > 0 ? `missing scope ${required.join(", ")}` : "";
+        : required.length > 0 ? `缺少权限范围 ${required.join(", ")}` : "";
       const combined = [message, detail].filter(Boolean).join(": ");
       if (combined) return combined.slice(0, 300);
     } catch { /* not JSON */ }
@@ -241,15 +241,15 @@ async function failure(res: Response, what: string): Promise<BitbucketApiError> 
   }
   if (res.status === 429) {
     const retryAfter = Number(res.headers.get("retry-after"));
-    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? `in ${Math.ceil(retryAfter)}s` : "in a minute";
+    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? `${Math.ceil(retryAfter)} 秒后` : "一分钟后";
     return new BitbucketApiError(
-      `Bitbucket rate-limited the request to ${what} (HTTP 429). Try again ${wait}.`,
+      `Bitbucket 对发往 ${what} 的请求实施了速率限制（HTTP 429）。请在${wait}重试。`,
       429,
       Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : undefined,
     );
   }
   return new BitbucketApiError(
-    `Failed to ${what}: Bitbucket HTTP ${res.status}${detail ? `: ${detail}` : ""}`,
+    `${what}失败：Bitbucket HTTP ${res.status}${detail ? `: ${detail}` : ""}`,
     res.status,
   );
 }
@@ -268,7 +268,7 @@ async function bbRequest(
   if (!ctx.credentials) throw new BitbucketApiError(BITBUCKET_MISSING_TOKEN_MESSAGE, 401);
   let url = pathOrUrl.startsWith("/") ? `${ctx.apiBase}${pathOrUrl}` : pathOrUrl;
   if (new URL(url).origin !== ctx.apiOrigin) {
-    throw new BitbucketApiError(`Refusing to send Bitbucket credentials to ${new URL(url).origin}`, 400);
+    throw new BitbucketApiError(`拒绝向 ${new URL(url).origin} 发送 Bitbucket 凭据`, 400);
   }
   const headers: Record<string, string> = {
     Authorization: authHeader(ctx.credentials),
@@ -285,14 +285,14 @@ async function bbRequest(
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
       const next = new URL(res.headers.get("location")!, url);
       if (next.origin !== ctx.apiOrigin) {
-        throw new BitbucketApiError(`Bitbucket redirected off the API origin to ${next.origin}`, res.status);
+        throw new BitbucketApiError(`Bitbucket 重定向到了与 API 不同源的地址 ${next.origin}`, res.status);
       }
       url = next.toString();
       continue;
     }
     return res;
   }
-  throw new BitbucketApiError("Too many Bitbucket redirects", 508);
+  throw new BitbucketApiError("Bitbucket 重定向次数过多", 508);
 }
 
 async function bbJson<T>(ctx: BbContext, path: string, what: string): Promise<T> {
@@ -410,14 +410,14 @@ export async function checkBbAuth(runtime: PRRuntime): Promise<void> {
   const ctx = await context(runtime);
   if (!ctx.credentials) throw new BitbucketApiError(BITBUCKET_MISSING_TOKEN_MESSAGE, 401);
   const res = await bbRequest(ctx, "/user");
-  if (!res.ok) throw await failure(res, "read the current Bitbucket user");
+  if (!res.ok) throw await failure(res, "读取当前 Bitbucket 用户信息");
 }
 
 export async function getBbUser(runtime: PRRuntime): Promise<string | null> {
   try {
     const ctx = await context(runtime);
     if (!ctx.credentials) return null;
-    const user = await bbJson<BbAccount>(ctx, "/user", "read the current user");
+    const user = await bbJson<BbAccount>(ctx, "/user", "读取当前用户信息");
     return accountName(user) || null;
   } catch {
     return null;
@@ -430,7 +430,7 @@ export async function getBbUser(runtime: PRRuntime): Promise<string | null> {
 async function resolveCommit(ctx: BbContext, fullName: string, hash: string): Promise<string> {
   if (/^[0-9a-f]{40,64}$/i.test(hash)) return hash;
   try {
-    const commit = await bbJson<{ hash?: string }>(ctx, `${repoPath(fullName)}/commit/${encodeURIComponent(hash)}`, "resolve a commit");
+    const commit = await bbJson<{ hash?: string }>(ctx, `${repoPath(fullName)}/commit/${encodeURIComponent(hash)}`, "解析提交");
     return typeof commit.hash === "string" && commit.hash ? commit.hash : hash;
   } catch {
     return hash;
@@ -454,26 +454,26 @@ export async function fetchBbPR(
   const prPath = `${refRepoPath(ref)}/pullrequests/${ref.number}`;
   const destFullName = `${ref.workspace}/${ref.repo}`;
 
-  const pr = await bbJson<BbPullRequest>(ctx, prPath, "fetch PR metadata");
+  const pr = await bbJson<BbPullRequest>(ctx, prPath, "获取 PR 元数据");
   const sourceFullName = pr.source?.repository?.full_name;
   if (!sourceFullName) {
-    throw new Error("PR source repository is no longer available (the fork may have been deleted).");
+    throw new Error("PR 源仓库已不可用（派生仓库可能已被删除）。");
   }
   const headShort = pr.source?.commit?.hash;
   const baseShort = pr.destination?.commit?.hash;
   if (!headShort || !baseShort) {
-    throw new Error("PR has no source or destination commit — the source branch may have been deleted.");
+    throw new Error("PR 缺少源提交或目标提交，源分支可能已被删除。");
   }
 
   const [headSha, baseSha, diffRes, diffstat, repo] = await Promise.all([
     resolveCommit(ctx, sourceFullName, headShort),
     resolveCommit(ctx, destFullName, baseShort),
     bbRequest(ctx, `${prPath}/diff`, { accept: "text/plain" }),
-    bbPaginate<BbDiffstat>(ctx, `${prPath}/diffstat?pagelen=500`, "fetch the PR diffstat").catch(() => null),
-    bbJson<{ mainbranch?: { name?: string } }>(ctx, refRepoPath(ref), "fetch the repository").catch(() => null),
+    bbPaginate<BbDiffstat>(ctx, `${prPath}/diffstat?pagelen=500`, "获取 PR 差异统计").catch(() => null),
+    bbJson<{ mainbranch?: { name?: string } }>(ctx, refRepoPath(ref), "获取仓库").catch(() => null),
   ]);
 
-  if (!diffRes.ok) throw await failure(diffRes, "fetch the PR diff");
+  if (!diffRes.ok) throw await failure(diffRes, "获取 PR 差异");
   const rawPatch = await diffRes.text();
 
   let patchIncomplete = false;
@@ -482,7 +482,7 @@ export async function fetchBbPR(
     const got = countPatchFiles(rawPatch);
     if (got < expected) {
       console.error(
-        `Warning: Bitbucket's diffstat lists ${expected} changed files but the PR diff contains ${got}. The review is missing the remainder; the full diff can be recomputed locally once the checkout is ready.`,
+        `警告：Bitbucket 的差异统计列出了 ${expected} 个有变更的文件，但 PR 差异仅包含 ${got} 个。其余文件未包含在此次审阅中；检出完成后，可在本地重新计算完整差异。`,
       );
       patchIncomplete = true;
     }
@@ -494,7 +494,7 @@ export async function fetchBbPR(
     const mb = await bbJson<{ hash?: string }>(
       ctx,
       `${refRepoPath(ref)}/merge-base/${encodeURIComponent(`${headSha}..${baseSha}`)}`,
-      "compute the merge base",
+      "计算合并基点",
     );
     if (typeof mb.hash === "string" && mb.hash) mergeBaseSha = await resolveCommit(ctx, destFullName, mb.hash);
   } catch { /* fall back to baseSha */ }
@@ -657,10 +657,10 @@ export async function fetchBbPRContext(runtime: PRRuntime, ref: BitbucketPRRef):
   const ctx = await context(runtime);
   const prPath = `${refRepoPath(ref)}/pullrequests/${ref.number}`;
   const [pr, rawComments, statuses, patch] = await Promise.all([
-    bbJson<BbPullRequest>(ctx, prPath, "fetch PR context"),
-    bbPaginate<BbComment>(ctx, `${prPath}/comments?pagelen=100`, "fetch PR comments").catch(() => []),
+    bbJson<BbPullRequest>(ctx, prPath, "获取 PR 上下文"),
+    bbPaginate<BbComment>(ctx, `${prPath}/comments?pagelen=100`, "获取 PR 评论").catch(() => []),
     bbPaginate<{ state?: string; name?: string; key?: string; url?: string }>(
-      ctx, `${prPath}/statuses?pagelen=100`, "fetch PR statuses", 2,
+      ctx, `${prPath}/statuses?pagelen=100`, "获取 PR 状态", 2,
     ).catch(() => []),
     // Best effort: only used to show each inline thread's code context.
     bbRequest(ctx, `${prPath}/diff`, { accept: "text/plain" })
@@ -789,13 +789,13 @@ export async function fetchBbFileBytes(
   const ctx = await context(runtime);
   const metaRes = await bbRequest(ctx, `${srcPath(ref, sha, filePath)}?format=meta`);
   if (metaRes.status === 404) return { kind: "missing" };
-  if (!metaRes.ok) throw await failure(metaRes, "read file metadata");
+  if (!metaRes.ok) throw await failure(metaRes, "读取文件元数据");
   const meta = (await metaRes.json()) as { type?: string; size?: number };
   if (meta.type !== "commit_file" || typeof meta.size !== "number") return { kind: "missing" };
   if (meta.size > maxBytes) return { kind: "too-large", size: meta.size };
   const res = await bbRequest(ctx, srcPath(ref, sha, filePath), { accept: "*/*" });
   if (res.status === 404) return { kind: "missing" };
-  if (!res.ok) throw await failure(res, "read file contents");
+  if (!res.ok) throw await failure(res, "读取文件内容");
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (bytes.byteLength > maxBytes) return { kind: "too-large", size: bytes.byteLength };
   return { kind: "ok", bytes };
@@ -857,7 +857,7 @@ export async function submitBbPRReview(
         body: { content: { raw: comment.body }, inline: bitbucketInlineAnchor(comment) },
       });
       if (!res.ok) {
-        const err = await failure(res, "post an inline comment");
+        const err = await failure(res, "发布行内评论");
         failedFileComments.push({ comment, error: `${comment.path}:${comment.line}: ${err.message}` });
       }
     } catch (error) {
@@ -883,11 +883,12 @@ export async function submitBbPRReview(
       console.error(`[plannotator] Failed to persist unposted comments: ${writeErr instanceof Error ? writeErr.message : String(writeErr)}`);
     }
     recoveryFile = savedTo ?? undefined;
-    const suffix = savedTo ? ` (unposted bodies saved to ${savedTo})` : "";
+    const suffix = savedTo ? ` （未发布的评论正文已保存至 ${savedTo}）` : "";
     if (postedFileCommentCount === 0) {
       // Nothing reached the PR (the general comment and the decision come
       // after): replaying the original request is safe.
-      throw new Error(`Failed to post inline comments${suffix}:\n${errors.join("\n")}`);
+      throw new Error(`发布行内评论失败${suffix}：
+${errors.join("\n")}`);
     }
     console.error(
       `[plannotator] ${failedFileComments.length}/${fileComments.length} inline comments failed${suffix}:\n${errors.join("\n")}`,
@@ -904,10 +905,10 @@ export async function submitBbPRReview(
       if (res.ok) {
         reviewBodyPosted = true;
       } else {
-        reviewBodyError = (await failure(res, "post the PR comment")).message;
+        reviewBodyError = (await failure(res, "发布 PR 评论")).message;
       }
     } catch (error) {
-      reviewBodyError = `Failed to post the PR comment: ${error instanceof Error ? error.message : String(error)}`;
+      reviewBodyError = `发布 PR 评论失败：${error instanceof Error ? error.message : String(error)}`;
     }
     if (reviewBodyError) {
       // Nothing reached the PR yet: surface it as an error (replay is safe).
@@ -921,7 +922,7 @@ export async function submitBbPRReview(
   let approvalError: string | undefined;
   if (action === "approve" || action === "request_changes") {
     const endpoint = action === "approve" ? "approve" : "request-changes";
-    const what = action === "approve" ? "approve the PR" : "request changes on the PR";
+    const what = action === "approve" ? "批准 PR" : "要求修改 PR";
     try {
       const res = await bbRequest(ctx, `${prPath}/${endpoint}`, { method: "POST" });
       if (res.ok) {
@@ -933,7 +934,7 @@ export async function submitBbPRReview(
       }
     } catch (error) {
       approval = "failed";
-      approvalError = `Failed to ${what}: ${error instanceof Error ? error.message : String(error)}`;
+      approvalError = `${what}失败：${error instanceof Error ? error.message : String(error)}`;
     }
     if (approval === "failed" && !reviewBodyPosted && postedFileCommentCount === 0) {
       // A decision that failed after nothing else landed mutated nothing:
@@ -971,7 +972,7 @@ export async function fetchBbPRList(runtime: PRRuntime, ref: BitbucketPRRef): Pr
     const body = await bbJson<BbPage<BbPullRequest & { destination?: BbEndpoint }>>(
       ctx,
       `${refRepoPath(ref)}/pullrequests?state=OPEN&state=MERGED&state=DECLINED&sort=-updated_on&pagelen=30`,
-      "list PRs",
+      "列出 PR",
     );
     return (body.values ?? []).map((pr) => {
       const state = (pr.state ?? "").toUpperCase();
@@ -1000,7 +1001,7 @@ export async function fetchBbViewer(runtime: PRRuntime): Promise<BbAccount | nul
   const ctx = await context(runtime);
   if (!ctx.credentials) return null;
   const token = `${ctx.apiBase} ${ctx.credentials.email ?? ""}:${ctx.credentials.token}`;
-  if (viewerOf?.token !== token) viewerOf = { token, account: await bbJson<BbAccount>(ctx, "/user", "read the current user") };
+  if (viewerOf?.token !== token) viewerOf = { token, account: await bbJson<BbAccount>(ctx, "/user", "读取当前用户信息") };
   return viewerOf.account;
 }
 
@@ -1012,7 +1013,7 @@ export async function fetchBbViewer(runtime: PRRuntime): Promise<BbAccount | nul
 export async function fetchBbOpenPulls(runtime: PRRuntime, fullName: string): Promise<{ values: BbPullRequest[]; size: number } | null> {
   const ctx = await context(runtime);
   if (!ctx.credentials) return null;
-  const page = await bbJson<BbPage<BbPullRequest> & { size?: number }>(ctx, `${repoPath(fullName)}/pullrequests?state=OPEN&sort=-updated_on&pagelen=50&fields=%2Bvalues.participants`, "list pull requests");
+  const page = await bbJson<BbPage<BbPullRequest> & { size?: number }>(ctx, `${repoPath(fullName)}/pullrequests?state=OPEN&sort=-updated_on&pagelen=50&fields=%2Bvalues.participants`, "列出拉取请求");
   const values = page.values ?? [];
   return { values, size: typeof page.size === "number" ? page.size : values.length };
 }
@@ -1024,7 +1025,7 @@ export async function fetchBbOpenPulls(runtime: PRRuntime, fullName: string): Pr
 export async function fetchBbAuthoredPulls(runtime: PRRuntime, workspace: string, user: string): Promise<{ values: BbPullRequest[]; size: number } | null> {
   const ctx = await context(runtime);
   if (!ctx.credentials) return null;
-  const page = await bbJson<BbPage<BbPullRequest> & { size?: number }>(ctx, `/workspaces/${encodeURIComponent(workspace)}/pullrequests/${encodeURIComponent(user)}?state=OPEN&pagelen=50&fields=%2Bvalues.participants`, "list your pull requests");
+  const page = await bbJson<BbPage<BbPullRequest> & { size?: number }>(ctx, `/workspaces/${encodeURIComponent(workspace)}/pullrequests/${encodeURIComponent(user)}?state=OPEN&pagelen=50&fields=%2Bvalues.participants`, "列出你的拉取请求");
   const values = page.values ?? [];
   return { values, size: typeof page.size === "number" ? page.size : values.length };
 }
@@ -1043,9 +1044,9 @@ export async function fetchBbPRCard(runtime: PRRuntime, ref: BitbucketPRRef, sig
   const ctx: BbContext = signal ? { ...base, fetch: ((input, init) => base.fetch(input, { ...init, signal })) as typeof fetch } : base;
   const prPath = `${refRepoPath(ref)}/pullrequests/${ref.number}`;
   const [pr, statuses, diffstat] = await Promise.all([
-    bbJson<BbPullRequest>(ctx, prPath, "fetch the pull request"),
-    bbPaginate<{ state?: string }>(ctx, `${prPath}/statuses?pagelen=100`, "fetch PR statuses", 2).catch(() => null),
-    bbPaginate<BbDiffstat>(ctx, `${prPath}/diffstat?pagelen=500`, "fetch the PR diffstat", 2).catch(() => null),
+    bbJson<BbPullRequest>(ctx, prPath, "获取拉取请求"),
+    bbPaginate<{ state?: string }>(ctx, `${prPath}/statuses?pagelen=100`, "获取 PR 状态", 2).catch(() => null),
+    bbPaginate<BbDiffstat>(ctx, `${prPath}/diffstat?pagelen=500`, "获取 PR 差异统计", 2).catch(() => null),
   ]);
   const raw = (pr.state ?? "").toUpperCase();
   const state: ForgeRefCardData["state"] = raw === "MERGED" ? "merged" : raw === "OPEN" ? (pr.draft === true ? "draft" : "open") : "closed";

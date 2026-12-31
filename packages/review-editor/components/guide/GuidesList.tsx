@@ -18,7 +18,7 @@ function RenameField({ initial, onDone }: { initial: string; onDone: (title: str
       autoFocus
       value={value}
       maxLength={200}
-      aria-label="Guide title"
+      aria-label={"导读标题"}
       onChange={(e) => setValue(e.target.value)}
       onFocus={(e) => e.currentTarget.select()}
       onClick={(e) => e.stopPropagation()}
@@ -112,14 +112,14 @@ export function GuidesList({
   if (guides === null) return null;
 
   return (
-    <section aria-label="Guided Reviews" className="mt-2 border-t border-border/60" data-guides-list="">
+    <section aria-label={"引导式审阅"} className="mt-2 border-t border-border/60" data-guides-list="">
       <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
-        <h3 className="text-[12px] font-medium text-muted-foreground">Guided Reviews</h3>
+        <h3 className="text-[12px] font-medium text-muted-foreground">引导式审阅</h3>
         {guides.length > 0 && <span className="text-[12px] tabular-nums text-muted-foreground">{guides.length}</span>}
       </div>
       {guides.length === 0 ? (
         <p className="px-4 pb-2 text-[12px] leading-5 text-muted-foreground" data-guides-empty="">
-          No guided reviews yet. Start one above: it orders this change into short chapters, the core first, and is kept here.
+          暂无引导式审阅。可在上方发起审阅，系统会将此次变更整理为简短的章节，优先展示核心内容，并将审阅保存在这里。
         </p>
       ) : (
         <>
@@ -130,13 +130,13 @@ export function GuidesList({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search guides"
-                aria-label="Search guides"
+                placeholder={"搜索导读"}
+                aria-label={"搜索导读"}
                 className="min-w-0 flex-1 bg-transparent text-[12px] text-foreground outline-none placeholder:text-muted-foreground"
               />
             </label>
           )}
-          {groups.length === 0 && <p className="px-4 py-2 text-[12px] text-muted-foreground">No guide matches “{query.trim()}”.</p>}
+          {groups.length === 0 && <p className="px-4 py-2 text-[12px] text-muted-foreground">没有导读匹配“{query.trim()}”.</p>}
           {groups.map((group) => (
             <div key={group.key} data-guide-group={group.key}>
               <h4 className="px-4 pb-0.5 pt-2 text-[12px] font-medium text-muted-foreground">{group.label}</h4>

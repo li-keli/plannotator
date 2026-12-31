@@ -17,18 +17,18 @@ export const planHoldsFiles = (message: { author: { kind: string }; body: string
 
 /** The band's state line. */
 export function planStatusWords(state: InboxPlanState, whenTime: (iso: string) => string): string {
-  if (state.state === 'started') return `Started ${whenTime(state.result!.at)}`;
-  if (state.state === 'sent_back') return state.result!.comments > 0 ? `Sent back with ${plural(state.result!.comments, 'comment')}` : 'Sent back';
-  if (state.state === 'superseded') return `Version ${state.version} · Replaced by a newer version`;
-  const waiting = 'Waiting for you to start';
-  return state.version > 1 ? `Version ${state.version} · ${waiting}` : waiting;
+  if (state.state === 'started') return `已开始${whenTime(state.result!.at)}`;
+  if (state.state === 'sent_back') return state.result!.comments > 0 ? `已退回，附有${plural(state.result!.comments, 'comment')}` : "已退回";
+  if (state.state === 'superseded') return `版本 ${state.version} · 已被新版本替代`;
+  const waiting = "等待你开始";
+  return state.version > 1 ? `版本 ${state.version} · ${waiting}` : waiting;
 }
 
 /** A replaced version's one line: "version 1 · sent back with 3 comments". */
 export function planFoldWords(state: InboxPlanState): string {
   const result = state.result;
-  const after = result?.outcome === 'send_back' ? (result.comments > 0 ? ` · sent back with ${plural(result.comments, 'comment')}` : ' · sent back') : '';
-  return `version ${state.version}${after}`;
+  const after = result?.outcome === 'send_back' ? (result.comments > 0 ? ` · 已退回，附有${plural(result.comments, 'comment')}` : " · 已退回") : '';
+  return `版本 ${state.version}${after}`;
 }
 
 /** The base name of a path, for matching a `Full plan:` line written as a path. */
@@ -86,12 +86,12 @@ export function planCommentPlaces(input: { messageId: string; plan: ParsedInboxP
 /** The foot's left line while comments wait: "2 on the full plan · 1 on step 3 · 1 on import-times.png". */
 export function planCommentWords(places: PlanCommentPlaces, fullId: string | null, nameOf: (id: string) => string, decisionTitles: readonly string[] = []): string {
   const parts: string[] = [];
-  if (fullId && places.files.get(fullId)) parts.push(`${places.files.get(fullId)} on the full plan`);
+  if (fullId && places.files.get(fullId)) parts.push(`针对完整计划的${places.files.get(fullId)}`);
   // The decisions sit above the steps on the card: their comments are named first, by the decision ("1 on chunk size").
-  places.decisions.forEach((n, i) => n > 0 && parts.push(`${n} on ${planDecisionInLine(decisionTitles[i] ?? 'a key decision')}`));
-  places.steps.forEach((n, i) => n > 0 && parts.push(`${n} on step ${i + 1}`));
-  for (const [id, n] of places.files) if (id !== fullId) parts.push(`${n} on ${nameOf(id)}`);
-  if (places.other > 0) parts.push(`${places.other} on the plan`);
+  places.decisions.forEach((n, i) => n > 0 && parts.push(`${n}，位于 ${planDecisionInLine(decisionTitles[i] ?? 'a key decision')}`));
+  places.steps.forEach((n, i) => n > 0 && parts.push(`针对第 ${i + 1} 步的${n}`));
+  for (const [id, n] of places.files) if (id !== fullId) parts.push(`${n}，位于 ${nameOf(id)}`);
+  if (places.other > 0) parts.push(`针对计划的${places.other}`);
   return parts.join(' · ');
 }
 
@@ -142,7 +142,7 @@ export function planCarrierOf(plan: { id: string; author: { kind: string; host?:
 export function planProgressWords(progress: readonly InboxStepStatus[] | null): string {
   if (!progress || progress.length === 0) return '';
   const at = progress.findIndex((s) => s !== 'done' && s !== 'dropped');
-  return at < 0 ? ' · done' : ` · step ${at + 1} of ${progress.length}`;
+  return at < 0 ? ' · done' : ` · 第 ${at + 1} 步，共 ${progress.length} 步`;
 }
 
 /** A step's detail cut where `Needs you:` lines are (outside code fences): those draw as the amber "Needs you". */

@@ -48,7 +48,7 @@ export function useCallFlowInstall(
       .then(async (response) => {
         if (!response.ok) {
           const body = await response.json().catch(() => null) as { error?: string } | null;
-          throw new Error(body?.error ?? 'The runtime install could not be started.');
+          throw new Error(body?.error ?? "无法启动运行时安装。");
         }
         return response.json() as Promise<CallFlowInstallStatus>;
       })
@@ -56,7 +56,7 @@ export function useCallFlowInstall(
       .catch((error) => {
         applyStatus({
           state: 'error',
-          error: error instanceof Error ? error.message : 'The runtime install could not be started.',
+          error: error instanceof Error ? error.message : "无法启动运行时安装。",
           ...(languageIds && { languageIds: [...languageIds] }),
         });
       });
@@ -77,7 +77,7 @@ export function useCallFlowInstall(
             applyStatus({
               state: 'error',
               reason: 'reconcile-failed',
-              error: 'Call flow was installed, but its capabilities could not be refreshed. Retry to reconcile.',
+              error: "调用流程已安装，但无法刷新其可用功能。请重试以同步状态。",
               languageIds,
             });
             return;
@@ -98,7 +98,7 @@ export function useCallFlowInstall(
     const timer = window.setInterval(() => {
       fetch('/api/call-flow/install-status')
         .then((response) => {
-          if (!response.ok) throw new Error('Call-flow install status is temporarily unavailable.');
+          if (!response.ok) throw new Error("暂时无法获取调用流程的安装状态。");
           return response.json() as Promise<CallFlowInstallStatus>;
         })
         .then((next) => {

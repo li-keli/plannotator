@@ -28,7 +28,7 @@ const BackLink: React.FC<{ scope: FootnoteScope; note: FootnoteNote }> = ({ scop
   <a
     href="#"
     role="doc-backlink"
-    aria-label={`Back to reference ${note.number}`}
+    aria-label={`返回引用 ${note.number}`}
     className="annotation-exclude ml-1 text-primary no-underline hover:underline focus-visible:underline"
     {...inPlaceLinkHandlers((link) => {
       const root = link.closest('[data-footnotes]')?.parentElement ?? document;
@@ -81,7 +81,7 @@ export const FootnoteList: React.FC<{ index: FootnoteIndex } & InlineProps> = ({
   return (
     <section
       role="doc-endnotes"
-      aria-label="Footnotes"
+      aria-label={"脚注"}
       data-footnotes=""
       className="mt-10 border-t border-border/30 pt-5 text-sm leading-relaxed text-foreground/80 [overflow-wrap:anywhere]"
     >

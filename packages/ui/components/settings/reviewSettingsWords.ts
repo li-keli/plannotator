@@ -12,34 +12,34 @@
 import { modKeyWord } from '../../utils/platform';
 import { DIFF_DISPLAY_LABELS } from '../diffDisplayModel';
 
-export const REVIEW_SETTINGS_TAB_LABEL = 'Reviews';
+export const REVIEW_SETTINGS_TAB_LABEL = "审阅";
 
 export const SECTION_WORDS = {
   display: {
-    title: 'Diff display',
-    description: 'The same choices as the gear above the diff.',
-    compactDescription: 'This layout shows unified diffs for the session; your desktop preference is unchanged.',
+    title: "差异显示",
+    description: "与差异视图上方齿轮菜单中的选项相同。",
+    compactDescription: "此布局在当前会话中使用统一差异视图，不会更改你的桌面端偏好设置。",
   },
   /** The heading of the standalone `SemanticDiffsTab` (the page's section is the Semantic changes switch). */
   semantic: {
-    title: 'Semantic diffs',
-    description: 'Labels what each change really is: moved, renamed, reformatted, extracted.',
+    title: "语义差异",
+    description: "标注每处变更的实际类型：移动、重命名、重新格式化或提取。",
   },
   callFlow: {
-    description: 'Diffs for function call stacks across git commits. 22 languages supported (AST-based, built using Tree-sitter).',
-    note: 'Call flow is syntactic. It does not use type resolution or runtime traces, so treat it as navigation context—not proof that a path executes.',
+    description: "显示不同 Git 提交之间的函数调用栈差异。支持 22 种语言（基于 AST，使用 Tree-sitter 构建）。",
+    note: "调用流程基于语法分析，不使用类型解析或运行时跟踪，因此仅供导航参考，不能证明某条路径实际会执行。",
   },
   packages: {
-    description: 'Added, removed and changed dependencies above package.json and lockfile diffs.',
+    description: "在 package.json 和锁文件的差异上方显示新增、移除和变更的依赖项。",
   },
-  files: { title: 'Files and defaults' },
+  files: { title: "文件与默认设置" },
 } as const;
 
 export const DISPLAY_WORDS = {
-  layout: 'Split or Unified',
+  layout: "并排或统一",
   layoutOptions: [
-    { value: 'split' as const, label: 'Split' },
-    { value: 'unified' as const, label: 'Unified' },
+    { value: 'split' as const, label: "并排视图" },
+    { value: 'unified' as const, label: "合并视图" },
   ],
   wrap: DIFF_DISPLAY_LABELS.wrap,
   lineNumbers: DIFF_DISPLAY_LABELS.lineNumbers,
@@ -56,20 +56,20 @@ export const DISPLAY_WORDS = {
 } as const;
 
 export const FONT_WORDS = {
-  label: 'Code Font',
-  description: 'Font family for diff code lines',
-  previewText: 'Preview: const x = fn(42);',
-  customAriaLabel: 'Custom code font name',
-  customPlaceholder: 'Font name as installed, e.g. Iosevka',
-  notFoundText: 'Not found — diffs will fall back to monospace',
-  sizeLabel: 'Code Font Size',
-  sizeDescription: 'Font size for diff code lines',
-  sizeAuto: 'Auto',
-  sizeReset: 'Reset',
+  label: "代码字体",
+  description: "差异视图中代码行使用的字体系列",
+  previewText: "预览：const x = fn(42);",
+  customAriaLabel: "自定义代码字体名称",
+  customPlaceholder: "已安装的字体名称，例如 Iosevka",
+  notFoundText: "未找到字体，差异视图将改用等宽字体",
+  sizeLabel: "代码字号",
+  sizeDescription: "差异视图中代码行的字号",
+  sizeAuto: "自动",
+  sizeReset: "重置",
 } as const;
 
 export const DIFF_FONT_OPTIONS = [
-  { value: '', label: 'Theme Default' },
+  { value: '', label: "主题默认" },
   { value: 'Fira Code', label: 'Fira Code' },
   { value: 'Hack', label: 'Hack' },
   { value: 'IBM Plex Mono', label: 'IBM Plex Mono' },
@@ -82,9 +82,9 @@ export const DIFF_FONT_OPTIONS = [
 ];
 
 export const HOVER_WORDS = {
-  label: 'Hover cards',
-  description: `Rest the pointer on a symbol in a diff to see where it is defined and who references it. Needs ripgrep and a local checkout; nothing appears when the search comes back empty. ${modKeyWord}+click still opens the References panel either way.`,
-  delay: 'How long the pointer rests before a card is requested',
+  label: "悬停卡片",
+  description: `将指针悬停在差异中的符号上，即可查看其定义位置和引用来源。需要安装 ripgrep 并在本地检出仓库；搜索无结果时不显示卡片。无论是否有结果，${modKeyWord}+单击仍可打开“引用”面板。`,
+  delay: "指针悬停多久后请求显示卡片",
 } as const;
 
 /**
@@ -93,124 +93,124 @@ export const HOVER_WORDS = {
  * the reader actually has.
  */
 export const TOKEN_HOVER_TRIGGER_OPTIONS = [
-  { value: 'hover' as const, label: 'On hover' },
-  { value: 'modifier' as const, label: `Hold ${modKeyWord}` },
-  { value: 'off' as const, label: 'Off' },
+  { value: 'hover' as const, label: "悬停即显示" },
+  { value: 'modifier' as const, label: `按住 ${modKeyWord}` },
+  { value: 'off' as const, label: "关闭" },
 ];
 /** SegmentedControl keys on strings, so the ms values ride as their digits. */
 export type TokenHoverDelayOption = '150' | '300' | '700';
 export const TOKEN_HOVER_DELAY_OPTIONS = [
-  { value: '150' as const, label: 'Fast' },
-  { value: '300' as const, label: 'Default' },
-  { value: '700' as const, label: 'Relaxed' },
+  { value: '150' as const, label: "快速" },
+  { value: '300' as const, label: "默认" },
+  { value: '700' as const, label: "稍后显示" },
 ];
 
 export const SEMANTIC_WORDS = {
-  master: 'Semantic changes',
-  masterDescription: 'Organize added, changed, moved, and removed functions, classes, and other named code. Enabled by default.',
+  master: "语义变更",
+  masterDescription: "按新增、修改、移动和删除分类整理函数、类及其他具名代码。默认启用。",
   moved: DIFF_DISPLAY_LABELS.moved,
-  movedDescription: 'Draw moved, renamed, reformatted, extracted and inlined code as what it is.',
+  movedDescription: "按实际操作类型展示移动、重命名、重新格式化、提取和内联的代码。",
   /** Under Show moved & renamed code and Power Up while the master switch is off: they stay, greyed. */
-  offWhileMasterOff: 'Off while Semantic changes is off.',
+  offWhileMasterOff: "“语义变更”关闭时，此项也会关闭。",
 } as const;
 
-export const CALL_FLOW_WORDS = { label: 'Call flow' } as const;
+export const CALL_FLOW_WORDS = { label: "调用流程" } as const;
 
 export const PACKAGE_WORDS = {
-  card: 'Package changes',
-  lookup: 'Look up packages on npm',
-  lookupDescription: 'License, release date and weekly downloads. Sends the names of changed public packages to registry.npmjs.org and api.npmjs.org.',
+  card: "包变更",
+  lookup: "在 npm 上查询包信息",
+  lookupDescription: "查询许可证、发布日期和每周下载量。会将发生变更的公开包的名称发送至 registry.npmjs.org 和 api.npmjs.org。",
   lookupEnvOff: 'Off: PLANNOTATOR_PACKAGE_LOOKUP=0.',
 } as const;
 
 export const FILES_WORDS = {
-  autoViewed: 'Auto-mark viewed',
-  autoViewedDescription: 'Mark a file viewed when you scroll past it or move on to another file. Files you un-view stay un-viewed, and files that change on refresh become un-viewed.',
+  autoViewed: "自动标为已看",
+  autoViewedDescription: "滚动浏览完文件或切换到其他文件时，自动将该文件标为已看。手动取消已看标记的文件将保持未看状态，刷新后有变更的文件也会变为未看。",
   git: 'Git',
   jj: 'Jujutsu',
-  grouping: 'Default file grouping',
-  groupingDescription: "How the file tree groups a code review's files when it opens",
-  groupingUnavailable: "Grouping by git status isn't available in this repository (its base branch couldn't be resolved), so reviews here open grouped by kind. The preference still applies in repositories where it works.",
+  grouping: "默认文件分组",
+  groupingDescription: "打开代码审阅时，文件树对文件的分组方式",
+  groupingUnavailable: "此仓库无法按 Git 状态分组（无法确定其基准分支），因此打开审阅时会按类型分组。此偏好设置在支持按 Git 状态分组的仓库中仍然有效。",
   groupingOptions: [
-    { value: 'sections' as const, label: 'By git status' },
-    { value: 'tree' as const, label: 'By kind' },
+    { value: 'sections' as const, label: "按 Git 状态" },
+    { value: 'tree' as const, label: "按类型" },
   ],
-  diffView: 'Default diff view',
-  diffViewDescription: 'Which changes to show when you open a code review',
-  jjDiffViewDescription: 'Which changes to show when you open a review in a Jujutsu repository',
-  gitDiffViewAria: 'Default diff view (Git)',
-  jjDiffViewAria: 'Default diff view (Jujutsu)',
+  diffView: "默认差异视图",
+  diffViewDescription: "打开代码审阅时显示哪些变更",
+  jjDiffViewDescription: "在 Jujutsu 仓库中打开审阅时显示哪些变更",
+  gitDiffViewAria: "默认差异视图（Git）",
+  jjDiffViewAria: "默认差异视图（Jujutsu）",
 } as const;
 
 export const DEFAULT_DIFF_TYPE_OPTIONS = [
   // "All Changes" belongs to since-base (the flagship composite); uncommitted
   // reverts to its plain name so the two stay distinguishable side by side.
-  { value: 'since-base' as const, label: 'All Changes (Recommended)', description: "Everything since your branch split from main — committed, uncommitted, and untracked" },
-  { value: 'local-vs-remote' as const, label: 'Local vs Remote Branch', description: "Your local branch and working tree compared with its last-fetched remote-tracking branch" },
-  { value: 'uncommitted' as const, label: 'Uncommitted', description: "Everything you've changed since your last commit" },
-  { value: 'unstaged' as const, label: 'Unstaged', description: "Only changes you haven't staged yet" },
-  { value: 'staged' as const, label: 'Staged', description: "Only changes you've staged for commit" },
-  { value: 'merge-base' as const, label: 'Committed changes (PR view)', description: "Everything you've committed on this branch" },
-  { value: 'all' as const, label: 'All Files (HEAD)', description: "Every tracked file at HEAD, shown as additions" },
+  { value: 'since-base' as const, label: "所有变更（推荐）", description: "当前分支从 main 分出以来的所有变更，包括已提交、未提交和未跟踪的内容" },
+  { value: 'local-vs-remote' as const, label: "本地与远程分支对比", description: "将本地分支和工作树与上次获取的远程跟踪分支进行对比" },
+  { value: 'uncommitted' as const, label: "未提交", description: "自上次提交以来的所有变更" },
+  { value: 'unstaged' as const, label: "未暂存", description: "仅显示尚未暂存的变更" },
+  { value: 'staged' as const, label: "已暂存", description: "仅显示已暂存待提交的变更" },
+  { value: 'merge-base' as const, label: "已提交的变更（PR 视图）", description: "在此分支上已提交的所有变更" },
+  { value: 'all' as const, label: "所有文件（HEAD）", description: "将 HEAD 中所有已跟踪的文件显示为新增内容" },
 ];
 // Labels match the jj diff picker (getJjContext in packages/shared/jj-core.ts).
 export const JJ_DEFAULT_DIFF_TYPE_OPTIONS = [
-  { value: 'jj-current', label: 'Current change', description: 'Only the working-copy change (@)' },
-  { value: 'jj-last', label: 'Last change', description: 'The change just before the working copy (@-)' },
-  { value: 'jj-line', label: 'Line of work', description: 'Every change on your line of work since it left trunk' },
-  { value: 'jj-evolog', label: 'Evolution diff', description: 'How the current change has evolved' },
-  { value: 'jj-all', label: 'Every file', description: 'Every file at the working copy, shown as additions' },
+  { value: 'jj-current', label: "当前变更", description: "仅显示工作副本变更（@）" },
+  { value: 'jj-last', label: "最近一次变更", description: "工作副本的上一个变更（@-）" },
+  { value: 'jj-line', label: "工作脉络", description: "当前开发线从 trunk 分出以来的所有变更" },
+  { value: 'jj-evolog', label: "演变差异", description: "当前变更的演变过程" },
+  { value: 'jj-all', label: "所有文件", description: "将工作副本中的所有文件显示为新增内容" },
 ] as const;
 
 // --- Power Up ---------------------------------------------------------------
 
-export const POWER_UP_PROVIDER_NAMES = { jev: 'Jev', clef: 'Clef', openai: 'OpenAI Decisions', custom: 'Custom' } as const;
+export const POWER_UP_PROVIDER_NAMES = { jev: 'Jev', clef: 'Clef', openai: 'OpenAI Decisions', custom: "自定义" } as const;
 export type PowerUpProvider = keyof typeof POWER_UP_PROVIDER_NAMES;
 export type PowerUpFailure = 'missing' | 'invalidUrl' | 'refused' | 'noCredit' | 'noAnswer';
 
 export const PROVIDER_SETTINGS = {
-  jev: { title: 'Jev key', credential: 'a Jev key', label: 'TypeSafe API key', hint: 'Paste the key from your TypeSafe account', modelHint: 'Jev runs on your TypeSafe account.' },
-  clef: { title: 'Workers AI', credential: 'a Clef token', label: 'Workers AI token', hint: 'Your Cloudflare account ID and a Workers AI token', modelHint: 'Clef runs on your Cloudflare account.' },
-  openai: { title: 'OpenAI key', credential: 'an OpenAI API key', label: 'OpenAI API key', hint: 'Paste an OpenAI project API key', modelHint: 'OpenAI Decisions runs on your OpenAI API project.' },
-  custom: { title: 'Custom endpoint', credential: 'a custom endpoint key', label: 'Custom API key', hint: 'Endpoint URL, optional model, auth header, and API key', modelHint: 'Your own server, if it speaks the same API as Jev.' },
+  jev: { title: "Jev 密钥", credential: "一个 Jev 密钥", label: "TypeSafe API 密钥", hint: "粘贴 TypeSafe 账户中的密钥", modelHint: "Jev 使用你的 TypeSafe 账户运行。" },
+  clef: { title: 'Workers AI', credential: "一个 Clef 令牌", label: "Workers AI 令牌", hint: "你的 Cloudflare 账户 ID 和 Workers AI 令牌", modelHint: "Clef 使用你的 Cloudflare 账户运行。" },
+  openai: { title: "OpenAI 密钥", credential: "一个 OpenAI API 密钥", label: "OpenAI API 密钥", hint: "粘贴 OpenAI 项目的 API 密钥", modelHint: "OpenAI Decisions 使用你的 OpenAI API 项目运行。" },
+  custom: { title: "自定义端点", credential: "一个自定义端点密钥", label: "自定义 API 密钥", hint: "端点 URL、可选模型、身份验证请求头和 API 密钥", modelHint: "可使用你自己的服务器，前提是它兼容 Jev 的 API。" },
 } satisfies Record<PowerUpProvider, { title: string; credential: string; label: string; hint: string; modelHint: string }>;
 
 export const POWER_UP_WORDS = {
-  label: 'Power Up',
+  label: "增强功能",
   model: 'Model',
-  motion: 'Motion',
-  motionDescription: "Stream moves the bands slowly. It is experimental: it costs some smoothness while you scroll. Both follow your system's reduce-motion setting.",
+  motion: "动效",
+  motionDescription: "“流动”会让条带缓慢移动。这是一项实验性功能，会略微降低滚动流畅度。两种模式都会遵循系统的“减少动态效果”设置。",
   motionOptions: [
-    { value: 'still' as const, label: 'Still' },
-    { value: 'stream' as const, label: 'Stream' },
+    { value: 'still' as const, label: "静止" },
+    { value: 'stream' as const, label: "流动" },
   ],
-  unavailable: 'This review host cannot keep a key.',
-  envModel: (summary: string) => `${summary} · configured via environment`,
-  envKey: 'Provided by PLANNOTATOR_OPINION_API_KEY',
-  apiKey: 'API key',
-  accountIdCaption: 'Account ID',
-  accountIdLabel: 'Cloudflare account ID',
-  tokenCaption: 'Token',
-  endpointCaption: 'Endpoint URL',
-  endpointLabel: 'Custom endpoint URL',
+  unavailable: "此审阅主机无法保存密钥。",
+  envModel: (summary: string) => `${summary} · 通过环境变量配置`,
+  envKey: "由 PLANNOTATOR_OPINION_API_KEY 提供",
+  apiKey: "API 密钥",
+  accountIdCaption: "账户 ID",
+  accountIdLabel: "Cloudflare 账户 ID",
+  tokenCaption: "令牌",
+  endpointCaption: "端点 URL",
+  endpointLabel: "自定义端点 URL",
   modelCaption: 'Model (optional)',
-  modelLabel: 'Custom model',
-  authCaption: 'Auth',
-  authLabel: 'Auth header',
+  modelLabel: "自定义模型",
+  authCaption: "身份验证",
+  authLabel: "身份验证请求头",
   authOptions: [
     { value: 'bearer' as const, label: 'Bearer' },
     { value: 'api-key' as const, label: 'Api-Key' },
   ],
-  remove: 'Remove',
-  checking: 'Checking…',
-  saved: 'Saved',
-  checkAndSave: 'Check and save',
-  keptHere: 'Kept on this computer',
-  addAccountId: 'Add your account ID',
-  addToken: 'Add your token',
-  addApiKey: 'Add your API key',
-  addEndpoint: 'Add an endpoint URL',
-  invalidUrl: 'Enter an http or https endpoint URL',
+  remove: "移除",
+  checking: "正在检查…",
+  saved: "已保存",
+  checkAndSave: "检查并保存",
+  keptHere: "保存在此计算机上",
+  addAccountId: "添加账户 ID",
+  addToken: "添加令牌",
+  addApiKey: "添加 API 密钥",
+  addEndpoint: "添加端点 URL",
+  invalidUrl: "请输入 http 或 https 端点 URL",
 } as const;
 
 /** Jev and Custom speak the systemone contract, so only they go to an endpoint the person chose. */
@@ -224,38 +224,38 @@ export function targetName(provider: PowerUpProvider, endpoint: string | null): 
 }
 
 function footerTarget(provider: PowerUpProvider, endpoint: string | null): string {
-  if (provider === 'custom' && !endpoint) return 'your custom endpoint';
+  if (provider === 'custom' && !endpoint) return "你的自定义端点";
   return targetName(provider, endpoint);
 }
 
 export function powerUpFooter(provider: PowerUpProvider, endpoint: string | null): string {
-  return `Your key, your account; code is sent to ${footerTarget(provider, endpoint)}. Only the functions the engine asks about are sent, never the rest of the repository.`;
+  return `使用你自己的密钥和账户，代码将发送至${footerTarget(provider, endpoint)}。仅发送引擎需要询问的函数，绝不会发送仓库中的其他代码。`;
 }
 
 export function powerUpDescription(configured: boolean): string {
   const suffix = configured
-    ? 'When it is on, every semantic diff gets that second look.'
-    : 'Add a key below to turn it on.';
-  return `A model takes a second look at changes the engine could not label on its own. ${suffix}`;
+    ? "启用后，模型会复核每一次语义差异。"
+    : "在下方添加密钥即可启用。";
+  return `模型会复核引擎无法自行归类的变更。${suffix}`;
 }
 
 export function addKeyHint(provider: PowerUpProvider, endpoint: string | null): string {
   if (!takesEndpoint(provider) || !endpoint) return PROVIDER_SETTINGS[provider].hint;
-  return provider === 'custom' ? `Key and auth for ${endpoint}` : `Paste the key for ${endpoint}`;
+  return provider === 'custom' ? `${endpoint} 的密钥和身份验证信息` : `粘贴 ${endpoint} 的密钥`;
 }
 
 export function missingKeyText(provider: PowerUpProvider, endpoint: string | null): string {
   if (provider === 'custom' || (provider === 'jev' && endpoint)) return POWER_UP_WORDS.addApiKey;
-  return `Add your ${PROVIDER_SETTINGS[provider].label}`;
+  return `添加你的${PROVIDER_SETTINGS[provider].label}`;
 }
 
 export function failureText(provider: PowerUpProvider, failure: PowerUpFailure, endpoint: string | null): string {
   const name = targetName(provider, endpoint);
   if (failure === 'missing') return missingKeyText(provider, endpoint);
   if (failure === 'invalidUrl') return POWER_UP_WORDS.invalidUrl;
-  if (failure === 'refused') return `${name} refused this ${provider === 'clef' ? 'token' : 'key'}`;
-  if (failure === 'noCredit') return `No credit left on this ${name} account`;
-  return `${name} did not answer. Try again in a moment.`;
+  if (failure === 'refused') return `${name} 拒绝了此${provider === 'clef' ? 'token' : 'key'}`;
+  if (failure === 'noCredit') return `此 ${name} 账户的额度已用完`;
+  return `${name} 未响应，请稍后重试。`;
 }
 
 export function customTargetSummary(endpoint: string | null, model: string | null): string | null {
@@ -265,7 +265,7 @@ export function customTargetSummary(endpoint: string | null, model: string | nul
 }
 
 export function nextKeyLabel(provider: PowerUpProvider, endpoint: string | null): string {
-  if (takesEndpoint(provider) && endpoint) return `a key for ${endpoint}`;
+  if (takesEndpoint(provider) && endpoint) return `${endpoint} 的密钥`;
   return PROVIDER_SETTINGS[provider].credential;
 }
 
@@ -276,11 +276,11 @@ export function providerDefaultHint(provider: PowerUpProvider, endpoint: string 
 }
 
 export function keepsPoweringUp(active: string, provider: PowerUpProvider, endpoint: string | null): string {
-  return `${active} keeps powering up until ${nextKeyLabel(provider, endpoint)} works.`;
+  return `在${nextKeyLabel(provider, endpoint)}可用之前，继续使用 ${active} 提供增强功能。`;
 }
 
 export function keyWorks(ms: number): string {
-  return `✓ Key works · ${ms} ms`;
+  return `✓ 密钥可用 · ${ms} 毫秒`;
 }
 
 export function saveButtonLabel(checking: boolean, saved: boolean, complete: boolean): string {

@@ -96,7 +96,7 @@ export const OpenTableButton: React.FC<{ onOpen: () => void }> = ({ onOpen }) =>
   <button
     type="button"
     onClick={onOpen}
-    aria-label="Open table"
+    aria-label={"打开表格"}
     data-label="Open table"
     data-table-open=""
     className="relative mt-1.5 inline-flex h-7 select-none items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium text-muted-foreground transition-colors before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] after:content-[attr(data-label)] hover:bg-muted hover:text-foreground"

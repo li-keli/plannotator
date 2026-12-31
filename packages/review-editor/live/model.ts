@@ -51,11 +51,11 @@ const HOST_NAMES: Record<string, string> = {
 };
 
 export function hostName(host: string | null | undefined): string {
-  return (host && HOST_NAMES[host]) || 'Agent';
+  return (host && HOST_NAMES[host]) || "智能体";
 }
 
 export function authorName(message: LiveMessage): string {
-  if (isPersonAuthor(message.author)) return 'You';
+  if (isPersonAuthor(message.author)) return "你";
   const author = message.author as { host?: string | null; name?: string | null };
   return author.name || hostName(author.host);
 }
@@ -124,10 +124,10 @@ export function deliveryWord(message: LiveMessage, messages: readonly LiveMessag
     ? messages.find((m) => m.review_batch?.id === message.review_batch!.id && m.review_batch.lead) ?? message
     : message;
   const later = messages.some((m) => m.author.kind === 'agent' && m.created_at >= message.created_at && (m.reply_to === message.id || m.reply_to === lead.id));
-  if (later) return 'Read';
+  if (later) return "阅读";
   const tagsDelivered = (lead.tags ?? []).length > 0 && (lead.tags ?? []).every((tag) => !!tag.delivery);
-  if (lead.delivery || tagsDelivered) return 'Delivered';
-  return 'Queued';
+  if (lead.delivery || tagsDelivered) return "已送达";
+  return "已排队";
 }
 
 export function openThreadIds(placed: readonly PlacedThread[], fileOrder: readonly string[]): string[] {
@@ -146,8 +146,8 @@ export function stepThread(order: readonly string[], current: string | null, dir
 }
 
 export function threadLines(now: ReviewThreadNow): string {
-  if (now.line_start === 0) return 'whole file';
-  return now.line_start === now.line_end ? `line ${now.line_start}` : `lines ${now.line_start}–${now.line_end}`;
+  if (now.line_start === 0) return "整个文件";
+  return now.line_start === now.line_end ? `第 ${now.line_start} 行` : `第 ${now.line_start}–${now.line_end} 行`;
 }
 
 export function unsentComments<C extends CommentLike & { text?: string }>(comments: readonly C[], placed: readonly PlacedThread[]): C[] {

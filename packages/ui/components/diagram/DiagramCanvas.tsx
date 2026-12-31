@@ -115,11 +115,11 @@ export type DiagramEscapeOutcome = 'consumed' | 'pass';
  * scrolling page: a vertical wheel is the page's and scrolls past the diagram, a horizontal swipe pans it. */
 export type DiagramWheelZoom = 'always' | 'modifier';
 
-const CANVAS_LABEL_PREFIX = 'Diagram canvas. Drag or arrow keys to pan, ';
-const CANVAS_LABEL_SUFFIX = ' 0 to fit, click a part to comment.';
+const CANVAS_LABEL_PREFIX = "图表画布。拖动或使用方向键平移， ";
+const CANVAS_LABEL_SUFFIX = " 按 0 适应画布，点击图表中的某个部分即可评论。";
 const CANVAS_LABEL: Record<DiagramWheelZoom, string> = {
-  always: `${CANVAS_LABEL_PREFIX}pinch or plus and minus to zoom,${CANVAS_LABEL_SUFFIX}`,
-  modifier: `${CANVAS_LABEL_PREFIX}plus and minus or pinch to zoom,${CANVAS_LABEL_SUFFIX}`,
+  always: `${CANVAS_LABEL_PREFIX}双指捏合或使用加减键缩放，${CANVAS_LABEL_SUFFIX}`,
+  modifier: `${CANVAS_LABEL_PREFIX}使用加减键或双指捏合缩放，${CANVAS_LABEL_SUFFIX}`,
 };
 
 export function DiagramCanvas({
@@ -649,20 +649,20 @@ export function DiagramCanvas({
         data-diagram-zoom-strip=""
         className="absolute bottom-3 right-3 z-10 flex items-center gap-0.5 rounded-md border border-border bg-card/85 p-0.5 backdrop-blur max-md:bottom-4 max-md:left-4 max-md:right-auto"
         role="group"
-        aria-label="Zoom"
+        aria-label={"缩放"}
       >
         <Button
           type="button"
           variant="ghost"
           size="icon"
           className="size-7"
-          aria-label="Zoom out"
-          title="Zoom out (-)"
+          aria-label={"缩小"}
+          title={"缩小 (-)"}
           onClick={() => zoomStep(1 / ZOOM_STEP)}
         >
           <Minus aria-hidden="true" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" className={showZoomPercent ? "h-7 w-auto gap-1 px-1.5" : "size-7"} aria-label="Fit diagram" title="Fit (0)" onClick={fit}>
+        <Button type="button" variant="ghost" size="icon" className={showZoomPercent ? "h-7 w-auto gap-1 px-1.5" : "size-7"} aria-label={"使图表适应画布"} title={"适应画布 (0)"} onClick={fit}>
           <Maximize2 aria-hidden="true" />
           {/* One text node (`${n}%`), which the camera rewrites in place. */}
           {showZoomPercent && <span ref={percentRef} className="font-mono text-xs">{`${Math.round(scale * 100)}%`}</span>}
@@ -672,8 +672,8 @@ export function DiagramCanvas({
           variant="ghost"
           size="icon"
           className="size-7"
-          aria-label="Zoom in"
-          title="Zoom in (+)"
+          aria-label={"放大"}
+          title={"放大 (+)"}
           onClick={() => zoomStep(ZOOM_STEP)}
         >
           <Plus aria-hidden="true" />

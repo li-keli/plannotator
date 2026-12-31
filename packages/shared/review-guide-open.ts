@@ -22,7 +22,7 @@ export const REVIEW_GUIDE_QUERY = "guide";
 /** A `--guide` id that is not a guide saved for this review: a startup failure, one line. */
 export class ReviewGuideError extends Error {
   constructor(id: string) {
-    super(`No saved guide with id ${id} for this review. --guide takes the id \`plannotator guide import\` printed; run \`plannotator guide list\`.`);
+    super(`此审阅中没有 ID 为 ${id} 的已保存导读。--guide 需要使用 \`plannotator guide import\` 输出的 ID；请运行 \`plannotator guide list\`。`);
     this.name = "ReviewGuideError";
   }
 }

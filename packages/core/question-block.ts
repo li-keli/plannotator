@@ -2784,7 +2784,7 @@ export const formatQuestionAnswerText = (answer: QuestionAnswer): string => {
   if (answer.text?.trim()) parts.push(oneLine(answer.text));
   let out = parts.length ? `Answer: ${parts.join('; ')}` : answer.skipped ? 'Skipped' : '';
   if (answer.note?.trim()) out = out ? `${out} — note: ${oneLine(answer.note)}` : `Note: ${oneLine(answer.note)}`;
-  return out || 'No answer';
+  return out || "未回答";
 };
 
 /**
@@ -2796,7 +2796,7 @@ export const formatQuestionAnswerLines = (
   answer: QuestionAnswer,
   opts: { recommended?: boolean; settledLabels?: readonly string[] } = {},
 ): string => {
-  const rec = opts.recommended ? ' (your recommendation)' : '';
+  const rec = opts.recommended ? " （你的建议）" : '';
   let out = '';
   // A settled question the reviewer only added a note to: the settled
   // choice stands as the answer, printed with the note.
@@ -2804,8 +2804,10 @@ export const formatQuestionAnswerLines = (
   if (settled.length > 0 && !isQuestionAnswered(answer) && !answer.skipped) {
     const labels = settled.map(oneLine);
     out += labels.length > 1
-      ? `Answer (already settled in the document):\n${labels.map((l) => `- ${l}\n`).join('')}`
-      : `Answer: ${labels[0]} (already settled in the document)\n`;
+      ? `回答（已在文档中确定）：
+${labels.map((l) => `- ${l}\n`).join('')}`
+      : `回答：${labels[0]}（已在文档中确定）
+`;
   }
   const picks = [...answer.selected.map(oneLine)];
   // A multi-line Other answer keeps its line breaks, quoted under `Other:`
@@ -2824,7 +2826,7 @@ export const formatQuestionAnswerLines = (
   } else if (picks.length === 1) {
     out += `Answer: ${picks[0]}${rec}\n`;
   } else if (answer.skipped) {
-    out += answer.by_reply ? 'Skipped by the person\n' : 'Skipped\n';
+    out += answer.by_reply ? "用户已跳过\n" : 'Skipped\n';
   }
   const note = answer.note?.trim();
   if (note) {
@@ -2876,7 +2878,7 @@ export const questionExportItems = (indexed: ReadonlyArray<IndexedQuestion>): Qu
     ...(questionChoicesNeedCanonicalLabels(question.choices) ? { choices: question.choices.map(({ label, aliases }) => ({ label, ...(aliases ? { aliases } : {}) })) } : {}),
   }));
 
-export const QUESTION_ANSWERS_HEADING = 'Answers to your questions';
+export const QUESTION_ANSWERS_HEADING = "对你所提问题的回答";
 
 /**
  * The "Answers to your questions" export section. Empty string when there is
@@ -2919,9 +2921,9 @@ export const formatQuestionAnswersSection = (
   }).length;
 
   let out = `${h} ${QUESTION_ANSWERS_HEADING}\n\n`;
-  out += `${answered} of ${open.length} question${open.length === 1 ? '' : 's'} answered.`;
+  out += `已回答 ${answered}/${open.length} 个问题。`;
   if (settledUntouched > 0) {
-    out += ` ${settledUntouched} already settled in the document ${settledUntouched === 1 ? 'was' : 'were'} left as is.`;
+    out += ` ${settledUntouched} 个已在文档中确定，${settledUntouched === 1 ? 'was' : 'were'} 个保持原样。`;
   }
   out += '\n\n';
 
@@ -2934,7 +2936,7 @@ export const formatQuestionAnswersSection = (
       continue;
     }
     matched.add(q.key);
-    const where = q.line ? ` (line ${q.line})` : '';
+    const where = q.line ? ` （第 ${q.line} 行）` : '';
     out += `${sub} Q${q.number}. ${oneLine(q.prompt)}${where}\n`;
     out += formatQuestionAnswerLines(a, {
       recommended: isQuestionAnswered(a) && isRecommendedQuestionAnswer(a, q.recommendedLabels, q.suggestedText, {
@@ -2948,7 +2950,8 @@ export const formatQuestionAnswersSection = (
   }
   for (const a of byKey.values()) {
     if (matched.has(a.key)) continue;
-    out += `${sub} ${oneLine(a.prompt)} (this question is no longer in the document)\n`;
+    out += `${sub} ${oneLine(a.prompt)}（文档中已无此问题）
+`;
     out += formatQuestionAnswerLines(a);
     out += '\n';
   }

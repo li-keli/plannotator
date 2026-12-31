@@ -14,7 +14,7 @@ export function useReferencesTab(onClose: () => void): { tab: ReviewSidebarExtra
       api: { id: REFERENCES_TAB_ID, close: () => { setShown(false); onClose(); } },
       params: {},
     } as unknown as IDockviewPanelProps;
-    return { id: REFERENCES_TAB_ID, label: 'References', render: () => <ReviewCodeNavPanel {...props} /> };
+    return { id: REFERENCES_TAB_ID, label: "引用", render: () => <ReviewCodeNavPanel {...props} /> };
   }, [shown, onClose]);
   const show = useCallback(() => setShown(true), []);
   const hide = useCallback(() => setShown(false), []);

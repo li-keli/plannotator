@@ -8,17 +8,17 @@ export type FileStatusGroup = 'committed' | 'staged' | 'unstaged' | 'untracked';
 export const FILE_STATUS_GROUPS: readonly FileStatusGroup[] = ['committed', 'staged', 'unstaged', 'untracked'];
 
 export const FILE_STATUS_LABELS: Record<FileStatusGroup, string> = {
-  committed: 'Committed',
-  staged: 'Staged',
-  unstaged: 'Unstaged',
-  untracked: 'Untracked',
+  committed: "已提交",
+  staged: "已暂存",
+  unstaged: "未暂存",
+  untracked: "未跟踪",
 };
 
 export const FILE_STATUS_COVERS: Record<FileStatusGroup, string> = {
-  committed: 'Committed on this branch since the base, with nothing left to commit',
-  staged: 'Changes added with git add, ready to commit',
-  unstaged: 'Changes in the working tree that are not staged',
-  untracked: 'New files git does not track yet',
+  committed: "自基准版本以来已在此分支上提交，无待提交的变更",
+  staged: "已通过 git add 暂存、可供提交的变更",
+  unstaged: "工作树中尚未暂存的变更",
+  untracked: "Git 尚未跟踪的新文件",
 };
 
 export interface FileStatusBlock {

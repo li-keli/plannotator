@@ -76,7 +76,7 @@ function validateImagePath(rawPath: string, cwd?: string): {
 		return {
 			valid: false,
 			resolved,
-			error: "Path does not point to a supported image file",
+			error: "路径未指向支持的图片文件",
 		};
 	}
 
@@ -93,7 +93,7 @@ function validateUploadExtension(fileName: string): {
 		return {
 			valid: false,
 			ext,
-			error: `File extension ".${ext}" is not a supported image type`,
+			error: `不支持扩展名为 ".${ext}" 的图片`,
 		};
 	}
 
@@ -105,10 +105,10 @@ function validateUploadExtension(fileName: string): {
  * `handleAnnotateMedia`): the same answer, its byte span streamed from disk.
  */
 export function handleAnnotateMediaRequest(req: IncomingMessage, res: Res, url: URL, servedDocuments: ReadonlySet<string>): void {
-	if (!isSameOriginRequest(req)) return send(res, "Access denied", 403);
+	if (!isSameOriginRequest(req)) return send(res, "访问被拒绝", 403);
 	const range = typeof req.headers.range === "string" ? req.headers.range : null;
 	const answer = annotateMediaAnswer(url.searchParams.get("path"), url.searchParams.get("base"), servedDocuments, range);
-	if (!("headers" in answer)) return send(res, "Video unavailable", answer.status);
+	if (!("headers" in answer)) return send(res, "视频不可用", answer.status);
 	res.writeHead(answer.status, answer.headers);
 	if (!("path" in answer) || answer.end < answer.start) {
 		res.end();
@@ -126,7 +126,7 @@ const TEXT_HEADERS = localImageResponseHeaders("text/plain; charset=utf-8");
 export function handleImageRequest(res: Res, url: URL, cwd?: string): void {
 	const imagePath = url.searchParams.get("path");
 	if (!imagePath) {
-		send(res, "Missing path parameter", 400, TEXT_HEADERS);
+		send(res, "缺少 path 参数", 400, TEXT_HEADERS);
 		return;
 	}
 
@@ -161,11 +161,11 @@ export function handleImageRequest(res: Res, url: URL, cwd?: string): void {
 
 	const validation = validateImagePath(imagePath, cwd);
 	if (!validation.valid) {
-		send(res, validation.error || "Invalid image path", 403, TEXT_HEADERS);
+		send(res, validation.error || "图片路径无效", 403, TEXT_HEADERS);
 		return;
 	}
 
-	send(res, "File not found", 404, TEXT_HEADERS);
+	send(res, "未找到文件", 404, TEXT_HEADERS);
 }
 
 export async function handleUploadRequest(
@@ -182,7 +182,7 @@ export async function handleUploadRequest(
 			!("arrayBuffer" in file) ||
 			!("name" in file)
 		) {
-			json(res, { error: "No file provided" }, 400);
+			json(res, { error: "未提供文件" }, 400);
 			return;
 		}
 
@@ -199,7 +199,7 @@ export async function handleUploadRequest(
 		writeFileSync(tempPath, bytes);
 		json(res, { path: tempPath, originalName: upload.name });
 	} catch (err) {
-		const message = err instanceof Error ? err.message : "Upload failed";
+		const message = err instanceof Error ? err.message : "上传失败";
 		json(res, { error: message }, 500);
 	}
 }
@@ -228,8 +228,8 @@ export function handleDraftRequest(
 				json(res, { ok: true });
 			})
 			.catch((err: unknown) => {
-				const message = err instanceof Error ? err.message : "Failed to save draft";
-				console.error(`[draft] save failed: ${message}`);
+				const message = err instanceof Error ? err.message : "保存草稿失败";
+				console.error(`[草稿] 保存失败：${message}`);
 				json(res, { error: message }, 500);
 			});
 	} else if (req.method === "DELETE") {
@@ -264,14 +264,14 @@ export function handleReviewDraftRequest(
 				// Target-backed drafts report stale saves; unsupported surfaces
 				// retain the historical always-ok response.
 				if (!saved && keys.targetKey) {
-					json(res, { ok: false, error: "stale draft generation", ...drafts.state(keys) }, 409);
+					json(res, { ok: false, error: "草稿版本已过期", ...drafts.state(keys) }, 409);
 					return;
 				}
 				json(res, { ok: true });
 			})
 			.catch((err: unknown) => {
-				const message = err instanceof Error ? err.message : "Failed to save draft";
-				console.error(`[draft] save failed: ${message}`);
+				const message = err instanceof Error ? err.message : "保存草稿失败";
+				console.error(`[草稿] 保存失败：${message}`);
 				json(res, { error: message }, 500);
 			});
 	} else if (req.method === "DELETE") {
@@ -364,7 +364,7 @@ export function handleReferenceSkillContentRequest(res: Res, url: URL): void {
 		const name = url.searchParams.get("name") ?? "";
 		const skill = readReferenceSkillContent(name);
 		if (!skill) {
-			json(res, { error: "Skill not found" }, 404);
+			json(res, { error: "未找到技能" }, 404);
 			return;
 		}
 		json(res, { skill });
@@ -372,7 +372,7 @@ export function handleReferenceSkillContentRequest(res: Res, url: URL): void {
 		console.error(
 			`[plannotator] Skill content failed: ${err instanceof Error ? err.message : String(err)}`,
 		);
-		json(res, { error: "Skill content failed" }, 500);
+		json(res, { error: "获取技能内容失败" }, 500);
 	}
 }
 
@@ -439,11 +439,11 @@ export async function handleSaveNotesRequest(
 		await Promise.allSettled(promises);
 		for (const [name, result] of Object.entries(results)) {
 			if (!result?.success && result)
-				console.error(`[${name}] Save failed: ${result.error}`);
+				console.error(`[${name}] 保存失败：${result.error}`);
 		}
 	} catch (err) {
-		console.error(`[Save Notes] Error:`, err);
-		json(res, { error: "Save failed" }, 500);
+		console.error(`[保存笔记] 错误：`, err);
+		json(res, { error: "保存失败" }, 500);
 		return;
 	}
 	json(res, { ok: true, results });

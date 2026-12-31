@@ -18,9 +18,9 @@ const KIND_PATHS: Record<FileKind, string> = {
 /** The label each kind goes by in headers and subheads. */
 export const FILE_KIND_LABELS: Record<FileKind, string> = {
   code: 'Code',
-  test: 'Tests',
-  docs: 'Docs',
-  generated: 'Generated',
+  test: "测试",
+  docs: "文档",
+  generated: "自动生成",
 };
 
 export const FileKindIcon: React.FC<{ kind: FileKind; size?: number; className?: string; title?: string }> = ({

@@ -145,7 +145,7 @@ export const DecisionNoteField: React.FC<DecisionNoteFieldProps> = ({
   onTextChange,
   onSubmit,
   onCancel,
-  placeholder = 'Add a note...',
+  placeholder = "添加备注...",
   disabled = false,
   autoFocus = true,
   enterSubmits = false,
@@ -594,7 +594,7 @@ export const DecisionControl: React.FC<DecisionControlProps> = ({
         disabled={busy}
         aria-haspopup="menu"
         aria-expanded={popover !== null}
-        aria-label="More decisions"
+        aria-label={"更多操作"}
         data-decision-caret="true"
         className={cn('rounded-l-none px-1.5', spec.primary.muted && 'bg-muted text-foreground [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/70')}
       >
@@ -690,7 +690,7 @@ export const DecisionControl: React.FC<DecisionControlProps> = ({
           title={confirmItem.confirm.title}
           message={confirmItem.confirm.message}
           confirmText={confirmItem.confirm.confirmText}
-          cancelText="Cancel"
+          cancelText={"取消"}
           variant="warning"
           showCancel
         />

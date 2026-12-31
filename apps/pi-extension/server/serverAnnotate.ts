@@ -153,7 +153,7 @@ export function parseOptionalApprovalBody(req: IncomingMessage): Promise<Record<
 			try {
 				const parsed = JSON.parse(data);
 				if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-					throw new Error("Expected a JSON object.");
+					throw new Error("应为 JSON 对象。");
 				}
 				resolve(parsed as Record<string, unknown>);
 			} catch (err) {
@@ -259,7 +259,7 @@ function createHtmlAssetRegistry(
 		const { token, root, assetPath, contentType, document, asDocument, maxBytes } = decision;
 		const resolved = resolvePath(root, assetPath);
 		if (!isWithinDirectory(resolved, root)) {
-			assetError(res, 403, "Access denied", asDocument, assetPath);
+			assetError(res, 403, "访问被拒绝", asDocument, assetPath);
 			return true;
 		}
 		// A folder session: the page's own directory as before, the rest of the
@@ -271,7 +271,7 @@ function createHtmlAssetRegistry(
 			(docDir && !folderSessionAssetAllowed(root, docDir, assetPath)) ||
 			(outside && htmlAssetPathRefused(root, assetPath, refusesOutsideRootHtmlAsset))
 		) {
-			assetError(res, 404, "Not found", asDocument, assetPath);
+			assetError(res, 404, "未找到", asDocument, assetPath);
 			return true;
 		}
 
@@ -279,11 +279,11 @@ function createHtmlAssetRegistry(
 			// A regular file by its real path: a FIFO or device would block the read (and the server).
 			const state = htmlAssetFileState(resolved, Math.min(maxBytes, MAX_HTML_ASSET_BYTES));
 			if (state === "missing" || state === "not-file") {
-				assetError(res, 404, "Not found", asDocument, assetPath);
+				assetError(res, 404, "未找到", asDocument, assetPath);
 				return true;
 			}
 			if (state === "too-large") {
-				assetError(res, 413, "Asset too large", asDocument, assetPath);
+				assetError(res, 413, "资源过大", asDocument, assetPath);
 				return true;
 			}
 			// A root outside the session's roots: only fonts are readable by script.
@@ -304,7 +304,7 @@ function createHtmlAssetRegistry(
 			);
 			res.end(readFileSync(resolved));
 		} catch {
-			assetError(res, 500, "Failed to read asset", asDocument, assetPath);
+			assetError(res, 500, "读取资源失败", asDocument, assetPath);
 		}
 		return true;
 	}
@@ -371,13 +371,13 @@ export async function startAnnotateServer(options: {
 	// with a beyond-loopback annotate bind. No override env var exists on
 	// purpose (mirrors packages/server/annotate.ts).
 	if (options.liveApp && isRemoteSession()) {
-		throw new Error("Live app annotation is unavailable in remote mode");
+		throw new Error("远程模式下无法对运行中的应用添加批注");
 	}
 
 	// Several files reviewed as one: mirror of packages/server/annotate.ts.
 	const bundleFiles = options.mode === "annotate-bundle" ? [...(options.bundleFiles ?? [])] : null;
 	if (bundleFiles && bundleFiles.length < 2) {
-		throw new Error("An annotate bundle needs at least two files");
+		throw new Error("批注文件包至少需要两个文件");
 	}
 	const bundlePaths = bundleFiles ? bundleFiles.map((file) => file.path) : [];
 	const bundleRoot = bundleFiles ? annotateBundleRoot(bundlePaths) : null;
@@ -435,7 +435,7 @@ export async function startAnnotateServer(options: {
 	// Hover cards for issue, PR and MR links (ref-cards.ts): nothing runs until a card is asked for.
 	const refCards = createPiRefCards(options.refRunner);
 	const sendAlreadyDecided = (res: import("node:http").ServerResponse): void => {
-		json(res, { error: "This review session has already been decided.", code: "already_decided" }, 409);
+		json(res, { error: "此审阅会话已有结论。", code: "already_decided" }, 409);
 	};
 
 	// Last-client abandonment lease: once the tab's client-lease stream
@@ -797,7 +797,7 @@ export async function startAnnotateServer(options: {
 	/** `thisMachine`: the reader may share an HTML document from anywhere, as /api/doc serves it (#2291). */
 	function handleShareHtml(res: import("node:http").ServerResponse, url: URL, thisMachine: boolean): void {
 		if (/^https?:\/\//i.test(options.filePath)) {
-			json(res, { error: "Raw HTML sharing is unavailable for URL annotations" }, 400);
+			json(res, { error: "URL 批注不支持分享原始 HTML" }, 400);
 			return;
 		}
 
@@ -806,14 +806,14 @@ export async function startAnnotateServer(options: {
 			? resolvePath(url.searchParams.get("path")!)
 			: sourcePath;
 		if (!/\.html?$/i.test(requestedPath)) {
-			json(res, { error: "Share HTML is only available for HTML documents" }, 400);
+			json(res, { error: "仅 HTML 文档支持分享 HTML" }, 400);
 			return;
 		}
 		const isRoot = rootHtmlSourcePath !== null && requestedPath === rootHtmlSourcePath;
 		// The same gate as /api/doc: the reference roots for a reader off this
 		// machine, a document anywhere for a page on it, the real file's type.
 		if (!isRoot && !isDocServeAllowed(requestedPath, null, getReferenceRootPaths(), thisMachine)) {
-			json(res, { error: "Access denied" }, 403);
+			json(res, { error: "访问被拒绝" }, 403);
 			return;
 		}
 
@@ -822,20 +822,20 @@ export async function startAnnotateServer(options: {
 			if (isRoot) {
 				const read = readRootHtml();
 				if (read?.kind === "snapshot" && read.reason === "too-large") {
-					json(res, { error: "File too large to share (max 2MB)" }, 413);
+					json(res, { error: "文件过大，无法分享（最大 2 MB）" }, 413);
 					return;
 				}
 				htmlContent = read?.kind === "current" ? read.html : options.rawHtml!;
 			} else {
 				const state = htmlAssetFileState(requestedPath, MAX_ANNOTATABLE_FILE_BYTES);
-				if (state === "missing") return json(res, { error: "File not found" }, 404);
-				if (state === "not-file") return json(res, { error: "Not a regular file" }, 403);
-				if (state === "too-large") return json(res, { error: "File too large to share (max 2MB)" }, 413);
+				if (state === "missing") return json(res, { error: "未找到文件" }, 404);
+				if (state === "not-file") return json(res, { error: "不是普通文件" }, 403);
+				if (state === "too-large") return json(res, { error: "文件过大，无法分享（最大 2 MB）" }, 413);
 				htmlContent = readFileSync(requestedPath, "utf-8");
 			}
 			json(res, { shareHtml: htmlAssets.inlineHtml(htmlContent, requestedPath) });
 		} catch {
-			json(res, { error: "Failed to prepare share HTML" }, 500);
+			json(res, { error: "准备分享用的 HTML 失败" }, 500);
 		}
 	}
 
@@ -953,7 +953,7 @@ export async function startAnnotateServer(options: {
 		if (url.pathname === ANNOTATE_CLIENT_LEASE_STREAM_PATH && req.method === "GET") {
 			if (!options.clientLeaseSupported) {
 				res.writeHead(404);
-				res.end("Client lease unavailable");
+				res.end("客户端租约不可用");
 				return;
 			}
 
@@ -1125,17 +1125,17 @@ export async function startAnnotateServer(options: {
 					anyPath: isThisMachineRequest(req),
 				});
 				if (resolved.kind === "denied") {
-					json(res, { error: "Access denied: path is outside project root" }, 403);
+					json(res, { error: "拒绝访问：路径位于项目根目录之外" }, 403);
 					return;
 				}
 				slug = deriveAnnotateHistorySlug(resolved.path);
 				if (getVersionCount(annotateProjectName, slug) === 0) {
-					json(res, { error: "No version history" }, 404);
+					json(res, { error: "暂无版本历史" }, 404);
 					return;
 				}
 			} else {
 				if (!annotateHistory) {
-					json(res, { error: "No version history" }, 404);
+					json(res, { error: "暂无版本历史" }, 404);
 					return;
 				}
 				slug = annotateHistory.slug;
@@ -1143,12 +1143,12 @@ export async function startAnnotateServer(options: {
 			const vParam = url.searchParams.get("v");
 			const v = vParam ? parseInt(vParam, 10) : NaN;
 			if (isNaN(v) || v < 1) {
-				json(res, { error: "Invalid version number" }, 400);
+				json(res, { error: "版本号无效" }, 400);
 				return;
 			}
 			const content = getPlanVersion(annotateProjectName, slug, v);
 			if (content === null) {
-				json(res, { error: "Version not found" }, 404);
+				json(res, { error: "未找到版本" }, 404);
 				return;
 			}
 			json(res, { plan: content, version: v });
@@ -1166,7 +1166,7 @@ export async function startAnnotateServer(options: {
 					anyPath: isThisMachineRequest(req),
 				});
 				if (resolved.kind === "denied") {
-					json(res, { error: "Access denied: path is outside project root" }, 403);
+					json(res, { error: "拒绝访问：路径位于项目根目录之外" }, 403);
 					return;
 				}
 				const slug = deriveAnnotateHistorySlug(resolved.path);
@@ -1207,7 +1207,7 @@ export async function startAnnotateServer(options: {
 					anyPath: isThisMachineRequest(req),
 				});
 				if (resolved.kind === "denied") {
-					json(res, { error: "Access denied: path is outside project root" }, 403);
+					json(res, { error: "拒绝访问：路径位于项目根目录之外" }, 403);
 					return;
 				}
 				slug = deriveAnnotateHistorySlug(resolved.path);
@@ -1243,7 +1243,7 @@ export async function startAnnotateServer(options: {
 			handleShareHtml(res, url, isThisMachineRequest(req));
 		} else if (url.pathname === "/api/config" && req.method === "POST") {
 			if (!isSameOriginOrNoOrigin(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-				json(res, { error: "Cross-origin config writes are not allowed" }, 403);
+				json(res, { error: "不允许跨源写入配置" }, 403);
 				return;
 			}
 			try {
@@ -1251,14 +1251,14 @@ export async function startAnnotateServer(options: {
 				const toSave: Record<string, unknown> = {};
 				// OpenCode's agent switch (#1390): a known shape or nothing is saved.
 				const agentSwitch = agentSwitchConfigToSave(body);
-				if (agentSwitch === null) return json(res, { error: "Invalid agentSwitch" }, 400);
+				if (agentSwitch === null) return json(res, { error: "agentSwitch 无效" }, 400);
 				if (agentSwitch !== undefined) toSave.agentSwitch = agentSwitch;
 				if (body.displayName !== undefined) toSave.displayName = body.displayName;
 				if (body.diffOptions !== undefined) toSave.diffOptions = body.diffOptions;
 				// The plan / annotate Display settings and the markdown selection mode: a plain object or nothing is saved.
 				if (body.displayOptions !== undefined) {
 					const displayOptions = parseDisplayOptionsConfig(body.displayOptions);
-					if (!displayOptions) return json(res, { error: "Invalid displayOptions" }, 400);
+					if (!displayOptions) return json(res, { error: "displayOptions 无效" }, 400);
 					toSave.displayOptions = displayOptions;
 				}
 				if (body.theme !== undefined) toSave.theme = body.theme;
@@ -1272,13 +1272,13 @@ export async function startAnnotateServer(options: {
 				// refused in remote mode.
 				const cookieHostWrite = cookieHostConfigWrite((body as { cookieHost?: unknown }).cookieHost, isRemoteSession());
 				if (cookieHostWrite && cookieHostWrite.status !== 200) return json(res, cookieHostWrite.body, cookieHostWrite.status);
-				if (Object.keys(toSave).length > 0 && !saveConfig(toSave as Parameters<typeof saveConfig>[0])) return json(res, { error: "config.json could not be saved; nothing changed. A config.json that is not valid JSON is never written over: fix or remove it." }, 500);
-				if (agentToolSaveFailed(toSave)) return json(res, { error: "Could not save the setting to config.json." }, 500);
+				if (Object.keys(toSave).length > 0 && !saveConfig(toSave as Parameters<typeof saveConfig>[0])) return json(res, { error: "无法保存 config.json，未做任何更改。如果现有 config.json 的 JSON 格式无效，系统不会覆盖该文件。请修复或删除该文件。" }, 500);
+				if (agentToolSaveFailed(toSave)) return json(res, { error: "无法将设置保存到 config.json。" }, 500);
 				// The one-time dialogs seen (#1052), after the settings: a failure only warns, never fails the request.
 				saveFirstRunSeen((body as { firstRunSeen?: unknown }).firstRunSeen);
 				json(res, cookieHostWrite ? cookieHostWrite.body : { ok: true });
 			} catch {
-				json(res, { error: "Invalid request" }, 400);
+				json(res, { error: "请求无效" }, 400);
 			}
 		} else if (url.pathname.startsWith("/api/star-ask/")) {
 			// The "Star the repo" ask on the done screen (generated/star-ask.ts).
@@ -1308,7 +1308,7 @@ export async function startAnnotateServer(options: {
 			json(res, { available: true, apps: getAvailableOpenInApps() });
 		} else if (url.pathname === "/api/open-in" && req.method === "POST") {
 			if (isRemoteSession() || /^https?:\/\//i.test(options.filePath)) {
-				json(res, { ok: false, error: "Open in app is unavailable for this source" }, 400);
+				json(res, { ok: false, error: "此来源不支持在应用中打开" }, 400);
 				return;
 			}
 			// Confine opens to the same reference roots /api/doc serves from,
@@ -1322,8 +1322,8 @@ export async function startAnnotateServer(options: {
 					const result = annotateDrafts.saveRequest(await parseBody(req));
 					json(res, result.body, result.status);
 				} catch (err) {
-					const message = err instanceof Error ? err.message : "Failed to save draft";
-					console.error(`[draft] save failed: ${message}`);
+					const message = err instanceof Error ? err.message : "保存草稿失败";
+					console.error(`[草稿] 保存失败：${message}`);
 					json(res, { error: message }, 500);
 				}
 			} else if (req.method === "DELETE") {
@@ -1350,13 +1350,13 @@ export async function startAnnotateServer(options: {
 				try {
 					body = await parseBody(req);
 				} catch {
-					json(res, { ok: false, error: "Invalid JSON" }, 400);
+					json(res, { ok: false, error: "JSON 无效" }, 400);
 					return;
 				}
 				const result = annotateDrafts.saveDocuments(body, url.searchParams.get("client"), isThisMachineRequest(req));
 				json(res, result.body, result.status);
 			} else {
-				json(res, { error: "Method not allowed" }, 405);
+				json(res, { error: "不允许此请求方法" }, 405);
 			}
 		} else if (url.pathname === "/api/doc" && req.method === "GET") {
 			// A tab on this machine reads any path (#2291), so no other site may.
@@ -1405,7 +1405,7 @@ export async function startAnnotateServer(options: {
 			try {
 				body = (await parseBody(req)) as unknown as SourceSaveRequest;
 			} catch {
-				json(res, { ok: false, code: "invalid-request", message: "Invalid JSON body." }, 400);
+				json(res, { ok: false, code: "invalid-request", message: "JSON 请求体无效。" }, 400);
 				return;
 			}
 			// Stale-tab guard: a tab left open on a reused port must not write
@@ -1423,7 +1423,7 @@ export async function startAnnotateServer(options: {
 			}
 
 			if (typeof body.text !== "string" || typeof body.baseHash !== "string") {
-				json(res, { ok: false, code: "invalid-request", message: "Expected text and baseHash." }, 400);
+				json(res, { ok: false, code: "invalid-request", message: "需要提供 text 和 baseHash。" }, 400);
 				return;
 			}
 
@@ -1448,7 +1448,7 @@ export async function startAnnotateServer(options: {
 			}
 
 			if (!targetPath) {
-				json(res, { ok: false, code: "not-writable", message: "This document cannot be saved to a file." }, 403);
+				json(res, { ok: false, code: "not-writable", message: "无法将此文档保存为文件。" }, 403);
 				return;
 			}
 
@@ -1515,7 +1515,7 @@ export async function startAnnotateServer(options: {
 					(body.codeAnnotations !== undefined && !Array.isArray(body.codeAnnotations)) ||
 					(body.draftGeneration !== undefined && typeof body.draftGeneration !== "number")
 				) {
-					json(res, { error: "Invalid approval body." }, 400);
+					json(res, { error: "批准请求体无效。" }, 400);
 					return;
 				}
 				if (checkServerSession(body, serverSession) === "mismatch") {
@@ -1549,7 +1549,7 @@ export async function startAnnotateServer(options: {
 				clientLease.cancel();
 				json(res, { ok: true });
 			} catch (err) {
-				json(res, { error: err instanceof Error ? err.message : "Invalid JSON body." }, 400);
+				json(res, { error: err instanceof Error ? err.message : "JSON 请求体无效。" }, 400);
 			}
 		} else if (url.pathname === "/api/feedback" && req.method === "POST") {
 			try {
@@ -1581,7 +1581,7 @@ export async function startAnnotateServer(options: {
 				clientLease.cancel();
 				json(res, { ok: true });
 			} catch (err) {
-				const message = err instanceof Error ? err.message : "Failed to process feedback";
+				const message = err instanceof Error ? err.message : "处理反馈失败";
 				json(res, { error: message }, 500);
 			}
 		} else if (url.pathname === "/api/save-notes" && req.method === "POST") {
@@ -1598,7 +1598,7 @@ export async function startAnnotateServer(options: {
 			// session) out of the guard — see pathNamesEmbeddedDocument.
 			const name = url.pathname.split("/").filter(Boolean).pop();
 			res.writeHead(404, htmlAssetDocumentHeaders(HTML_ASSET_ERROR_CSP));
-			res.end(buildHtmlAssetErrorDocument(404, "Not found", name));
+			res.end(buildHtmlAssetErrorDocument(404, "未找到", name));
 		} else {
 			await serveApp(app, req, res, url.pathname, isRemoteSession());
 		}

@@ -5,19 +5,19 @@ const NOT_FOUND = new RegExp(String.raw`^No ([a-z][a-z -]*?) \S*${ID}`);
 
 /** What the person reads for a refusal whose own words name an id, by its code. `{it}`: the question or action item. */
 const PLAIN: Record<string, string> = {
-  question_superseded: '{it} no longer applies.',
-  question_already_sent: '{it} was already answered.',
-  question_revision_conflict: '{it} changed after you opened it.',
-  action_closed: '{it} no longer applies.',
-  action_already_sent: '{it} was already sent to the agent.',
-  ask_damaged: 'This chat was damaged, so it was set aside. Your question was not saved. Ask again to start a new chat.',
-  artifact_removed: 'That artifact was removed for good.',
-  card_moved: 'That card was given to an agent on another computer. Nothing was changed.',
-  name_taken: 'Another project has that name by now. Nothing changed.',
-  already_combining: 'One of these threads is already being combined.',
-  combine_not_found: 'That Combine is no longer there.',
-  not_a_swarm: 'That thread is not a swarm.',
-  swarm_off: 'The swarm in that thread is turned off.',
+  question_superseded: "{it}已不再适用。",
+  question_already_sent: "{it}已回答。",
+  question_revision_conflict: "{it}在你打开后发生了变更。",
+  action_closed: "{it}已不再适用。",
+  action_already_sent: "{it}已发送给智能体。",
+  ask_damaged: "此对话已损坏，已被搁置。你的问题未保存。请重新提问以开始新对话。",
+  artifact_removed: "该产物已被永久移除。",
+  card_moved: "该卡片已交给另一台计算机上的智能体。未做任何更改。",
+  name_taken: "该名称已被另一个项目占用。未做任何更改。",
+  already_combining: "其中一个讨论串已在合并中。",
+  combine_not_found: "该合并任务已不存在。",
+  not_a_swarm: "该讨论串不是智能体群组。",
+  swarm_off: "该讨论串中的智能体群组已停用。",
 };
 
 /**
@@ -28,7 +28,7 @@ const PLAIN: Record<string, string> = {
 export function refusalWords(code: string, words: string, fallback: string, asked?: string): string {
   if (!NAMES_AN_ID.test(words)) return words;
   const gone = NOT_FOUND.exec(words);
-  const plain = gone ? '{it} is no longer there.' : code === 'action_closed' && words.includes(' is closed:') ? '{it} is already done.' : Object.hasOwn(PLAIN, code) ? PLAIN[code]! : fallback;
-  const it = asked ? `“${asked}”` : `That ${gone ? gone[1] : code.startsWith('action_') ? 'action item' : 'question'}`;
+  const plain = gone ? "{it}已不存在。" : code === 'action_closed' && words.includes(' is closed:') ? "{it}已完成。" : Object.hasOwn(PLAIN, code) ? PLAIN[code]! : fallback;
+  const it = asked ? `“${asked}”` : `该${gone ? gone[1] : code.startsWith('action_') ? 'action item' : 'question'}`;
   return plain.replace('{it}', () => it);
 }

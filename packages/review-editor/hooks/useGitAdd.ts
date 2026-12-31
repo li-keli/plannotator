@@ -63,8 +63,8 @@ export function useGitAdd({ activeDiffBase, onFileViewed, sidecarStaged }: UseGi
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Failed' }));
-        throw new Error(data.error || 'Failed');
+        const data = await res.json().catch(() => ({ error: "失败" }));
+        throw new Error(data.error || "失败");
       }
 
       setOverrides(prev => new Map(prev).set(filePath, !isUndo));
@@ -74,7 +74,7 @@ export function useGitAdd({ activeDiffBase, onFileViewed, sidecarStaged }: UseGi
         onFileViewed(filePath);
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Git add failed';
+      const message = err instanceof Error ? err.message : "git add 失败";
       setStageError(message);
       errorTimeoutRef.current = setTimeout(() => setStageError(null), 3000);
     } finally {

@@ -175,8 +175,8 @@ export const ResizeHandle: React.FC<Props> = ({
             }
             onCollapse();
           }}
-          title="Collapse sidebar"
-          aria-label="Collapse sidebar"
+          title={"收起侧边栏"}
+          aria-label={"收起侧边栏"}
           data-collapse={side}
           className={`absolute top-1/2 ${side === 'right' ? 'left-2.5' : side === 'left' ? '-left-2.5' : 'left-1/2'} z-20 flex h-6 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center before:absolute before:-inset-2 before:content-[''] rounded-sm bg-surface-1 text-muted-foreground/60 ring-1 ring-border/40 transition-opacity ${
             isDragging ? 'pointer-events-none opacity-0' : 'opacity-0 hover:text-foreground group-hover/handle:opacity-100 focus-visible:opacity-100'

@@ -68,7 +68,7 @@ export function formatBridgeProtocolWarning(
   bridgeScriptUrl?: string,
 ): string {
   const reported = verdict.reported === undefined ? "none" : String(verdict.reported);
-  const source = bridgeScriptUrl ? `the bridge script at ${bridgeScriptUrl}` : "the bridge script";
+  const source = bridgeScriptUrl ? `位于 ${bridgeScriptUrl} 的桥接脚本` : "桥接脚本";
   return `[plannotator] HTML bridge protocol version mismatch: this viewer expects ${verdict.expected}, ${source} reported ${reported}. Serve the bridge-script asset from the same @plannotator/ui version as the viewer.`;
 }
 

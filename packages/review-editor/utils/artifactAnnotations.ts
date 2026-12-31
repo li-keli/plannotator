@@ -11,7 +11,7 @@ import { AnnotationType } from '@plannotator/ui/types';
 /** "0:42", or a stretch, "0:42 to 0:51". */
 export function formatVideoMoment({ timestamp, end }: { timestamp: number; end?: number }): string {
   const from = formatArtifactTimestamp(timestamp);
-  return end === undefined ? from : `${from} to ${formatArtifactTimestamp(end)}`;
+  return end === undefined ? from : `${from} 至 ${formatArtifactTimestamp(end)}`;
 }
 
 export function formatArtifactTimestamp(seconds: number): string {
@@ -29,13 +29,13 @@ export function formatArtifactTimestamp(seconds: number): string {
 export function artifactAnchorLabel(anchor: ArtifactAnnotationAnchor): string {
   switch (anchor.kind) {
     case 'document':
-      return anchor.originalText ? 'Selected text' : 'Document note';
+      return anchor.originalText ? "选中文本" : "文档备注";
     case 'image':
-      return `Pin at ${Math.round(anchor.x * 100)}%, ${Math.round(anchor.y * 100)}%`;
+      return `标记位置：${Math.round(anchor.x * 100)}%，${Math.round(anchor.y * 100)}%`;
     case 'video':
-      return `Video at ${formatVideoMoment(anchor)}`;
+      return `视频时间：${formatVideoMoment(anchor)}`;
     case 'page':
-      return 'Whole artifact';
+      return "整个产物";
   }
 }
 

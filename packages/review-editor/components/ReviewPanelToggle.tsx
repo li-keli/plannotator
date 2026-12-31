@@ -14,11 +14,11 @@ export const ReviewPanelToggle: React.FC<{
   const hint = binding ? ` (${formatShortcutBindingText(binding, getShortcutPlatform())})` : '';
   const dot = !isOpen && (agentRunning || aiUnread);
   const status = [
-    commentCount > 0 ? `${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}` : null,
-    dot && agentRunning ? 'an agent is running' : null,
-    dot && aiUnread ? 'an AI reply is unread' : null,
-  ].filter(Boolean).join(', ');
-  const label = `${isOpen ? 'Close comments, AI and agents' : 'Open comments, AI and agents'}${status ? `: ${status}` : ''}`;
+    commentCount > 0 ? `${commentCount} 条评论` : null,
+    dot && agentRunning ? '智能体运行中' : null,
+    dot && aiUnread ? '有未读 AI 回复' : null,
+  ].filter(Boolean).join('，');
+  const label = `${isOpen ? '关闭' : '打开'}评论、AI 和智能体${status ? `：${status}` : ''}`;
   return (
     <button
       type="button"

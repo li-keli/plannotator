@@ -409,7 +409,7 @@ export function ReviewStateProvider({
 
 export function useReviewState(): ReviewState {
   const ctx = useContext(ReviewStateContext);
-  if (!ctx) throw new Error('useReviewState must be used within ReviewStateProvider');
+  if (!ctx) throw new Error("useReviewState 必须在 ReviewStateProvider 内使用");
   return ctx;
 }
 

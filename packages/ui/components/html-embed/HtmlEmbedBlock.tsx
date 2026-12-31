@@ -523,8 +523,8 @@ export function HtmlEmbedBlock({ block, host, open, commentsReadOnly = false }: 
   const escapePage = big ? escapeBig : escapeInline;
 
   const clipped = !big && !expanded && height !== undefined && height > EMBED_CLIP_PX;
-  const title = host.author ? `HTML from ${host.author}` : 'HTML page';
-  const caption = host.author ? `From ${host.author}. It runs in a sandbox and can load from the web.` : 'It runs in a sandbox and can load from the web.';
+  const title = host.author ? `来自 ${host.author} 的 HTML` : "HTML 页面";
+  const caption = host.author ? `来自 ${host.author}。页面在沙箱中运行，可从网络加载内容。` : "页面在沙箱中运行，可从网络加载内容。";
   const live = !showCode && url !== null;
   const penShown = annotate !== undefined && index > 0 && !commentsReadOnly;
   // `commentsReadOnly` turned on with the pen on: the pen goes off with it.
@@ -568,7 +568,7 @@ export function HtmlEmbedBlock({ block, host, open, commentsReadOnly = false }: 
           style={{ minHeight: height ? Math.min(height, EMBED_CLIP_PX) : EMBED_FIRST_HEIGHT }}
           onClick={() => setForced(true)}
         >
-          Show page
+          显示页面
         </button>
       );
     }
@@ -638,7 +638,7 @@ export function HtmlEmbedBlock({ block, host, open, commentsReadOnly = false }: 
                 className="rounded-full border border-border bg-background px-3.5 py-1 text-xs font-medium text-foreground shadow-sm hover:bg-muted"
                 onClick={() => setExpanded(true)}
               >
-                Show more
+                展开更多
               </button>
             </div>
           )}
@@ -652,12 +652,12 @@ export function HtmlEmbedBlock({ block, host, open, commentsReadOnly = false }: 
           className={`rounded px-1.5 py-0.5 hover:bg-muted hover:text-foreground ${showCode ? 'bg-muted text-foreground' : ''}`}
           onClick={() => setShowCode((value) => !value)}
         >
-          Code
+          代码
         </button>
   );
   const pen = penShown && (
           // On: its name says what a press does next, as the pen over an attached page.
-          <HostTitle title={penOn ? 'Interact' : 'Annotate'} name>
+          <HostTitle title={penOn ? "交互" : "批注"} name>
             <button
               type="button"
               data-html-embed-annotate=""
@@ -702,12 +702,12 @@ export function HtmlEmbedBlock({ block, host, open, commentsReadOnly = false }: 
       <figcaption data-html-embed-caption="" className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
         <Code aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
         <HostTitle title={caption}>
-          <span className="truncate">HTML · sandboxed</span>
+          <span className="truncate">HTML · 沙箱运行</span>
         </HostTitle>
         <span className="flex-1" />
         {expanded && !showCode && (
           <button type="button" className="rounded px-1.5 py-0.5 hover:bg-muted hover:text-foreground" onClick={() => setExpanded(false)}>
-            Show less
+            收起
           </button>
         )}
         {codeButton}
@@ -718,7 +718,7 @@ export function HtmlEmbedBlock({ block, host, open, commentsReadOnly = false }: 
           className="rounded px-1.5 py-0.5 hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
           onClick={() => setFull(true)}
         >
-          Full screen
+          全屏
         </button>
         {pen}
       </figcaption>

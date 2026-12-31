@@ -66,7 +66,7 @@ export function DocumentRail({
 }) {
   return (
     <motion.aside
-      aria-label="Page rail"
+      aria-label={"页面侧栏"}
       data-document-rail=""
       className="hidden h-full shrink-0 flex-col overflow-hidden border-r border-frame-divider bg-card md:flex"
       style={{ width: outerWidth }}

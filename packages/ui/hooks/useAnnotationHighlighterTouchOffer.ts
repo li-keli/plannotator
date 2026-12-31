@@ -1849,7 +1849,7 @@ export function useAnnotationHighlighterTouchOffer({
           // with it, and the pending selection already on screen is untouched.
           if (isBlankQuote(source.text)) {
             try { highlighter.remove(source.id); } catch (error) {
-              warnHighlighterFailure('cleanup of a blank selection', error);
+              warnHighlighterFailure("清理空白选区", error);
             }
             pendingRangeRunsRef.current = null;
             window.getSelection()?.removeAllRanges();
@@ -2116,7 +2116,7 @@ export function useAnnotationHighlighterTouchOffer({
         if (highlighter.fromRange(range)) window.getSelection()?.removeAllRanges();
       } catch (error) {
         pendingRangeRunsRef.current = null;
-        warnHighlighterFailure('painting a selection released outside the document', error);
+        warnHighlighterFailure("高亮显示在文档外松开鼠标时的选区", error);
       } finally {
         releasedOutsideQuote = null;
       }
@@ -2385,7 +2385,7 @@ export function useAnnotationHighlighterTouchOffer({
         return true;
       } catch (error) {
         pendingRangeRunsRef.current = null;
-        warnHighlighterFailure('painting a touch selection', error);
+        warnHighlighterFailure("高亮显示触摸选区", error);
         return false;
       }
     };
@@ -2536,7 +2536,7 @@ export function useAnnotationHighlighterTouchOffer({
       highlighter.fromRange(painted);
     } catch (error) {
       pendingRangeRunsRef.current = null;
-      warnHighlighterFailure('painting a range', error);
+      warnHighlighterFailure("高亮显示指定范围", error);
     } finally {
       pendingModeOverrideRef.current = null;
       selection?.removeAllRanges();
@@ -2827,7 +2827,7 @@ export function useAnnotationHighlighterTouchOffer({
     if (twins.length === 0) return;
     for (const twin of twins) {
       try { highlighterRef.current?.remove(twin.source.id); } catch (error) {
-        warnHighlighterFailure('removal of a draft mark picked again', error);
+        warnHighlighterFailure("移除再次选中的草稿标记", error);
       }
     }
     setCommentDrafts((list) => list.filter((d) => !twins.includes(d)));
@@ -2839,7 +2839,7 @@ export function useAnnotationHighlighterTouchOffer({
     for (const draft of commentDraftsRef.current) {
       if (!draft.source?.id) continue;
       try { highlighterRef.current?.remove(draft.source.id); } catch (error) {
-        warnHighlighterFailure('removal of a draft mark on reset', error);
+        warnHighlighterFailure("重置时移除草稿标记", error);
       }
     }
     setCommentDrafts([]);

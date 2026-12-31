@@ -26,8 +26,8 @@ export const OversizedFileNotice: React.FC<{
       data-oversized-file-notice=""
       className="px-4 py-2 text-xs leading-relaxed text-muted-foreground border-b border-border bg-muted/30"
     >
-      This file is over the {OVERSIZED_REVIEW_STUB_LIMIT_LABEL} review limit, so
-      its contents were not diffed. Only this stub is shown.
+      此文件超出了 {OVERSIZED_REVIEW_STUB_LIMIT_LABEL} 的审阅上限，因此
+      未对其内容进行差异比较。此处仅显示占位信息。
     </div>
   );
 };

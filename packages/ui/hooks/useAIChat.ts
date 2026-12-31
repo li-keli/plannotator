@@ -93,7 +93,7 @@ export function hasPendingBusyChoice(messages: AIChatEntry[]): boolean {
 }
 
 /** What a busy "Ask this session" answer says once another provider is picked. */
-export const NOT_SENT_TO_SESSION = 'Not sent to the session';
+export const NOT_SENT_TO_SESSION = "未发送到会话";
 
 /**
  * A provider or model switch settles every busy "Ask this session" answer
@@ -136,7 +136,7 @@ function selectionLinesLabel(lineStart: unknown, lineEnd: unknown): string | nul
   const end = typeof lineEnd === 'number' && Number.isInteger(lineEnd) && lineEnd > lineStart
     ? lineEnd
     : lineStart;
-  return end === lineStart ? `line ${lineStart}` : `lines ${lineStart}–${end}`;
+  return end === lineStart ? `第 ${lineStart} 行` : `第 ${lineStart}–${end} 行`;
 }
 
 export function buildDefaultPrompt(params: AskAIParams): string {
@@ -148,8 +148,8 @@ export function buildDefaultPrompt(params: AskAIParams): string {
   const base = ((): string => {
     if (params.filePath && params.lineStart != null && params.lineEnd != null) {
       const lineRef = params.lineStart === params.lineEnd
-        ? `line ${params.lineStart}`
-        : `lines ${params.lineStart}-${params.lineEnd}`;
+        ? `第 ${params.lineStart} 行`
+        : `第 ${params.lineStart}-${params.lineEnd} 行`;
       const sideLabel = params.side === 'new' ? 'new (added)' : 'old (removed)';
       const codeBlock = params.selectedCode
         ? `\n\`\`\`\n${params.selectedCode}\n\`\`\`\n`
@@ -158,16 +158,26 @@ export function buildDefaultPrompt(params: AskAIParams): string {
     }
 
     if (params.filePath) {
-      return `Re: ${params.filePath} (entire file)\n\n${params.prompt}`;
+      return `关于：${params.filePath}（整个文件）
+
+${params.prompt}`;
     }
 
     if (params.scope?.kind === 'selection') {
-      const label = params.scope.label ? `Re: ${params.scope.label}` : 'Re: selected text';
+      const label = params.scope.label ? `关于：${params.scope.label}` : "关于：所选文本";
       const lines = selectionLinesLabel(params.scope.lineStart, params.scope.lineEnd);
       const sourceParts = [params.scope.sourcePath, lines].filter(Boolean);
       const source = sourceParts.length > 0 ? `\nSource: ${sourceParts.join(', ')}` : '';
-      const selection = params.scope.text ? `\n\nSelected text:\n\`\`\`\n${params.scope.text}\n\`\`\`` : '';
-      const detail = params.scope.detail?.trim() ? `\n\nSelected element:\n${params.scope.detail.trim()}` : '';
+      const selection = params.scope.text ? `
+
+所选文本：
+\`\`\`
+${params.scope.text}
+\`\`\`` : '';
+      const detail = params.scope.detail?.trim() ? `
+
+所选元素：
+${params.scope.detail.trim()}` : '';
       return `${label}${source}${selection}${detail}\n\n${params.prompt}`;
     }
 
@@ -186,7 +196,7 @@ export function buildDefaultPrompt(params: AskAIParams): string {
   return pre + base;
 }
 
-function createThread(title = 'Chat'): AIChatThread {
+function createThread(title = "聊天"): AIChatThread {
   return {
     id: generateId('ai-thread'),
     title,
@@ -289,7 +299,7 @@ export function useAIChat({
   model,
   reasoningEffort,
   buildPrompt = buildDefaultPrompt,
-  threadTitle = 'Chat',
+  threadTitle = "聊天",
   storageKey = null,
   transport = null,
 }: UseAIChatOptions) {
@@ -336,7 +346,7 @@ export function useAIChat({
 
   const createSession = useCallback(async (signal: AbortSignal, epoch: number, providerOverride?: string): Promise<string> => {
     if (!context) {
-      throw new Error('AI context is unavailable');
+      throw new Error("AI 上下文不可用");
     }
 
     const requestId = ++createRequestRef.current;
@@ -353,14 +363,14 @@ export function useAIChat({
       }, signal);
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Failed to create AI session' }));
+        const data = await res.json().catch(() => ({ error: "创建 AI 会话失败" }));
         throw new Error(data.error || `HTTP ${res.status}`);
       }
 
       const data = await res.json() as { sessionId: string };
       if (signal.aborted || epoch !== sessionEpochRef.current) {
         void safeAbort(data.sessionId, undefined, wire()); // fire-and-forget cleanup of the orphaned session
-        throw createAbortError('AI session creation was superseded');
+        throw createAbortError("创建 AI 会话的请求已被新请求取代");
       }
       setSessionId(data.sessionId);
       return data.sessionId;
@@ -463,7 +473,7 @@ export function useAIChat({
       }
 
       if (controller.signal.aborted || supersededRef.current.has(controller) || epoch !== sessionEpochRef.current) {
-        throw createAbortError('AI question was superseded');
+        throw createAbortError("向 AI 提出的问题已被新问题取代");
       }
 
       const fullPrompt = buildPrompt(params);
@@ -499,18 +509,18 @@ export function useAIChat({
       if (res.status === 404 && reusedSession) {
         await res.body?.cancel().catch(() => {});
         if (controller.signal.aborted || supersededRef.current.has(controller) || epoch !== sessionEpochRef.current) {
-          throw createAbortError('AI question was superseded');
+          throw createAbortError("向 AI 提出的问题已被新问题取代");
         }
         if (sessionIdRef.current === sid) setSessionId(null);
         sid = await createSession(controller.signal, epoch);
         if (controller.signal.aborted || supersededRef.current.has(controller) || epoch !== sessionEpochRef.current) {
-          throw createAbortError('AI question was superseded');
+          throw createAbortError("向 AI 提出的问题已被新问题取代");
         }
         res = await sendQuery(sid);
       }
 
       if (!res.ok || !res.body) {
-        const data = await res.json().catch(() => ({ error: 'Query failed' }));
+        const data = await res.json().catch(() => ({ error: "查询失败" }));
         throw new Error(data.error || `HTTP ${res.status}`);
       }
 
@@ -521,7 +531,7 @@ export function useAIChat({
       while (true) {
         const { done, value } = await reader.read();
         if (controller.signal.aborted || supersededRef.current.has(controller) || epoch !== sessionEpochRef.current) {
-          throw createAbortError('AI question was superseded');
+          throw createAbortError("向 AI 提出的问题已被新问题取代");
         }
         if (done) break;
         buffer += decoder.decode(value, { stream: true });

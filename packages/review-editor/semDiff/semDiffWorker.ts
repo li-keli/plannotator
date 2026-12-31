@@ -19,7 +19,7 @@ function grammarBytes(url: string, language: string): Promise<Uint8Array> {
   let bytes = grammars.get(url);
   if (!bytes) {
     bytes = fetch(url).then(async (res) => {
-      if (!res.ok) throw new Error(`grammar ${res.status}`);
+      if (!res.ok) throw new Error(`语法 ${res.status}`);
       return new Uint8Array(await res.arrayBuffer());
     });
     bytes.catch(() => grammars.delete(url));
@@ -46,7 +46,7 @@ function setUp(request: SemDiffRequest): void {
     locateRuntime: () => new URL(advert.runtime, origin).href,
     locateGrammar: (file, language) => {
       const served = advert.grammars[file.split('/').pop() ?? file];
-      if (!served) throw new Error(`no grammar served for ${file}`);
+      if (!served) throw new Error(`未提供 ${file} 的语法规则`);
       return grammarBytes(new URL(served, origin).href, language);
     },
   });
@@ -74,7 +74,7 @@ self.onmessage = async (event: MessageEvent<SemDiffRequest>) => {
   try {
     setUp(request);
     const language = languageForPath(request.path);
-    if (!language) throw new Error('unsupported language');
+    if (!language) throw new Error("不支持的语言");
     if (!ready.has(language) && !announced.has(language)) {
       announced.add(language);
       tell({ download: 'start', language });

@@ -19,7 +19,7 @@ function UnsentRow({ comment, onSend }: { comment: CodeAnnotation; onSend: () =>
         <div className="line-clamp-2 text-[13px] leading-5 text-foreground">{comment.text}</div>
       </div>
       <button type="button" className="h-7 shrink-0 rounded px-2 text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onSend}>
-        Send
+        发送
       </button>
     </li>
   );
@@ -42,12 +42,12 @@ function ThreadRow({ thread, focused, posted, onOpen }: { thread: PlacedThread; 
           <span className="truncate" title={conversation.anchor.file}>{short(conversation.anchor.file)}</span>
           <span>{threadLines(now)}</span>
           {state ? <span>· {state}</span> : null}
-          {posted ? <span>· On the forge</span> : null}
+          {posted ? <span>· 在代码托管平台上</span> : null}
         </span>
         <span className={`line-clamp-2 text-[13px] leading-5 ${conversation.resolved ? 'text-muted-foreground' : 'text-foreground'}`}>{liveShownText(conversation.messages[0]!)}</span>
         {conversation.messages.length > 1 ? (
           <span className="flex min-w-0 max-w-full items-center gap-1 text-[12px] text-muted-foreground">
-            <span className="shrink-0 whitespace-nowrap">{conversation.messages.length - 1} {conversation.messages.length === 2 ? 'reply' : 'replies'}, last from</span>
+            <span className="shrink-0 whitespace-nowrap">{conversation.messages.length - 1} {conversation.messages.length === 2 ? "回复" : "回复"}，最后回复者：</span>
             <LiveAuthorMark message={last} />
             <span className="min-w-0 truncate" title={authorName(last)} data-live-row-author>{authorName(last)}</span>
           </span>
@@ -74,18 +74,18 @@ export function LiveThreadsTab(props: {
     <div className="flex flex-col text-[13px]" data-live-tab>
       <div className="flex items-center gap-1 border-b border-border px-3 py-1.5">
         <span className="whitespace-nowrap text-[12px] text-muted-foreground" data-live-count>
-          {props.order.length} open{resolvedCount > 0 ? ` · ${resolvedCount} resolved` : ''}
+          {props.order.length} 打开{resolvedCount > 0 ? ` · ${resolvedCount} 个已解决` : ''}
         </span>
         <span className="flex-1" />
         {props.threadUrl ? (
-          <a href={props.threadUrl} target="_blank" rel="noreferrer" title="Open in Inbox" aria-label="Open in Inbox" className={ICON} data-live-inbox-link>
+          <a href={props.threadUrl} target="_blank" rel="noreferrer" title={"在收件箱中打开"} aria-label={"在收件箱中打开"} className={ICON} data-live-inbox-link>
             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
         ) : null}
-        <button type="button" disabled={props.order.length === 0} title="Previous open thread" aria-label="Previous open thread" className={ICON} onClick={() => props.onStep(-1)}>
+        <button type="button" disabled={props.order.length === 0} title={"上一个未解决的讨论串"} aria-label={"上一个未解决的讨论串"} className={ICON} onClick={() => props.onStep(-1)}>
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m4 10 4-4 4 4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
-        <button type="button" disabled={props.order.length === 0} title="Next open thread" aria-label="Next open thread" className={ICON} onClick={() => props.onStep(1)}>
+        <button type="button" disabled={props.order.length === 0} title={"下一个未解决的讨论串"} aria-label={"下一个未解决的讨论串"} className={ICON} onClick={() => props.onStep(1)}>
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </div>
@@ -95,8 +95,8 @@ export function LiveThreadsTab(props: {
         </div>
       ) : null}
       {props.unsent.length > 0 ? (
-        <section className="border-b border-border py-1" aria-label="Not sent yet">
-          <h3 className="px-3 py-1 text-[12px] font-medium text-muted-foreground">Not sent yet</h3>
+        <section className="border-b border-border py-1" aria-label={"尚未发送"}>
+          <h3 className="px-3 py-1 text-[12px] font-medium text-muted-foreground">尚未发送</h3>
           <ul>
             {props.unsent.map((comment) => (
               <UnsentRow key={comment.id} comment={comment} onSend={() => void actions.sendComments([comment], '', []).catch(() => {})} />
@@ -106,8 +106,8 @@ export function LiveThreadsTab(props: {
             <LiveComposer
               agents={actions.agents}
               allowEmpty
-              placeholder={to ? `To ${to}. Add a note or @ another agent` : '@ an agent to send these to'}
-              sendLabel={props.unsent.length === 1 ? 'Send' : `Send all ${props.unsent.length}`}
+              placeholder={to ? `发给 ${to}。添加备注或 @ 其他智能体` : '@ an agent to send these to'}
+              sendLabel={props.unsent.length === 1 ? "发送" : `全部发送（${props.unsent.length}）`}
               onFocus={actions.loadAgents}
               onSend={(words, tags) => actions.sendComments(props.unsent, words, tags)}
             />
@@ -122,14 +122,14 @@ export function LiveThreadsTab(props: {
             data-live-post-all
             onClick={() => void actions.postToPR?.(props.order.filter((id) => !actions.posted.has(id))).catch(() => {})}
           >
-            Post {props.order.filter((id) => !actions.posted.has(id)).length} open threads to the {props.pr.forge === 'GitLab' ? 'merge request' : 'pull request'}
+            发布 {props.order.filter((id) => !actions.posted.has(id)).length} 个未解决的讨论串，发送至 {props.pr.forge === 'GitLab' ? "合并请求" : "拉取请求"}
           </button>
         </div>
       ) : null}
       {props.pr ? <PRThreadsSection pr={props.pr} onOpen={(path, line, side) => actions.revealLines(path, line, side)} /> : null}
       {props.placed.length === 0 && props.unsent.length === 0 ? (
         <p className="px-3 py-3 text-[12px] leading-5 text-muted-foreground">
-          Comments you send to an agent become threads here. Write a comment on a line, then send it from this tab.
+          发送给智能体的评论会在这里形成讨论串。先在代码行上添加评论，再从此标签页发送。
         </p>
       ) : (
         <ul className="py-1">
@@ -143,19 +143,19 @@ export function LiveThreadsTab(props: {
 }
 
 function PRThreadsSection({ pr, onOpen }: { pr: { forge: string; threads: readonly PRReviewThread[] | null; load: () => void }; onOpen: (path: string, line: number, side: 'old' | 'new') => void }) {
-  const where = pr.forge === 'GitLab' ? 'merge request' : 'pull request';
+  const where = pr.forge === 'GitLab' ? "合并请求" : "拉取请求";
   const open = (pr.threads ?? []).filter((t) => !t.isResolved);
   return (
-    <section className="border-b border-border py-1" aria-label={`On the ${where}`}>
-      <h3 className="px-3 py-1 text-[12px] font-medium text-muted-foreground">On the {where}</h3>
+    <section className="border-b border-border py-1" aria-label={`在${where}上`}>
+      <h3 className="px-3 py-1 text-[12px] font-medium text-muted-foreground">所在位置： {where}</h3>
       {pr.threads === null ? (
         <div className="px-3 pb-2">
           <button type="button" className="h-7 rounded px-2 text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground" onClick={pr.load} data-pr-threads-load>
-            Show its threads on the lines
+            在对应代码行上显示讨论串
           </button>
         </div>
       ) : open.length === 0 ? (
-        <p className="px-3 pb-2 text-[12px] text-muted-foreground">No open threads on the {where}.</p>
+        <p className="px-3 pb-2 text-[12px] text-muted-foreground">没有未解决的讨论串，位置： {where}.</p>
       ) : (
         <ul>
           {open.map((thread) => {
@@ -171,8 +171,8 @@ function PRThreadsSection({ pr, onOpen }: { pr: { forge: string; threads: readon
                 >
                   <span className="flex gap-1.5 text-[12px] text-muted-foreground">
                     <span className="truncate" title={thread.path}>{short(thread.path)}</span>
-                    {place ? <span>line {place.line}</span> : null}
-                    {thread.isOutdated ? <span>· Outdated</span> : null}
+                    {place ? <span>行 {place.line}</span> : null}
+                    {thread.isOutdated ? <span>· 已过时</span> : null}
                     <span>· {thread.comments[0]?.author ?? ''}</span>
                   </span>
                   <span className="line-clamp-2 text-[13px] leading-5 text-foreground">{thread.comments[0]?.body ?? ''}</span>

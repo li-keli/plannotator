@@ -63,7 +63,7 @@ export const PELE_IN_BUILD: boolean = DIAGRAM_ENGINE_MODE !== 'mermaid';
 function importPele(): Promise<PeleRuntime> {
   return PELE_IN_BUILD
     ? import('pele/lazy').then(peleRuntimeFrom)
-    : Promise.reject(new Error("Pele is not part of this build: DIAGRAM_ENGINE_MODE is 'mermaid'."));
+    : Promise.reject(new Error("此构建版本不包含 Pele：DIAGRAM_ENGINE_MODE 为 'mermaid'。"));
 }
 
 let loader: () => Promise<PeleRuntime> = importPele;

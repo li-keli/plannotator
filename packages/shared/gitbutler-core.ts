@@ -128,21 +128,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function requireRecord(value: unknown, path: string): Record<string, unknown> {
   if (!isRecord(value)) {
-    throw new GitButlerContractError(`GitButler status field ${path} must be an object.`);
+    throw new GitButlerContractError(`GitButler 状态字段 ${path} 必须是对象。`);
   }
   return value;
 }
 
 function requireArray(value: unknown, path: string): unknown[] {
   if (!Array.isArray(value)) {
-    throw new GitButlerContractError(`GitButler status field ${path} must be an array.`);
+    throw new GitButlerContractError(`GitButler 状态字段 ${path} 必须是数组。`);
   }
   return value;
 }
 
 function requireString(value: unknown, path: string): string {
   if (typeof value !== "string" || value.length === 0) {
-    throw new GitButlerContractError(`GitButler status field ${path} must be a non-empty string.`);
+    throw new GitButlerContractError(`GitButler 状态字段 ${path} 必须是非空字符串。`);
   }
   return value;
 }
@@ -151,7 +151,7 @@ function parseCommit(value: unknown, path: string): GitButlerCommit {
   const record = requireRecord(value, path);
   const commitId = requireString(record.commitId, `${path}.commitId`);
   if (!OBJECT_ID_RE.test(commitId)) {
-    throw new GitButlerContractError(`GitButler status field ${path}.commitId is not a Git object id.`);
+    throw new GitButlerContractError(`GitButler 状态字段 ${path}.commitId 不是有效的 Git 对象 ID。`);
   }
   return {
     commitId,
@@ -162,7 +162,7 @@ function parseCommit(value: unknown, path: string): GitButlerCommit {
 function parseBranch(value: unknown, path: string): GitButlerBranch {
   const record = requireRecord(value, path);
   if (typeof record.name !== "string") {
-    throw new GitButlerContractError(`GitButler status field ${path}.name must be a string.`);
+    throw new GitButlerContractError(`GitButler 状态字段 ${path}.name 必须是字符串。`);
   }
   // Current GitButler can emit an empty name for a deleted, advanced, or
   // otherwise ambiguous stack segment. Workspace remains authoritative; such
@@ -194,7 +194,7 @@ export function parseGitButlerStatus(
   try {
     decoded = JSON.parse(output);
   } catch {
-    throw new GitButlerContractError(`GitButler returned invalid JSON from \`${commandLabel}\`.`);
+    throw new GitButlerContractError(`GitButler 执行 \`${commandLabel}\` 时返回了无效的 JSON。`);
   }
 
   const root = requireRecord(decoded, "root");
@@ -255,19 +255,19 @@ async function verifyGitButlerVersion(runtime: ReviewGitButlerRuntime, cwd: stri
       const detail = result.stderr.trim();
       throw new GitButlerContractError(
         detail === "but not found"
-          ? `GitButler workspace detected, but the \`but\` CLI is not on PATH (requires ${GITBUTLER_MIN_VERSION} or newer).`
-          : `Could not run the GitButler CLI${detail ? `: ${detail}` : "."}`,
+          ? `检测到 GitButler 工作区，但在 PATH 中找不到 \`but\` CLI（需要 ${GITBUTLER_MIN_VERSION} 或更高版本）。`
+          : `无法运行 GitButler CLI${detail ? `: ${detail}` : "."}`,
       );
     }
 
     const actual = parseVersion(result.stdout);
     const minimum = parseVersion(GITBUTLER_MIN_VERSION);
     if (!actual || !minimum) {
-      throw new GitButlerContractError(`Could not parse GitButler version from: ${result.stdout.trim() || "<empty>"}`);
+      throw new GitButlerContractError(`无法从以下内容解析 GitButler 版本：${result.stdout.trim() || "<empty>"}`);
     }
     if (!versionAtLeast(actual, minimum)) {
       throw new GitButlerContractError(
-        `GitButler ${actual.display} is unsupported; Plannotator requires ${GITBUTLER_MIN_VERSION} or newer.`,
+        `不支持 GitButler ${actual.display}；Plannotator 需要 ${GITBUTLER_MIN_VERSION} 或更高版本。`,
       );
     }
   })();
@@ -323,7 +323,7 @@ async function loadStatus(runtime: ReviewGitButlerRuntime, cwd: string): Promise
     if (result.exitCode !== 0) {
       const detail = result.stderr.trim();
       throw new GitButlerContractError(
-        `GitButler status (\`${syntax.label}\`) failed${detail ? `: ${detail}` : ` with exit code ${result.exitCode}`}`,
+        `获取 GitButler 状态（\`${syntax.label}\`）失败${detail ? `: ${detail}` : ` with exit code ${result.exitCode}`}`,
       );
     }
     const parsed = parseGitButlerStatus(result.stdout, syntax.label);
@@ -427,7 +427,7 @@ function stackHasConflicts(stack: GitButlerStack): boolean {
 
 function buildDiffOptions(status: GitButlerStatus): GitContext["diffOptions"] {
   const options: GitContext["diffOptions"] = [
-    { id: GITBUTLER_WORKSPACE_DIFF, label: "Workspace (all applied changes)" },
+    { id: GITBUTLER_WORKSPACE_DIFF, label: "工作区（所有已应用的变更）" },
   ];
 
   for (const stack of status.stacks) {
@@ -442,14 +442,14 @@ function buildDiffOptions(status: GitButlerStatus): GitContext["diffOptions"] {
     ) {
       options.push({
         id: encodeTarget(GITBUTLER_STACK_PREFIX, stackAnchor.name),
-        label: `Stack: ${stackLabel(stack)} (committed)`,
+        label: `堆栈：${stackLabel(stack)}（已提交）`,
       });
     }
     for (const [index, branch] of stack.branches.entries()) {
       if (!branch.name || !branchTip(branch) || branchRangeHasConflicts(stack, index)) continue;
       options.push({
         id: encodeTarget(GITBUTLER_BRANCH_PREFIX, branch.name),
-        label: `Branch: ${branch.name} (committed)`,
+        label: `分支：${branch.name}（已提交）`,
       });
     }
   }
@@ -465,7 +465,7 @@ function buildGitButlerContext(root: string, status: GitButlerStatus): GitContex
     ])),
   ]));
   return {
-    currentBranch: "GitButler Workspace",
+    currentBranch: "GitButler 工作区",
     defaultBranch: status.mergeBase.commitId,
     diffOptions: buildDiffOptions(status),
     worktrees: [],
@@ -483,7 +483,7 @@ export async function getGitButlerContext(
   cwd?: string,
 ): Promise<GitContext> {
   const root = await getActiveWorkspaceRoot(runtime, cwd);
-  if (!root) throw new GitButlerContractError("GitButler workspace not found.");
+  if (!root) throw new GitButlerContractError("未找到 GitButler 工作区。");
   const status = await loadStatus(runtime, root);
   return buildGitButlerContext(root, status);
 }
@@ -556,16 +556,16 @@ async function branchRange(
   ], { cwd });
   if (history.exitCode !== 0) {
     throw new GitButlerContractError(
-      `Could not resolve GitButler branch commit ${tip}${history.stderr.trim() ? `: ${history.stderr.trim()}` : "."}`,
+      `无法解析 GitButler 分支提交 ${tip}${history.stderr.trim() ? `: ${history.stderr.trim()}` : "."}`,
     );
   }
   const objects = history.stdout.trim().split(/\s+/).filter(Boolean);
   if (objects.some((objectId) => !OBJECT_ID_RE.test(objectId))) {
-    throw new GitButlerContractError(`Git returned invalid ancestry data for GitButler branch commit ${tip}.`);
+    throw new GitButlerContractError(`Git 返回的 GitButler 分支提交 ${tip} 的祖先关系数据无效。`);
   }
   for (let index = 0; index < branch.commits.length; index += 1) {
     if (objects[index] !== branch.commits[index]?.commitId) {
-      throw new GitButlerContractError(`GitButler branch ${JSON.stringify(branch.name)} no longer matches its reported commit chain.`);
+      throw new GitButlerContractError(`GitButler 分支 ${JSON.stringify(branch.name)} 与其报告的提交链不再匹配。`);
     }
   }
   return {
@@ -584,7 +584,7 @@ async function resolvedBranchRange(
   if (!location) return null;
   if (branchRangeHasConflicts(location.stack, location.index)) {
     throw new GitButlerContractError(
-      `GitButler branch ${JSON.stringify(location.branch.name)} is conflicted; use the Workspace view until its stack is resolved.`,
+      `GitButler 分支 ${JSON.stringify(location.branch.name)} 存在冲突；在其所在堆栈的冲突解决前，请使用工作区视图。`,
     );
   }
   const range = await branchRange(runtime, location.branch, cwd);
@@ -600,7 +600,7 @@ async function resolvedBranchRange(
   }
   if (range.base !== expectedBase) {
     throw new GitButlerContractError(
-      `GitButler branch ${JSON.stringify(location.branch.name)} no longer matches its reported stack base.`,
+      `GitButler 分支 ${JSON.stringify(location.branch.name)} 与其报告的堆栈基点不再匹配。`,
     );
   }
   return { branch: location.branch, ...range };
@@ -617,7 +617,7 @@ async function validateWorkspaceMergeBase(
   );
   if (ancestor.exitCode !== 0) {
     throw new GitButlerContractError(
-      "GitButler's reported merge base is missing or is not an ancestor of the workspace HEAD.",
+      "GitButler 报告的合并基点不存在，或不是工作区 HEAD 的祖先。",
     );
   }
 }
@@ -630,7 +630,7 @@ async function resolvedStackRange(
 ): Promise<{ base: string; tip: string } | null> {
   if (stackHasConflicts(stack)) {
     throw new GitButlerContractError(
-      `GitButler stack ${JSON.stringify(stackLabel(stack))} is conflicted; use the Workspace view until it is resolved.`,
+      `GitButler 堆栈 ${JSON.stringify(stackLabel(stack))} 存在冲突；在冲突解决前，请使用工作区视图。`,
     );
   }
   const tip = stackTip(stack);
@@ -640,7 +640,7 @@ async function resolvedStackRange(
     { cwd },
   );
   if (ancestor.exitCode !== 0) {
-    throw new GitButlerContractError("The GitButler stack is not descended from the reported workspace merge base.");
+    throw new GitButlerContractError("GitButler 堆栈并非派生自报告的工作区合并基点。");
   }
   return { base: status.mergeBase.commitId, tip };
 }
@@ -666,7 +666,7 @@ async function diffObjects(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new GitButlerContractError(
-      `Git failed while building the GitButler diff: ${message}`,
+      `Git 生成 GitButler 差异时失败：${message}`,
     );
   }
 }
@@ -675,7 +675,7 @@ function errorResult(diffType: DiffType, error: unknown): DiffResult {
   const message = error instanceof Error ? error.message : String(error);
   return {
     patch: "",
-    label: "GitButler error",
+    label: "GitButler 错误",
     error: message,
     fingerprint: `gitbutler:${diffType}:error:${hashFingerprintPart(message)}`,
   };
@@ -705,10 +705,10 @@ export async function runGitButlerDiff(
   try {
     const parsed = parseGitButlerDiffType(diffType);
     if (!parsed) {
-      return errorResult(diffType, "Invalid GitButler diff type.");
+      return errorResult(diffType, "GitButler 差异类型无效。");
     }
     const root = await getActiveWorkspaceRoot(runtime, cwd);
-    if (!root) throw new GitButlerContractError("The GitButler workspace is no longer active.");
+    if (!root) throw new GitButlerContractError("GitButler 工作区已不再处于活动状态。");
     const status = await loadStatus(runtime, root);
     const context = buildGitButlerContext(root, status);
 
@@ -721,32 +721,32 @@ export async function runGitButlerDiff(
         options,
         "strict",
       );
-      return snapshotResult(diffType, context, patch, "GitButler workspace (all applied changes)");
+      return snapshotResult(diffType, context, patch, "GitButler 工作区（所有已应用的变更）");
     }
 
     if (parsed.kind === "stack") {
       const stack = findStack(status, parsed.branchName);
       if (!stack) {
-        throw new GitButlerContractError(`GitButler stack ${JSON.stringify(parsed.branchName)} no longer exists.`);
+        throw new GitButlerContractError(`GitButler 堆栈 ${JSON.stringify(parsed.branchName)} 已不存在。`);
       }
       const range = await resolvedStackRange(runtime, status, stack, root);
       if (!range) {
-        return snapshotResult(diffType, context, "", `Stack: ${stackLabel(stack)} (no committed changes)`);
+        return snapshotResult(diffType, context, "", `堆栈：${stackLabel(stack)}（无已提交的变更）`);
       }
       const patch = await diffObjects(runtime, range.base, range.tip, root, options);
-      return snapshotResult(diffType, context, patch, `Stack: ${stackLabel(stack)} (committed changes)`);
+      return snapshotResult(diffType, context, patch, `堆栈：${stackLabel(stack)}（已提交的变更）`);
     }
 
     const branch = findBranch(status, parsed.branchName);
     if (!branch) {
-      throw new GitButlerContractError(`GitButler branch ${JSON.stringify(parsed.branchName)} no longer exists.`);
+      throw new GitButlerContractError(`GitButler 分支 ${JSON.stringify(parsed.branchName)} 已不存在。`);
     }
     const range = await resolvedBranchRange(runtime, status, parsed.branchName, root);
     if (!range) {
-      return snapshotResult(diffType, context, "", `Branch: ${branch.name} (no committed changes)`);
+      return snapshotResult(diffType, context, "", `分支：${branch.name}（无已提交的变更）`);
     }
     const patch = await diffObjects(runtime, range.base, range.tip, root, options);
-    return snapshotResult(diffType, context, patch, `Branch: ${branch.name} (committed changes)`);
+    return snapshotResult(diffType, context, patch, `分支：${branch.name}（已提交的变更）`);
   } catch (error) {
     return errorResult(diffType, error);
   }
@@ -899,6 +899,6 @@ export async function getGitButlerDiffFingerprint(
 ): Promise<string> {
   const result = await runGitButlerDiff(runtime, diffType, cwd, options);
   if (typeof result.fingerprint === "string") return result.fingerprint;
-  const detail = result.error ?? `No fingerprint for ${result.label}`;
+  const detail = result.error ?? `未找到 ${result.label} 的指纹`;
   return `gitbutler:${diffType}:error:${hashFingerprintPart(detail)}`;
 }

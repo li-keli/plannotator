@@ -30,12 +30,12 @@ export function cookieHostDescription(
 ): string {
   if (setting.env !== undefined) {
     return setting.env.trim() === ''
-      ? 'Set by PLANNOTATOR_URL_HOST in your environment (empty).'
-      : `Set by PLANNOTATOR_URL_HOST=${setting.env.trim()} in your environment.`;
+      ? "由环境变量 PLANNOTATOR_URL_HOST 设置（值为空）。"
+      : `由环境变量 PLANNOTATOR_URL_HOST=${setting.env.trim()} 设置。`;
   }
-  if (setting.urlHost !== undefined) return `config.json sets urlHost to ${setting.urlHost}; this switch never replaces it.`;
-  const notifications = options.inbox ? ' Notifications need allowing once there.' : '';
-  return `Keeps Plannotator's cookies away from your other localhost apps. Starts from the next session; this browser's preferences start fresh once.${notifications}`;
+  if (setting.urlHost !== undefined) return `config.json 已将 urlHost 设为 ${setting.urlHost}，此开关不会覆盖该设置。`;
+  const notifications = options.inbox ? " 需要在新地址上允许一次通知。" : '';
+  return `将 Plannotator 的 Cookie 与其他 localhost 应用隔离。下次会话起生效，届时此浏览器中的偏好设置将重置一次。${notifications}`;
 }
 
 interface CookieHostState {
@@ -80,12 +80,12 @@ export function useCookieHostSetting(): {
         if (saved) setState(saved);
         if (!res.ok) {
           if (!saved) setState((current) => (current ? { ...current, on: !next } : current));
-          setError(typeof body.error === 'string' ? body.error : 'The setting could not be saved.');
+          setError(typeof body.error === 'string' ? body.error : "无法保存设置。");
         }
       })
       .catch(() => {
         setState((current) => (current ? { ...current, on: !next } : current));
-        setError('The setting could not be saved.');
+        setError("无法保存设置。");
       });
   }, []);
 

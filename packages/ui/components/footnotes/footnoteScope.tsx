@@ -76,7 +76,7 @@ export const FootnoteRef: React.FC<{ scope: FootnoteScope; label: string; number
     <a
       href={`#${noteId(scope, number)}`}
       role="doc-noteref"
-      aria-label={`Footnote ${number}`}
+      aria-label={`脚注 ${number}`}
       data-footnote-ref={label}
       className="px-px font-medium text-primary no-underline hover:underline focus-visible:underline"
       {...inPlaceLinkHandlers((link) => {

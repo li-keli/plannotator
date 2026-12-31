@@ -17,7 +17,7 @@ export function ProfileRefCardView({ result, pinned, onClose, sheet }: RefCardVi
   const d = result.data as unknown as ForgeProfileCardData;
   const forge = FORGE_SPECS[d.forge].name;
   const btn = sheet ? 'min-h-11 px-3' : 'h-7 px-2.5';
-  const orgWord = d.kind === 'org' ? (d.forge === 'gitlab' ? 'Group' : 'Organization') : null;
+  const orgWord = d.kind === 'org' ? (d.forge === 'gitlab' ? "群组" : "组织") : null;
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-ref-card-profile={d.kind}>
       <div className="flex-none px-3.5 pb-3 pt-3" data-ref-card-head="">
@@ -50,7 +50,7 @@ export function ProfileRefCardView({ result, pinned, onClose, sheet }: RefCardVi
         <span className="min-w-0 flex-1 truncate">{d.followers !== null ? followersText(d.followers) : null}</span>
         {onClose && (pinned || sheet) ? (
           <button type="button" onClick={onClose} className={`${btn} rounded-md hover:bg-muted hover:text-foreground`} data-ref-card-close="">
-            Close
+            关闭
           </button>
         ) : null}
         <a
@@ -60,7 +60,7 @@ export function ProfileRefCardView({ result, pinned, onClose, sheet }: RefCardVi
           className={`${btn} inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 font-medium text-primary hover:bg-primary/15`}
           data-ref-card-open=""
         >
-          Open on {forge} <span aria-hidden="true">↗</span>
+          打开平台： {forge} <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>

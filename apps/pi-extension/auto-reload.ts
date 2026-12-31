@@ -122,7 +122,7 @@ function clearMarker(): void {
 
 /** The line after an automatic reload. */
 export function autoReloadedText(to: string): string {
-	return `Plannotator updated to ${to}. Pi reloaded while idle.`;
+	return `Plannotator 已更新至 ${to}。Pi 已在空闲时重新加载。`;
 }
 
 /** "0.84.2" >= "0.84.2"; anything unparseable counts as too old. */
@@ -157,13 +157,13 @@ export interface QuietState {
 /** Why a reload must wait now, or null when nothing can be lost. */
 export function reloadBlockedBy(s: QuietState): string | null {
 	if (s.running || !s.idle) return "a run";
-	if (s.pendingMessages) return "a queued message";
+	if (s.pendingMessages) return "有消息正在排队";
 	if (s.compacting) return "a compaction";
-	if (s.inputAt !== null && s.now - s.inputAt < INPUT_GRACE_MS) return "a submitted prompt";
-	if (s.openPrompts > 0) return "an open dialog";
+	if (s.inputAt !== null && s.now - s.inputAt < INPUT_GRACE_MS) return "有已提交的提示词";
+	if (s.openPrompts > 0) return "有打开的对话框";
 	if (s.plannotatorBusy) return s.plannotatorBusy;
 	if (s.lastKeyAt !== null && s.now - s.lastKeyAt < QUIET_MS) return "typing";
-	if (s.editorText.trim() !== "") return "text in the editor";
+	if (s.editorText.trim() !== "") return "编辑器中有文本";
 	return null;
 }
 
@@ -367,7 +367,7 @@ export function setupAutoReload(pi: AutoReloadPi, options: AutoReloadOptions): A
 
 	// Pi only: Oh My Pi's command context has no reload().
 	if (options.host === "pi") pi.registerCommand(AUTO_RELOAD_COMMAND, {
-		description: "Reload Pi to load the updated Plannotator (the same as /reload)",
+		description: "重新加载 Pi 以载入更新后的 Plannotator（等同于 /reload）",
 		handler: async (args, cmdCtx) => {
 			const automatic = args.trim() === "auto";
 			if (automatic) {

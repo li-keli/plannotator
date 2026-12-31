@@ -72,7 +72,7 @@ export function parseDiagramEngineUrls(value: unknown): DiagramEngineUrls | null
 function asEngine(value: unknown): DiagramEngineModule {
   const mod = value as Partial<DiagramEngineModule> | null;
   if (!mod || mod.apiVersion !== DIAGRAM_ENGINE_API_VERSION || typeof mod.DiagramFence !== 'function') {
-    throw new Error('The diagram engine this server sent does not match this page.');
+    throw new Error("服务器发送的图表引擎与当前页面不匹配。");
   }
   return mod as DiagramEngineModule;
 }

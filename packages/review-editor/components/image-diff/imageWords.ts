@@ -5,24 +5,24 @@ import type { Size } from './geometry';
 export function describeImageError(error: Pick<ReviewImageError, 'reason' | 'bytes' | 'width' | 'height'>): string {
   switch (error.reason) {
     case 'lfs-pointer':
-      return 'not downloaded on this machine (Git LFS)';
+      return "尚未下载到本机（Git LFS）";
     case 'lfs-mismatch':
-      return 'the local Git LFS copy does not match';
+      return "本地 Git LFS 副本不匹配";
     case 'not-image':
-      return 'not a recognized image format';
+      return "无法识别图片格式";
     case 'decode':
-      return 'could not be decoded';
+      return "无法解码";
     case 'too-large':
-      if (error.width && error.height) return `${error.width} × ${error.height} px is over the preview limit`;
-      return `larger than ${MAX_REVIEW_IMAGE_PREVIEW_LABEL}${error.bytes ? ` (${formatImageBytes(error.bytes)})` : ''}`;
+      if (error.width && error.height) return `${error.width} × ${error.height} px 超出预览限制`;
+      return `大于 ${MAX_REVIEW_IMAGE_PREVIEW_LABEL}${error.bytes ? ` (${formatImageBytes(error.bytes)})` : ''}`;
     case 'missing':
-      return 'not found at this version';
+      return "此版本中未找到";
     case 'stale':
-      return 'the diff changed; refresh the review';
+      return "差异已更新，请刷新审阅";
     case 'network':
-      return 'the server could not be reached';
+      return "无法连接到服务器";
     default:
-      return 'could not be loaded';
+      return "无法加载";
   }
 }
 
@@ -39,6 +39,6 @@ export function sizeChange(before: Size | null, after: Size | null, beforeBytes:
   if (before && after && before.width !== after.width) parts.push(`${signed(after.width - before.width, String(Math.abs(after.width - before.width)))} wide`);
   if (before && after && before.height !== after.height) parts.push(`${signed(after.height - before.height, String(Math.abs(after.height - before.height)))} tall`);
   const bytes = afterBytes - beforeBytes;
-  parts.push(bytes === 0 ? 'same size' : signed(bytes, formatImageBytes(Math.abs(bytes))));
+  parts.push(bytes === 0 ? "尺寸相同" : signed(bytes, formatImageBytes(Math.abs(bytes))));
   return `(${parts.join(', ')})`;
 }

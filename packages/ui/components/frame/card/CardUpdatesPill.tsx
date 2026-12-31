@@ -18,7 +18,7 @@ export function CardUpdatesPill({ count, onShow }: { readonly count: number; rea
       </span>
       {count > 0 && (
         <button type="button" data-frame-card-updates="" onClick={onShow}>
-          {words} · Show
+          {words} · 显示
         </button>
       )}
     </>

@@ -150,7 +150,7 @@ export const FloatingSelectionActionsPicker: React.FC<{
       ref={ref}
       data-pn-portal=""
       role="listbox"
-      aria-label="Actions"
+      aria-label={"操作"}
       data-selection-actions-picker
       data-floating-picker="true"
       data-pn-touch-selection-offer={unpainted ? '' : undefined}

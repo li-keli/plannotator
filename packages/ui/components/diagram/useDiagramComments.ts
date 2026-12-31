@@ -327,7 +327,7 @@ export function useDiagramComments({
     async (body: string) => {
       if (composer === null || submitting || onCreateComment === undefined) return;
       if (composer.sourceLine === null && sourceDirty) {
-        setSubmitError('Save the draft before commenting on a part that only exists in it.');
+        setSubmitError("要评论仅存在于草稿中的部分，请先保存草稿。");
         return;
       }
       const text = body.trim();
@@ -343,7 +343,7 @@ export function useDiagramComments({
         setComposer(null);
       } catch (error) {
         // The draft stays open with its text; the person retries.
-        setSubmitError(error instanceof Error && error.message ? error.message : "Couldn't save the comment. Try again.");
+        setSubmitError(error instanceof Error && error.message ? error.message : "无法保存评论。请重试。");
       } finally {
         setSubmitting(false);
       }

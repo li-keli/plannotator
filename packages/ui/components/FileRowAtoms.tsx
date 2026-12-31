@@ -16,11 +16,11 @@ export const ViewedControl: React.FC<{
   /** The file, for a screen reader's name; a host's rows pass it. */
   name?: string;
 }> = ({ isViewed, onToggle, name }) => (
-  <Tooltip content={isViewed ? 'Viewed — click to unmark' : 'Mark as viewed'} side="bottom">
+  <Tooltip content={isViewed ? "已看 — 点击取消标记" : "标为已看"} side="bottom">
     <span
       role="checkbox"
       aria-checked={isViewed}
-      aria-label={name ? (isViewed ? `${name}: viewed, unmark` : `Mark ${name} as viewed`) : isViewed ? 'Viewed — unmark' : 'Mark as viewed'}
+      aria-label={name ? (isViewed ? `${name}：已看，取消标记` : `将 ${name} 标为已看`) : isViewed ? "已看 — 取消标记" : "标为已看"}
       // tabIndex + key handling: these controls live INSIDE the row <button>
       // (a real nested <button> is invalid HTML), so they need their own
       // focus stop and Enter/Space activation to be keyboard-operable.

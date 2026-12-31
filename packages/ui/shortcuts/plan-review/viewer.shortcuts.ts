@@ -3,19 +3,19 @@ import { createShortcutScopeHook } from '../runtime';
 
 export const viewerShortcuts = defineShortcutScope({
   id: 'viewer',
-  title: 'Viewer',
+  title: "查看器",
   shortcuts: {
     copySelection: {
-      description: 'Copy selected text',
+      description: "复制选中文本",
       bindings: ['Mod+C'],
-      section: 'Annotations',
+      section: "批注",
       displayOrder: 25,
     },
     closeLightbox: {
-      description: 'Close image lightbox',
+      description: "关闭图片灯箱",
       bindings: ['Escape'],
-      section: 'Annotations',
-      hint: 'Available while an image is open in the lightbox.',
+      section: "批注",
+      hint: "在灯箱中打开图片时可用。",
       displayOrder: 70,
     },
   },

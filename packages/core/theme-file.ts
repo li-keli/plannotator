@@ -415,33 +415,33 @@ export function isSyntaxScope(value: unknown): value is string {
  */
 export function validateSyntaxRules(value: unknown, field: string): { ok: true; rules: ThemeSyntaxRule[] } | { ok: false; problem: ThemeFileProblem } {
   const no = (f: string, message: string) => ({ ok: false as const, problem: { field: f, message } });
-  if (!Array.isArray(value)) return no(field, 'a list of code colour rules, like [{ "scope": "comment", "foreground": "#6a737d" }].');
-  if (value.length > THEME_SYNTAX_RULES_MAX) return no(field, `${value.length} rules; at most ${THEME_SYNTAX_RULES_MAX}.`);
+  if (!Array.isArray(value)) return no(field, "代码颜色规则列表，例如 [{ \"scope\": \"comment\", \"foreground\": \"#6a737d\" }]。");
+  if (value.length > THEME_SYNTAX_RULES_MAX) return no(field, `共 ${value.length} 条规则，最多允许 ${THEME_SYNTAX_RULES_MAX} 条。`);
   const rules: ThemeSyntaxRule[] = [];
   for (let i = 0; i < value.length; i++) {
     const at = `${field}[${i}]`;
     const rule = value[i];
-    if (!isPlainObject(rule)) return no(at, 'a rule is an object: { "scope", "foreground", "background", "fontStyle" }.');
+    if (!isPlainObject(rule)) return no(at, "规则必须是对象：{ \"scope\", \"foreground\", \"background\", \"fontStyle\" }。");
     for (const key of Object.keys(rule)) {
-      if (!RULE_KEYS.has(key)) return no(`${at}.${key}`, 'not a rule field (scope, foreground, background, fontStyle).');
+      if (!RULE_KEYS.has(key)) return no(`${at}.${key}`, "不是有效的规则字段（scope、foreground、background、fontStyle）。");
     }
     const { scope, foreground, background, fontStyle } = rule;
     const scopes = Array.isArray(scope) ? scope : [scope];
     if (scopes.length === 0 || scopes.length > THEME_SCOPES_PER_RULE_MAX || !scopes.every(isSyntaxScope)) {
-      return no(`${at}.scope`, `${shown(Array.isArray(scope) ? scopes.find((x) => !isSyntaxScope(x)) ?? scope : scope)} is not a scope: letters, digits and . _ - , : > | & ( ) * + and spaces, at most ${THEME_SCOPE_MAX}; a list holds at most ${THEME_SCOPES_PER_RULE_MAX}.`);
+      return no(`${at}.scope`, `${shown(Array.isArray(scope) ? scopes.find((x) => !isSyntaxScope(x)) ?? scope : scope)} 不是有效的作用域：只能包含字母、数字、. _ - , : > | & ( ) * + 和空格，最多 ${THEME_SCOPE_MAX} 个字符；列表最多包含 ${THEME_SCOPES_PER_RULE_MAX} 项。`);
     }
     const out: ThemeSyntaxRule = { scope: Array.isArray(scope) ? [...(scope as string[])] : (scope as string) };
     for (const [key, v] of [['foreground', foreground], ['background', background]] as const) {
       if (v === undefined) continue;
-      if (!isSyntaxColour(v)) return no(`${at}.${key}`, `${shown(v)} is not a code colour. Use #rgb, #rrggbb or #rrggbbaa.`);
+      if (!isSyntaxColour(v)) return no(`${at}.${key}`, `${shown(v)} 不是有效的代码颜色。请使用 #rgb、#rrggbb 或 #rrggbbaa。`);
       out[key] = v;
     }
     if (fontStyle !== undefined) {
-      if (!isSyntaxFontStyle(fontStyle)) return no(`${at}.fontStyle`, `${shown(fontStyle)} is not a font style: "", or any of ${THEME_FONT_STYLES.join(', ')} separated by spaces.`);
+      if (!isSyntaxFontStyle(fontStyle)) return no(`${at}.fontStyle`, `${shown(fontStyle)} 不是有效的字体样式：请使用 ""，或从 ${THEME_FONT_STYLES.join(', ')} 中任选样式并用空格分隔。`);
       out.fontStyle = fontStyle;
     }
     if (out.foreground === undefined && out.background === undefined && out.fontStyle === undefined) {
-      return no(at, 'a rule sets a foreground, a background or a fontStyle.');
+      return no(at, "规则必须设置 foreground、background 或 fontStyle。");
     }
     rules.push(out);
   }
@@ -463,7 +463,7 @@ export const INVISIBLE_NAME_CHARS = /[\u00ad\u034f\u061c\u180e\u200b\u200e\u200f
 
 /** Show a refused value in a message: short, quoted, control characters visible. */
 function shown(value: unknown): string {
-  if (typeof value !== 'string') return value === null ? 'null' : Array.isArray(value) ? 'a list' : typeof value === 'object' ? 'an object' : String(value);
+  if (typeof value !== 'string') return value === null ? 'null' : Array.isArray(value) ? 'a list' : typeof value === 'object' ? "一个对象" : String(value);
   const text = JSON.stringify(value.length > 40 ? `${value.slice(0, 40)}…` : value);
   return text;
 }
@@ -482,26 +482,26 @@ export function isBuiltInThemeId(id: string): boolean {
  * The first problem found is returned, naming its field.
  */
 export function validateThemeFile(input: unknown): ThemeFileResult {
-  if (!isPlainObject(input)) return refuse('(file)', 'a theme file is one JSON object.');
+  if (!isPlainObject(input)) return refuse('(file)', "主题文件必须是单个 JSON 对象。");
   if (input[THEME_FILE_MARKER] !== THEME_FILE_VERSION) {
-    return refuse(THEME_FILE_MARKER, `must be ${THEME_FILE_VERSION} (this says the file is a Plannotator theme).`);
+    return refuse(THEME_FILE_MARKER, `必须为 ${THEME_FILE_VERSION}（用于标明该文件是 Plannotator 主题）。`);
   }
   for (const key of Object.keys(input)) {
-    if (!TOP_LEVEL_KEYS.has(key)) return refuse(key, 'not a theme file field (plannotatorTheme, id, name, dark, light).');
+    if (!TOP_LEVEL_KEYS.has(key)) return refuse(key, "不是有效的主题文件字段（plannotatorTheme、id、name、dark、light）。");
   }
   const { id, name } = input;
   if (typeof id !== 'string' || !THEME_ID_PATTERN.test(id)) {
-    return refuse('id', `${shown(id)} is not a theme id: lowercase letters, digits and dashes, starting with a letter or digit, at most 64.`);
+    return refuse('id', `${shown(id)} 不是有效的主题 ID：只能包含小写字母、数字和连字符，必须以字母或数字开头，最多 64 个字符。`);
   }
-  if (isBuiltInThemeId(id)) return refuse('id', `"${id}" is a built-in theme; pick another id.`);
+  if (isBuiltInThemeId(id)) return refuse('id', `“${id}”是内置主题，请使用其他 ID。`);
   if (typeof name !== 'string' || name.trim().length === 0 || name.length > THEME_NAME_MAX || CONTROL_CHARS.test(name) || new RegExp(INVISIBLE_NAME_CHARS.source).test(name)) {
-    return refuse('name', `${shown(name)} is not a theme name: 1 to ${THEME_NAME_MAX} characters on one line, with no invisible or text-direction characters.`);
+    return refuse('name', `${shown(name)} 不是有效的主题名称：必须为单行，长度为 1 至 ${THEME_NAME_MAX} 个字符，且不能包含不可见字符或文本方向控制符。`);
   }
   const theme: ThemeFile = { plannotatorTheme: 1, id, name: name.trim() };
   for (const half of ['dark', 'light'] as const) {
     const tokens = input[half];
     if (tokens === undefined) continue;
-    if (!isPlainObject(tokens)) return refuse(half, 'an object of colours, like { "background": "#101418" }.');
+    if (!isPlainObject(tokens)) return refuse(half, "颜色对象，例如 { \"background\": \"#101418\" }。");
     const out: ThemeFileHalfTokens = {};
     for (const [key, value] of Object.entries(tokens)) {
       if (key === SYNTAX_KEY) {
@@ -511,17 +511,17 @@ export function validateThemeFile(input: unknown): ThemeFileResult {
         continue;
       }
       if (!KNOWN_TOKENS.has(key)) {
-        const hint = key.startsWith('--') && KNOWN_TOKENS.has(key.slice(2)) ? ` Write it without the leading --: "${key.slice(2)}".` : '';
-        return refuse(`${half}.${key}`, `not a theme colour.${hint || ` The colours: ${THEME_TOKENS.join(', ')}, and optionally ${OPTIONAL_THEME_TOKENS.join(', ')}; code colours go in "syntax".`}`);
+        const hint = key.startsWith('--') && KNOWN_TOKENS.has(key.slice(2)) ? ` 请去掉开头的 --，写为“${key.slice(2)}”。` : '';
+        return refuse(`${half}.${key}`, `不是有效的主题颜色。${hint || ` The colours: ${THEME_TOKENS.join(', ')}, and optionally ${OPTIONAL_THEME_TOKENS.join(', ')}; code colours go in "syntax".`}`);
       }
       if (!isThemeColour(value)) {
-        return refuse(`${half}.${key}`, `${shown(value)} is not a colour. Use #rrggbb, rgb(), hsl() or oklch() with plain numbers.`);
+        return refuse(`${half}.${key}`, `${shown(value)} 不是有效的颜色。请使用 #rrggbb，或使用纯数字参数的 rgb()、hsl() 或 oklch()。`);
       }
       out[key as ThemeToken] = value;
     }
     theme[half] = out;
   }
-  if (!theme.dark && !theme.light) return refuse('dark', 'a theme needs a "dark" half, a "light" half, or both.');
+  if (!theme.dark && !theme.light) return refuse('dark', "主题必须包含 \"dark\" 或 \"light\" 部分，也可以两者都包含。");
   return { ok: true, theme };
 }
 
@@ -596,8 +596,8 @@ export function missingThemeTokens(tokens: Partial<ThemeTokens> | undefined): Th
 function cssBlock(selector: string, tokens: ThemeTokens): string {
   const lines: string[] = [];
   for (const [key, value] of Object.entries(tokens)) {
-    if (!KNOWN_TOKENS.has(key)) throw new Error(`theme css: ${key} is not a theme colour`);
-    if (!isThemeColour(value)) throw new Error(`theme css: ${key} is not a colour`);
+    if (!KNOWN_TOKENS.has(key)) throw new Error(`主题 CSS：${key} 不是主题颜色`);
+    if (!isThemeColour(value)) throw new Error(`主题 CSS：${key} 不是有效颜色`);
     lines.push(`  --${key}: ${value};`);
   }
   return `${selector} {\n${lines.join('\n')}\n}`;
@@ -610,7 +610,7 @@ function cssBlock(selector: string, tokens: ThemeTokens): string {
  * id or colour, so a value that slipped past validation never reaches a page.
  */
 export function themeFileCss(theme: ThemeFile): string {
-  if (!THEME_ID_PATTERN.test(theme.id) || isBuiltInThemeId(theme.id)) throw new Error(`theme css: bad id ${JSON.stringify(theme.id)}`);
+  if (!THEME_ID_PATTERN.test(theme.id) || isBuiltInThemeId(theme.id)) throw new Error(`主题 CSS：ID ${JSON.stringify(theme.id)} 无效`);
   const base = `.theme-${theme.id}`;
   const app = `${base} {\n${APP_FONT_AND_RADIUS.map((line) => `  ${line};`).join('\n')}\n}`;
   if (theme.dark && theme.light) {

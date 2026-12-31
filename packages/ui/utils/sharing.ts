@@ -323,7 +323,7 @@ export async function createShortShareUrl(
 
     if (!response.ok) {
       if (response.status === 413) {
-        throw new ShortShareUrlError(await readPasteError(response, 'Share payload is too large'));
+        throw new ShortShareUrlError(await readPasteError(response, "分享数据过大"));
       }
       console.warn(`[sharing] Paste service returned ${response.status}`);
       return null;

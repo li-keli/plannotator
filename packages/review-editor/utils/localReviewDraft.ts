@@ -34,7 +34,7 @@ export function localReviewDraftTransport(target: string, clientId: string): Dra
     }
     if (!response.ok) {
       const Failed = response.status < 500 ? DraftRefusedError : Error;
-      throw new Failed('Could not persist review draft; the review target may have changed.');
+      throw new Failed("无法保存审阅草稿，审阅目标可能已变更。");
     }
     return response;
   };

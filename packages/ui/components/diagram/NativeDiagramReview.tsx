@@ -294,18 +294,18 @@ function Loader(props: NativeDiagramReviewProps) {
   }, [drawing, error, resolution, props.onResolutionChange]);
 
   return <section ref={host} className={cn('ndr annotation-exclude', props.inline && 'ndr-inline', props.poster && 'ndr-poster-frame', props.className)}
-    style={props.frame && !props.poster && height !== undefined ? { height } : undefined} aria-label={drawing?.title ?? 'Diagram'} aria-describedby={drawing ? descriptionId : undefined}>
+    style={props.frame && !props.poster && height !== undefined ? { height } : undefined} aria-label={drawing?.title ?? "图表"} aria-describedby={drawing ? descriptionId : undefined}>
     {drawing && <span className="sr-only" id={descriptionId}>{drawing.diagram.description}</span>}
     {/* A poster: the whole drawing as one clean picture, one button that opens it large, where it is worked with. */}
     {/* Several posters in a thread share the name; each is described by its drawing's own title. */}
     {drawing && props.poster ? <>
       <span className="sr-only" id={posterTitleId}>{drawing.title}</span>
-      <button type="button" className="ndr-poster" data-diagram-expand="" aria-label="Expand diagram" aria-describedby={posterTitleId} title="Expand diagram"
+      <button type="button" className="ndr-poster" data-diagram-expand="" aria-label={"展开图表"} aria-describedby={posterTitleId} title={"展开图表"}
         onClick={props.poster}>{picture && <img src={picture} alt="" draggable={false} width={drawing.diagram.width} height={drawing.diagram.height} />}</button>
     </>
     : drawing ? <ReviewSurface {...props} drawing={drawing} parts={parts} /> : error
-      ? <div className="ndr-status" role="alert"><strong>Couldn’t draw the diagram</strong><p>{error}</p></div>
-      : <div className="ndr-status" role="status">Drawing diagram…</div>}
+      ? <div className="ndr-status" role="alert"><strong>无法绘制图表</strong><p>{error}</p></div>
+      : <div className="ndr-status" role="status">正在绘制图表…</div>}
   </section>;
 }
 
@@ -622,7 +622,7 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
     const moreAbove = !!frame && !!frameSize && drawingTop < -1 && !notePanned;
     const moreBelow = !!frame && !!frameSize && drawingBottom > frameSize.height + 1;
     return <>
-      <div className="ndr-targets" role="group" aria-label="Parts of the diagram">
+      <div className="ndr-targets" role="group" aria-label={"图表的各个部分"}>
         {diagram.parts.map((part, i) => {
           const references = part.refs.length ? `${part.refs.length} reference${part.refs.length === 1 ? '' : 's'}` : '';
           const label = `${part.kind} ${part.title}${references && `, ${references}`}`;
@@ -662,7 +662,7 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
         })}
       </div>
       {pins.map(({ comment, part, x, y, index }) => <button type="button" key={comment.id} data-native-pin={index} data-native-comment={comment.id}
-        className="ndr-bubble" style={{ left: x, top: y }} aria-label={`Comment ${comment.number ?? index + 1} on ${part.title}`}
+        className="ndr-bubble" style={{ left: x, top: y }} aria-label={`关于 ${part.title} 的评论 ${comment.number ?? index + 1}`}
         // A host-owned note opens nothing here: the pin says it is the selected comment instead.
         aria-expanded={notes === 'host' ? undefined : card?.commentId === comment.id}
         aria-pressed={notes === 'host' ? card?.commentId === comment.id : undefined} onClick={() => showComment(comment)}>
@@ -670,8 +670,8 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
       </button>)}
       {moreAbove && <div className="ndr-more" data-native-more="above" aria-hidden="true" />}
       {moreBelow && <div className="ndr-more" data-native-more="below" aria-hidden="true" />}
-      {onOpenLatest && <Button type="button" data-native-latest="" data-diagram-control="" className="absolute z-10 top-3 left-3 rounded-full" size="xs" variant="secondary" onClick={onOpenLatest}>Open latest</Button>}
-      {onAskAI && !asking && <Button data-native-ask="" className="ndr-ask-button" variant="outline" onClick={ask}><MessageCircleQuestion />Ask AI</Button>}
+      {onOpenLatest && <Button type="button" data-native-latest="" data-diagram-control="" className="absolute z-10 top-3 left-3 rounded-full" size="xs" variant="secondary" onClick={onOpenLatest}>打开最新版本</Button>}
+      {onAskAI && !asking && <Button data-native-ask="" className="ndr-ask-button" variant="outline" onClick={ask}><MessageCircleQuestion />询问 AI</Button>}
       {card && activePart && anchorRect && !asking && !(notes === 'host' && (card.commentId || card.mode === 'write')) && <FloatingCard key={partKey(activePart) + (card.commentId ?? '')}
         pinBounds={selectedPin ? pins.map(p => ({ left: p.x - 16, top: p.y - 16, width: 32, height: 32 })) : undefined}
         part={selectedPin ? partFace(activePart, viewport) : undefined} others={selectedPin ? othersWords(activePart, parts, viewport) : undefined}
@@ -680,7 +680,7 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
           setNotePanned(true);
           return () => { setNotePanned(false); return undo(); };
         })}
-        anchor={anchorRect} placer={placeCard} host={hostRef.current} mode={card.mode} heading={card.mode === 'references' ? activePart.title : `Comment on ${activePart.title}`}
+        anchor={anchorRect} placer={placeCard} host={hostRef.current} mode={card.mode} heading={card.mode === 'references' ? activePart.title : `评论 ${activePart.title}`}
         pinned={card.pinned} compact={compactCard && card.mode === 'references'} keyboardOpen={!!card.keyboard} onClose={card.mode === 'write' ? leaveCommentEditor : () => close()} onEnter={stopTimers} onLeave={leavePreview}>
         {card.mode === 'write' ? <>
           {/* Opened straight from the part, the editor names it as its card would have. */}
@@ -692,22 +692,22 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
           // Opened straight from the part: its other actions stay one press away, as icons in the editor's row.
           lead={card.direct && !card.commentId ? <>
             {cardActions(activePart).map(action => <CardActionButton key={action.label} action={{ ...action, iconOnly: true }} />)}
-            {onAskAI && <CardActionButton action={{ label: 'Ask AI', icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
+            {onAskAI && <CardActionButton action={{ label: "询问 AI", icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
           </> : undefined}
           onChange={value => drafts.current.set(commentKey, value)}
-          label={`Comment on ${activePart.title}`} original={selectedComment?.text}
+          label={`评论 ${activePart.title}`} original={selectedComment?.text}
           onSubmit={text => selectedComment ? onEditComment!(selectedComment.id, text) : onCreateComment!(card.anchor, text)}
           onCancel={() => { drafts.current.delete(commentKey); leaveCommentEditor(); }}
           onDone={text => {
             focusSaved.current = { id: selectedComment?.id, previous: new Set(comments.map(c => c.id)), anchor: card.anchor, text };
-            drafts.current.delete(commentKey); setNotice(`Comment saved on ${activePart.title}`); close(false);
+            drafts.current.delete(commentKey); setNotice(`已保存对 ${activePart.title} 的评论`); close(false);
           }} /></> :
         card.mode === 'note' && selectedComment ? <SavedNote number={selectedComment.number ?? comments.indexOf(selectedComment) + 1} text={selectedComment.text}
           onEdit={onEditComment && (() => setCard({ ...card, mode: 'write' }))}
           onDelete={onDeleteComment && (() => onDeleteComment(selectedComment.id))}
           onDeleted={() => {
             drafts.current.delete(commentKey);
-            setNotice(`Comment deleted from ${activePart.title}`);
+            setNotice(`已删除对 ${activePart.title} 的评论`);
             setCard({ anchor: card.anchor, mode: 'references', pinned: true, keyboard: true });
             onSelectComment?.(null);
           }} onClose={() => close()} /> : compactCard ? <div className="ndr-compact">
@@ -716,11 +716,11 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
             <strong className="ndr-compact-title" title={activePart.title}>{activePart.title}</strong>
             {card.pinned && <div className="ndr-compact-actions">
               {cardActions(activePart).map(action => <CardActionButton key={action.label} action={{ ...action, iconOnly: true }} />)}
-              {writer && <CardActionButton action={{ label: 'Comment', icon: <MessageCircle />, iconOnly: true, run: startComment }} />}
-              {onAskAI && <CardActionButton action={{ label: 'Ask AI', icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
+              {writer && <CardActionButton action={{ label: "评论", icon: <MessageCircle />, iconOnly: true, run: startComment }} />}
+              {onAskAI && <CardActionButton action={{ label: "询问 AI", icon: <SparklesIcon />, iconOnly: true, run: ask }} />}
             </div>}
           </div>
-          {activePart.refs.length > 0 && <ul className="ndr-compact-refs" aria-label="References">{activePart.refs.map((ref, i) => <li key={i}>
+          {activePart.refs.length > 0 && <ul className="ndr-compact-refs" aria-label={"引用"}>{activePart.refs.map((ref, i) => <li key={i}>
             {ref.kind === 'link' || ref.url
               ? <a className="ndr-link" href={ref.url} target="_blank" rel="noopener noreferrer" title={ref.kind === 'file' ? ref.path : ref.url}>
                 {ref.kind === 'file' ? <Code2 aria-hidden="true" /> : <Link2 aria-hidden="true" />}<span>{ref.title}</span></a>
@@ -737,14 +737,14 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
           <ReferenceDetails part={activePart} onOpenFile={onOpenFile} pin={pin} index={card.referenceIndex ?? 0}
             setIndex={index => setCard(prev => prev && { ...prev, referenceIndex: index })} />
           {card.pinned && <>
-            <CloseButton label="Close references" onClick={() => close()} />
+            <CloseButton label={"关闭引用"} onClick={() => close()} />
             {/* Host-owned notes: Comment only hands the part to the host's box, never opens one here. */}
             <RefActions onComment={writer ? startComment : undefined} actions={cardActions(activePart)} onAsk={onAskAI ? ask : undefined} />
           </>}
         </>}
       </FloatingCard>}
       {asking && onAskAI && <AskDrawer title={title} part={activePart ?? undefined} onClose={endAsk}>
-        <TextEditor key={draftEra} ask={askDestination} initial={drafts.current.get(askKey) ?? ''} label="Question about the diagram" onCancel={endAsk}
+        <TextEditor key={draftEra} ask={askDestination} initial={drafts.current.get(askKey) ?? ''} label={"关于图表的问题"} onCancel={endAsk}
           onChange={value => drafts.current.set(askKey, value)} onDone={() => { drafts.current.delete(askKey); endAsk(); }}
           onSubmit={question => onAskAI({ question, title, assetId, description: diagram.description, part: activePart ?? undefined })} />
       </AskDrawer>}
@@ -814,8 +814,8 @@ function ReviewSurface({ drawing, parts, comments = NO_COMMENTS, onRequestCommen
         canvas.current?.zoomToBox?.(part);
       }}
       stripEnd={onExpand && <Button type="button" variant="ghost" size="icon" className="size-7" data-diagram-expand=""
-        aria-label="Expand diagram" title="Expand diagram" onClick={onExpand}><Maximize aria-hidden="true" /></Button>}
-      ariaLabel={`Diagram canvas. Drag${inline ? '' : ', scroll'} or use arrow keys to pan. Pinch or use plus and minus to zoom. Press 0 to fit. Tab to a part to review it.`}
+        aria-label={"展开图表"} title={"展开图表"} onClick={onExpand}><Maximize aria-hidden="true" /></Button>}
+      ariaLabel={`图表画布。拖动${inline ? '' : ', scroll'}或使用方向键平移。双指捏合或使用加减键缩放。按 0 适应画布。按 Tab 键切换到图表中的某个部分进行审阅。`}
       onClickElement={(hit, _, point) => {
         heldBeforeClick.current = holdsWords() ? { card, asking, at: Date.now() } : null;
         if (!hit) { if (card || asking) close(false); return; }

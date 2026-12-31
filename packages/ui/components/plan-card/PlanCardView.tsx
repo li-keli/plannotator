@@ -17,10 +17,10 @@ import { planCommentWords, planDetailParts, planFoldOf, planFoldWords, planFootO
 import { planChanges, planChangeWords, planFootActions, type PlanFootAction, type PlanSwitches } from './planDecisionsModel';
 
 /** A step's checklist state, read aloud beside its number after Start. */
-const STEP_STATUS_WORDS: Record<InboxStepStatus, string> = { todo: 'To do', doing: 'In progress', done: 'Done', waiting: 'Waiting on you', dropped: 'Dropped' };
+const STEP_STATUS_WORDS: Record<InboxStepStatus, string> = { todo: "待办", doing: "进行中", done: "完成", waiting: "等待你处理", dropped: "已放弃" };
 
 /** The note on a card whose agent wrote more steps than a plan holds (the rest are drawn under it, as written). */
-export const PLAN_OVER_WORDS = `Only the first ${INBOX_PLAN_STEPS_MAX} are steps; the rest follow as written.`;
+export const PLAN_OVER_WORDS = `仅前 ${INBOX_PLAN_STEPS_MAX} 项列为步骤，其余内容按原文显示。`;
 
 export interface PlanCardViewProps {
   /** The plan message's id: the card's `data-plan-card`. */
@@ -60,7 +60,7 @@ export function PlanFoldLine({ state, onOpen }: { state: InboxPlanState; onOpen:
       <span className="ib-sp-mark" aria-hidden="true">
         <PlanBookGlyph />
       </span>
-      <span className="ib-sp-title">Plan</span>
+      <span className="ib-sp-title">计划</span>
       <span className="ib-sp-status">{planFoldWords(state)}</span>
       <Icon name="chevR" size={13} />
     </button>
@@ -119,11 +119,11 @@ export function PlanCardView({ id, plan, state, live, comments, switches, onSwit
     <>
       {foldable.length > 0 && (
         <button type="button" className="ib-pc-all annotation-exclude" onClick={() => setOpenSteps(allOpen ? new Set() : new Set(foldable))} data-plan-expand-all={allOpen ? 'collapse' : 'expand'}>
-          {allOpen ? 'Collapse all' : 'Expand all'}
+          {allOpen ? "全部折叠" : "全部展开"}
         </button>
       )}
       {onFoldBack && (
-        <button type="button" className="ib-pc-back annotation-exclude" aria-expanded={true} aria-label={`Fold ${planFoldWords(state)}`} onClick={onFoldBack} data-plan-fold-back="">
+        <button type="button" className="ib-pc-back annotation-exclude" aria-expanded={true} aria-label={`折叠${planFoldWords(state)}`} onClick={onFoldBack} data-plan-fold-back="">
           <Icon name="chevD" size={13} />
         </button>
       )}
@@ -144,10 +144,10 @@ export function PlanCardView({ id, plan, state, live, comments, switches, onSwit
   return (
     <div ref={sectionRef} className="ib-pc" data-plan-card={id} data-plan-state={state.state}>
       <PlanCardFrame
-        label="Plan"
+        label={"计划"}
         className="ib-plan-card"
         mark={<PlanBookGlyph />}
-        title="Plan"
+        title={"计划"}
         status={
           <span tabIndex={-1} data-plan-card-focus="">
             {planStatusWords(state, whenTime)}
@@ -164,7 +164,7 @@ export function PlanCardView({ id, plan, state, live, comments, switches, onSwit
           foot === 'start' || foot === 'send_back' || foot === 'changed' ? (
             <div className="ib-sp-foot ib-pc-foot annotation-exclude" data-plan-foot={foot}>
               {foot === 'start' ? (
-                <span className="ib-pc-hint">Select words in a step to comment on it</span>
+                <span className="ib-pc-hint">选中步骤中的文字即可发表评论</span>
               ) : (
                 <span className="ib-pc-hint ib-pc-where">
                   {places.total > 0 && (
@@ -186,7 +186,7 @@ export function PlanCardView({ id, plan, state, live, comments, switches, onSwit
             </div>
           ) : foot === 'waiting_version' ? (
             <div className="ib-sp-foot ib-pc-foot ib-pc-quiet annotation-exclude" data-plan-foot="waiting">
-              Waiting for a new version
+              等待新版本
             </div>
           ) : null
         }
@@ -239,7 +239,7 @@ export function PlanCardView({ id, plan, state, live, comments, switches, onSwit
                     type="button"
                     className="ib-pc-tog annotation-exclude"
                     aria-expanded={open}
-                    aria-label={`Step ${i + 1}${comments > 0 ? `, ${comments} ${comments === 1 ? 'comment' : 'comments'}` : ''}`}
+                    aria-label={`步骤 ${i + 1}${comments > 0 ? `, ${comments} ${comments === 1 ? 'comment' : 'comments'}` : ''}`}
                     onClick={() => toggleStep(i)}
                     data-plan-step-toggle={i + 1}
                   >
@@ -303,7 +303,7 @@ function StepDetail({ markdown, oneLine = false }: { markdown: string; oneLine?:
         part.kind === 'needs' ? (
           <p key={i} className="ib-pc-needs" data-plan-needs-you="">
             <StepGlyph status="waiting" />
-            <span className="ib-pc-needs-w">Needs you</span>{' '}
+            <span className="ib-pc-needs-w">需要你处理</span>{' '}
             <span dir="auto">{part.text}</span>
           </p>
         ) : (

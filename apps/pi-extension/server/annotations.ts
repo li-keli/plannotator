@@ -40,7 +40,7 @@ export function createEditorAnnotationHandler() {
 						!body.lineStart ||
 						!body.lineEnd
 					) {
-						json(res, { error: "Missing required fields" }, 400);
+						json(res, { error: "缺少必填字段" }, 400);
 						return true;
 					}
 
@@ -57,7 +57,7 @@ export function createEditorAnnotationHandler() {
 					annotations.push(annotation);
 					json(res, { id: annotation.id });
 				} catch {
-					json(res, { error: "Invalid JSON" }, 400);
+					json(res, { error: "JSON 无效" }, 400);
 				}
 				return true;
 			}
@@ -68,7 +68,7 @@ export function createEditorAnnotationHandler() {
 			) {
 				const id = url.searchParams.get("id");
 				if (!id) {
-					json(res, { error: "Missing id parameter" }, 400);
+					json(res, { error: "缺少 id 参数" }, 400);
 					return true;
 				}
 				const idx = annotations.findIndex((annotation) => annotation.id === id);

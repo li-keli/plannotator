@@ -200,7 +200,7 @@ export function reviewRuntimeWithEnv(extraEnv: Record<string, string>): ReviewGi
 	const run = (args: string[], options?: GitCommandOptions): Promise<GitCommandResult> => {
 		const environment = { ...process.env, ...extraEnv };
 		const command = prepareGitCommand(args, options, environment);
-		return runCommand("git", command.args, "git not found", options, command, environment);
+		return runCommand("git", command.args, "找不到 git", options, command, environment);
 	};
 	return { ...reviewRuntime, runGit: run };
 }
@@ -211,7 +211,7 @@ export const reviewRuntime: ReviewGitRuntime = {
 		options?: GitCommandOptions,
 	): Promise<GitCommandResult> {
 		const command = prepareGitCommand(args, options, process.env);
-		return runCommand("git", command.args, "git not found", options, command);
+		return runCommand("git", command.args, "找不到 git", options, command);
 	},
 
 	runGitBytes(
@@ -219,7 +219,7 @@ export const reviewRuntime: ReviewGitRuntime = {
 		options?: GitCommandOptions,
 	): Promise<GitBytesCommandResult> {
 		const command = prepareGitCommand(args, options, process.env);
-		return runCommandBytes("git", command.args, "git not found", options, command);
+		return runCommandBytes("git", command.args, "找不到 git", options, command);
 	},
 
 	async readTextFile(path: string): Promise<string | null> {
@@ -288,13 +288,13 @@ export const jjRuntime: ReviewJjRuntime = {
 		args: string[],
 		options?: { cwd?: string; timeoutMs?: number },
 	): Promise<GitCommandResult> {
-		return runCommand("jj", [...JJ_COLOR_FREE_ARGS, ...args], "jj not found", options);
+		return runCommand("jj", [...JJ_COLOR_FREE_ARGS, ...args], "找不到 jj", options);
 	},
 	runJjBytes(
 		args: string[],
 		options?: { cwd?: string; timeoutMs?: number; maxOutputBytes?: number },
 	): Promise<GitBytesCommandResult> {
-		return runCommandBytes("jj", [...JJ_COLOR_FREE_ARGS, ...args], "jj not found", options);
+		return runCommandBytes("jj", [...JJ_COLOR_FREE_ARGS, ...args], "找不到 jj", options);
 	},
 };
 
@@ -308,7 +308,7 @@ export const gitButlerRuntime: ReviewGitButlerRuntime = {
 		return runCommand(
 			"but",
 			args,
-			"but not found",
+			"找不到 but",
 			options,
 			undefined,
 			{ ...process.env, NO_BG_TASKS: "1" },

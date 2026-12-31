@@ -275,7 +275,7 @@ export const ZoomableCanvas: React.FC<ZoomableCanvasProps> = ({
         <img
           ref={imageRef}
           src={imageSrc}
-          alt="Annotate"
+          alt={"批注"}
           draggable={false}
           onLoad={(event) => {
             const img = event.currentTarget;

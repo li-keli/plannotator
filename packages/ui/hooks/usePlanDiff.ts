@@ -64,7 +64,7 @@ const defaultFetchVersion = async (
 ): Promise<{ plan: string; version: number }> => {
   const res = await fetch(`/api/plan/version?v=${version}`);
   if (!res.ok) {
-    throw new Error(`Failed to load version ${version}.`);
+    throw new Error(`无法加载版本 ${version}。`);
   }
   return (await res.json()) as { plan: string; version: number };
 };
@@ -76,7 +76,7 @@ const defaultFetchVersions = async (): Promise<{
 }> => {
   const res = await fetch("/api/plan/versions");
   if (!res.ok) {
-    throw new Error("Failed to load versions.");
+    throw new Error("无法加载版本列表。");
   }
   return (await res.json()) as {
     project: string;
@@ -210,7 +210,7 @@ export function usePlanDiff(
         setDiffBasePlan(data.plan);
         setDiffBaseVersion(version);
       } catch {
-        alert(`Failed to load version ${version}.`);
+        alert(`无法加载版本 ${version}。`);
       } finally {
         setIsSelectingVersion(false);
         setFetchingVersion(null);

@@ -107,7 +107,7 @@ function blockLabel(element: HTMLElement, listItem: boolean): string {
   const text = element.textContent?.trim() ?? '';
   const tag = element.tagName.toLowerCase();
   if (listItem) {
-    return text ? `list item: "${truncate(text, 30)}"` : 'list item';
+    return text ? `列表项：“${truncate(text, 30)}”` : "列表项";
   }
   if (element.dataset.blockType === 'heading' || /^h[1-6]$/.test(tag)) {
     return `heading: "${truncate(text, 35)}"`;
@@ -119,7 +119,7 @@ function blockLabel(element: HTMLElement, listItem: boolean): string {
 function codeBlockLabel(block: HTMLElement): string {
   const code = block.querySelector('code');
   const language = code?.className.match(/language-(\S+)/)?.[1];
-  return language ? `code block (${language})` : 'code block';
+  return language ? `代码块（${language}）` : "代码块";
 }
 
 function groupKey(group: HTMLElement): string {
@@ -132,7 +132,7 @@ function groupKey(group: HTMLElement): string {
 
 function groupLabel(group: HTMLElement): string {
   if (group.dataset.pinpointGroup === 'list') return 'list';
-  if (group.dataset.pinpointGroup === 'blockquote') return 'blockquote group';
+  if (group.dataset.pinpointGroup === 'blockquote') return "引用块组";
   return 'group';
 }
 
@@ -312,7 +312,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
           key: `${blockId}:row:${rowIndex}`,
           blockId,
           element: row,
-          label: rowIndex === 0 ? 'table header row' : `table row ${rowIndex}`,
+          label: rowIndex === 0 ? "表头行" : `表格第 ${rowIndex} 行`,
           kind: 'row',
           parentKey: tableTarget.key,
           rowIndex,
@@ -325,7 +325,7 @@ export function buildSemanticTargetGraph(container: HTMLElement): SemanticTarget
             key: `${blockId}:cell:${rowIndex}:${columnIndex}`,
             blockId,
             element: cell,
-            label: `table cell ${rowIndex + 1}, ${columnIndex + 1}`,
+            label: `表格第 ${rowIndex + 1} 行第 ${columnIndex + 1} 列的单元格`,
             kind: 'cell',
             parentKey: rowTarget.key,
             rowIndex,

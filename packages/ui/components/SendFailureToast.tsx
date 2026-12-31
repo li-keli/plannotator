@@ -78,7 +78,7 @@ export function CopyFeedbackButton({ getText }: { getText: () => string | undefi
         void copyTextToClipboard(text).then((copied) => setState(copied ? 'copied' : 'failed'));
       }}
     >
-      {state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy feedback'}
+      {state === 'copied' ? "已复制" : state === 'failed' ? "复制失败" : "复制反馈"}
     </button>
   );
 }
@@ -108,7 +108,7 @@ export function showSendFailureToast(options: {
     currentId = null;
     currentKind = null;
   };
-  toast.error(what === 'approval' ? 'Approval not sent' : what === 'hand-over' ? 'Not handed to Claude Code' : 'Feedback not sent', {
+  toast.error(what === 'approval' ? "批准未发送" : what === 'hand-over' ? "未能移交给 Claude Code" : "反馈未发送", {
     id,
     onDismiss: forget,
     description: reason ?? describeSendFailure(failure),
@@ -121,7 +121,7 @@ export function showSendFailureToast(options: {
     // An already-decided review cannot take the decision again.
     action: canRetrySend(failure)
       ? {
-          label: 'Retry',
+          label: "重试",
           onClick: () => {
             if (inFlight > 0) return;
             onRetry();

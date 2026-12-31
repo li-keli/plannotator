@@ -213,10 +213,10 @@ export type BridgeUnavailableInfo =
 /** User-facing message for the in-surface error banner. */
 export function formatBridgeUnavailableMessage(info: BridgeUnavailableInfo): string {
   if (info.kind === "timeout") {
-    return `Annotation tools did not load: the bridge script at ${info.url} sent no ready signal within ${info.timeoutMs} ms. The page is shown without annotation. Check that the URL is reachable and that your Content Security Policy allows script-src for that origin.`;
+    return `批注工具未能加载：位于 ${info.url} 的桥接脚本未在 ${info.timeoutMs} 毫秒内发送就绪信号。页面已显示，但无法使用批注功能。请检查该 URL 是否可访问，以及内容安全策略的 script-src 是否允许该来源。`;
   }
-  const reported = info.reportedVersion === undefined ? "no version" : `version ${info.reportedVersion}`;
-  return `Annotation tools may not work: this viewer expects bridge protocol version ${info.expectedVersion}, but the script at ${info.url} reported ${reported}. Serve the bridge-script asset from the same @plannotator/ui version as the viewer.`;
+  const reported = info.reportedVersion === undefined ? "未报告版本" : `版本 ${info.reportedVersion}`;
+  return `批注工具可能无法正常使用：此查看器要求桥接协议版本为 ${info.expectedVersion}，但位于 ${info.url} 的脚本报告的是${reported}。请使用与查看器相同版本的 @plannotator/ui 提供桥接脚本资源。`;
 }
 
 function parseVimBridgeCopy(value: unknown): string | null {
@@ -853,7 +853,7 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
       mentionSource,
       scrollBehavior,
       scrollClear,
-      title = "HTML Plan Viewer",
+      title = "HTML 计划查看器",
       bridgeScriptUrl,
       bridgeReadyTimeoutMs = DEFAULT_BRIDGE_READY_TIMEOUT_MS,
       onBridgeUnavailable,
@@ -883,14 +883,14 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
       const conflicts = { src, liveSession, liveSandbox, bridgeScriptUrl, frameUrl };
       for (const [prop, value] of Object.entries(conflicts)) {
         if (value !== undefined) {
-          throw new Error(`HtmlViewer resourcePolicy is incompatible with ${prop}`);
+          throw new Error(`HtmlViewer 的 resourcePolicy 与 ${prop} 不兼容`);
         }
       }
-      if (hostNavigates) throw new Error("HtmlViewer resourcePolicy is incompatible with hostNavigates");
+      if (hostNavigates) throw new Error("HtmlViewer 的 resourcePolicy 与 hostNavigates 不兼容");
       // Forms may submit (a page's `<form data-pn-action>`): the self-contained policy's form-action 'none' and the
       // guard keep a submit from navigating. Never allow-same-origin.
       if (sandbox !== undefined && sandbox !== "allow-scripts" && sandbox !== "allow-scripts allow-forms") {
-        throw new Error('HtmlViewer resourcePolicy requires sandbox="allow-scripts" or "allow-scripts allow-forms"');
+        throw new Error("HtmlViewer 的 resourcePolicy 要求设置 sandbox=\"allow-scripts\" 或 \"allow-scripts allow-forms\"");
       }
     }
     const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -2115,12 +2115,12 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
           <button
             onClick={onToggleDiff}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${diffActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground bg-muted/50 hover:bg-muted"}`}
-            title={diffActive ? "Hide changes vs previous version" : "Show changes vs previous version"}
+            title={diffActive ? "隐藏与上一版本相比的变更" : "显示与上一版本相比的变更"}
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-9L21 3m0 0l-4.5 4.5M21 3H7.5" />
             </svg>
-            <span>{diffActive ? "Hide changes" : "Show changes"}</span>
+            <span>{diffActive ? "隐藏变更" : "显示变更"}</span>
           </button>
         )}
         {!readOnly && onAddGlobalAttachment && onRemoveGlobalAttachment && (
@@ -2150,14 +2150,14 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
               }
             }}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-muted/50 hover:bg-muted rounded-md transition-colors cursor-pointer"
-            title={globalCommentLabel("addTitle", "Add global comment")}
+            title={globalCommentLabel("addTitle", "添加全局评论")}
             // print.css hides this button by today's title; a host's title keeps it hidden through this mark.
             data-print-hide={hasGlobalCommentLabel("addTitle") ? "" : undefined}
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
             </svg>
-            <span>Comment</span>
+            <span>评论</span>
           </button>
         )}
       </>
@@ -2230,11 +2230,11 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
                   <button
                     type="button"
                     data-bridge-error-dismiss
-                    aria-label="Dismiss"
+                    aria-label={"关闭"}
                     style={{ flexShrink: 0, borderRadius: 4, padding: "2px 6px", fontWeight: 500, cursor: "pointer", background: "transparent", border: "1px solid currentColor", color: "inherit" }}
                     onClick={() => setBridgeErrorDismissed(true)}
                   >
-                    Dismiss
+                    关闭
                   </button>
                 )}
               </div>
@@ -2377,7 +2377,7 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
               onAskAI={onAskAI}
               askAIContext={{
                 kind: "selection",
-                label: "Selected HTML",
+                label: "选中的 HTML",
                 text: hook.commentPopover.selectedText ?? hook.commentPopover.contextText,
                 ...(askAIElementDetail ? { detail: askAIElementDetail } : {}),
               }}
@@ -2407,7 +2407,7 @@ export const HtmlViewer = forwardRef<ViewerHandle, HtmlViewerProps>(
               mentionSource={mentionSource}
               skillReferences
               onAskAI={onAskAI}
-              askAIContext={{ kind: "general", label: "Document" }}
+              askAIContext={{ kind: "general", label: "文档" }}
             />,
             document.body,
           )}

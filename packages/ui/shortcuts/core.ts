@@ -76,7 +76,7 @@ const NAMED_TOKENS = new Set([
   'Tab',
   'Space',
   'Backspace',
-  'Delete',
+  "删除",
   'ArrowUp',
   'ArrowDown',
   'ArrowLeft',
@@ -195,7 +195,7 @@ export function validateShortcutRegistry(registry: ShortcutRegistry): string[] {
 
   for (const scope of registry) {
     if (scopeIds.has(scope.id)) {
-      errors.push(`Duplicate shortcut scope id: ${scope.id}`);
+      errors.push(`快捷键作用域 ID 重复：${scope.id}`);
     }
     scopeIds.add(scope.id);
 
@@ -203,15 +203,15 @@ export function validateShortcutRegistry(registry: ShortcutRegistry): string[] {
       const id = `${scope.id}.${actionId}`;
 
       if (!shortcut.section.trim()) {
-        errors.push(`Shortcut ${id} is missing a section.`);
+        errors.push(`快捷键 ${id} 缺少分组。`);
       }
 
       if (!shortcut.description.trim()) {
-        errors.push(`Shortcut ${id} is missing a description.`);
+        errors.push(`快捷键 ${id} 缺少说明。`);
       }
 
       if (shortcut.bindings.length === 0) {
-        errors.push(`Shortcut ${id} must define at least one binding.`);
+        errors.push(`快捷键 ${id} 必须至少定义一个按键绑定。`);
       }
 
       const allBindings = [
@@ -220,13 +220,13 @@ export function validateShortcutRegistry(registry: ShortcutRegistry): string[] {
       ];
       for (const binding of allBindings) {
         if (!binding.trim()) {
-          errors.push(`Shortcut ${id} contains an empty binding.`);
+          errors.push(`快捷键 ${id} 包含空的按键绑定。`);
           continue;
         }
 
         for (const token of getBindingTokens(binding)) {
           if (!isNormalizedToken(token)) {
-            errors.push(`Shortcut ${id} uses non-normalized token \`${token}\` in binding \`${binding}\`.`);
+            errors.push(`快捷键 ${id} 在绑定 \`${binding}\` 中使用了未规范化的标记 \`${token}\`。`);
           }
         }
       }
@@ -239,7 +239,8 @@ export function validateShortcutRegistry(registry: ShortcutRegistry): string[] {
 export function createShortcutRegistry<TRegistry extends ShortcutRegistry>(registry: TRegistry): TRegistry {
   const errors = validateShortcutRegistry(registry);
   if (errors.length > 0) {
-    throw new Error(`Invalid shortcut registry:\n- ${errors.join('\n- ')}`);
+    throw new Error(`快捷键注册表无效：
+- ${errors.join('\n- ')}`);
   }
   return registry;
 }
@@ -379,12 +380,12 @@ export function formatShortcutBindingText(
   const groups = getBindingGroups(binding);
 
   if (groups.length === 2 && groups[1].length === 1 && groups[1][0] === 'hold' && groups[0].length === 1) {
-    return `Hold ${formatTextToken(groups[0][0], platform)}`;
+    return `按住 ${formatTextToken(groups[0][0], platform)}`;
   }
 
   const doubleTapKey = parseDoubleTapBinding(binding);
   if (doubleTapKey) {
-    return `Double-tap ${formatTextToken(doubleTapKey, platform)}`;
+    return `连按两次 ${formatTextToken(doubleTapKey, platform)}`;
   }
 
   return groups

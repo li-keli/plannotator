@@ -38,7 +38,7 @@ export function findingsOf<T extends FindingLike>(source: string, annotations: r
 }
 
 export function findingCountsLine(findings: readonly FindingLike[]): string {
-  if (findings.length === 0) return 'No findings';
+  if (findings.length === 0) return "未发现问题";
   const counts = new Map<string, number>();
   for (const f of findings) counts.set(findingRank(f), (counts.get(findingRank(f)) ?? 0) + 1);
   if (counts.size === 1 && counts.has('other')) return `${findings.length} finding${findings.length === 1 ? '' : 's'}`;

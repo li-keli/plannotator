@@ -7,7 +7,7 @@ export function PlaceNote({ text, sent, left, below }: { text?: string; sent?: s
       data-place-note=""
     >
       {text && <span className="line-clamp-4 break-words">{text}</span>}
-      {sent && <span className="block text-[11.5px] text-muted-foreground">Sent {sent.replace(/^(Today|Yesterday)/, (day) => day.toLowerCase())}</span>}
+      {sent && <span className="block text-[11.5px] text-muted-foreground">已发送 {sent.replace(/^(Today|Yesterday)/, (day) => day.toLowerCase())}</span>}
     </span>
   );
 }

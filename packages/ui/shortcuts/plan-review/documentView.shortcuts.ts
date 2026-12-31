@@ -15,21 +15,21 @@ import { createShortcutScopeHook } from '../runtime';
  */
 export const documentViewShortcuts = defineShortcutScope({
   id: 'document-view',
-  title: 'Document View',
+  title: "文档视图",
   shortcuts: {
     toggleFocusMode: {
-      description: 'Toggle focus mode',
+      description: "切换专注模式",
       bindings: ['Mod+.'],
-      section: 'View',
-      hint: 'Collapses the Contents sidebar and the right-hand panel together; press again to restore whatever was open before.',
+      section: "查看",
+      hint: "同时折叠目录侧边栏和右侧面板；再按一次即可恢复之前打开的面板。",
       displayOrder: 10,
       preventDefault: true,
     },
     toggleEditMode: {
-      description: 'Toggle edit mode',
+      description: "切换编辑模式",
       bindings: ['Mod+E'],
-      section: 'View',
-      hint: 'Opens the markdown source editor in place, keeping your scroll position; press again to commit your edits and return to annotating.',
+      section: "查看",
+      hint: "在当前位置打开 Markdown 源码编辑器，保留滚动位置；再按一次即可提交修改并返回批注模式。",
       displayOrder: 20,
       preventDefault: true,
     },

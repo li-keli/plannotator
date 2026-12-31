@@ -323,7 +323,7 @@ function isFail<T>(x: Parsed<T>): x is { readonly ok: false; readonly error: Gui
 
 function asRecord(input: unknown, path: string): Parsed<Record<string, unknown>> {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    return fail(path, "Expected an object");
+    return fail(path, "应为对象");
   }
   // SAFETY: object/null/array checks above establish a string-keyed object.
   return { ok: true, value: input as Record<string, unknown> };
@@ -337,14 +337,14 @@ function strict(
   const allowedSet = new Set(allowed);
   const unknown = Object.keys(record).filter((key) => !allowedSet.has(key));
   if (unknown.length > 0) {
-    return fail(path, `Unknown field${unknown.length === 1 ? "" : "s"}: ${unknown.join(", ")}`);
+    return fail(path, `未知字段：${unknown.join(", ")}`);
   }
   return { ok: true, value: record };
 }
 
 function str(input: unknown, path: string, opts?: { readonly nonEmpty?: boolean }): Parsed<string> {
-  if (typeof input !== "string") return fail(path, "Expected a string");
-  if (opts?.nonEmpty && input.trim().length === 0) return fail(path, "Expected a non-empty string");
+  if (typeof input !== "string") return fail(path, "应为字符串");
+  if (opts?.nonEmpty && input.trim().length === 0) return fail(path, "应为非空字符串");
   return { ok: true, value: input };
 }
 
@@ -357,7 +357,7 @@ function optStr(record: Record<string, unknown>, key: string, path: string): Par
 function optNum(record: Record<string, unknown>, key: string, path: string): Parsed<number | undefined> {
   const input = record[key];
   if (input === undefined) return { ok: true, value: undefined };
-  if (typeof input !== "number" || !Number.isFinite(input)) return fail(`${path}.${key}`, "Expected a number");
+  if (typeof input !== "number" || !Number.isFinite(input)) return fail(`${path}.${key}`, "应为数字");
   return { ok: true, value: input };
 }
 
@@ -403,7 +403,7 @@ function parseSection(input: unknown, path: string, version: GuideSnapshotVersio
     if (isFail(parsed)) return parsed;
     diagram = parsed.value;
   }
-  if (!Array.isArray(s.value.diffs)) return fail(`${path}.diffs`, "Expected an array");
+  if (!Array.isArray(s.value.diffs)) return fail(`${path}.diffs`, "应为数组");
   const diffs: GuideDiffRef[] = [];
   for (let i = 0; i < s.value.diffs.length; i++) {
     const ref = parseDiffRef(s.value.diffs[i], `${path}.diffs[${i}]`, version);
@@ -436,7 +436,7 @@ function parseDiagram(input: unknown, dpath: string, version: GuideSnapshotVersi
   if (isFail(d)) return d;
   const kind = d.value.kind;
   if (typeof kind !== "string" || !OVERVIEW_DIAGRAM_KINDS.includes(kind as GuideOverviewDiagramKind)) {
-    return fail(`${dpath}.kind`, `Expected one of ${OVERVIEW_DIAGRAM_KINDS.join(", ")}`);
+    return fail(`${dpath}.kind`, `应为以下值之一：${OVERVIEW_DIAGRAM_KINDS.join(", ")}`);
   }
   const source = str(d.value.source, `${dpath}.source`, { nonEmpty: true });
   if (isFail(source)) return source;
@@ -456,7 +456,7 @@ const CANVAS_MAX = 4000;
 function parseDrawnKeys(record: Record<string, unknown>, dpath: string, kind: GuideOverviewDiagramKind, required = true): Parsed<Partial<GuideOverviewDiagram>> {
   const out: Partial<GuideOverviewDiagram> = {};
   const used = DRAWN_DIAGRAM_KEYS.filter((key) => record[key] !== undefined);
-  if (used.length > 0 && kind !== "html") return fail(`${dpath}.${used[0]}`, "Only an html diagram takes css, width, height or tall");
+  if (used.length > 0 && kind !== "html") return fail(`${dpath}.${used[0]}`, "仅 html 图表支持 css、width、height 或 tall");
   const css = optStr(record, "css", dpath);
   if (isFail(css)) return css;
   if (css.value !== undefined) out.css = css.value;
@@ -464,11 +464,11 @@ function parseDrawnKeys(record: Record<string, unknown>, dpath: string, kind: Gu
     const value = record[key];
     if (value === undefined) continue;
     if (typeof value !== "number" || !Number.isInteger(value) || value < CANVAS_MIN || value > CANVAS_MAX) {
-      return fail(`${dpath}.${key}`, `Expected a whole number from ${CANVAS_MIN} to ${CANVAS_MAX}`);
+      return fail(`${dpath}.${key}`, `应为 ${CANVAS_MIN} 到 ${CANVAS_MAX} 之间的整数`);
     }
     out[key] = value;
   }
-  if ((out.width === undefined) !== (out.height === undefined)) return fail(dpath, "width and height go together (a fixed canvas), or neither");
+  if ((out.width === undefined) !== (out.height === undefined)) return fail(dpath, "width 和 height 必须同时设置（固定画布），或均不设置");
   if (record.tall !== undefined) {
     const tpath = `${dpath}.tall`;
     const tobj = asRecord(record.tall, tpath);
@@ -482,7 +482,7 @@ function parseDrawnKeys(record: Record<string, unknown>, dpath: string, kind: Gu
     out.tall = { source: tsource.value, ...(tcss.value !== undefined && { css: tcss.value }) };
   }
   // Version 3 exists for a drawn picture; versions 4 (notes) and 5 (chapter diagrams) take any diagram.
-  if (required && Object.keys(out).length === 0) return fail(dpath, "A version-3 diagram carries css, width and height, or tall");
+  if (required && Object.keys(out).length === 0) return fail(dpath, "版本 3 的图表应包含 css、width 和 height，或 tall");
   return { ok: true, value: out };
 }
 
@@ -507,10 +507,10 @@ function parseGuide(input: unknown, version: GuideSnapshotVersion): Parsed<Guide
     if (isFail(parsed)) return parsed;
     overview = parsed.value;
   }
-  if (!Array.isArray(s.value.sections)) return fail(`${path}.sections`, "Expected an array");
-  if (s.value.sections.length === 0) return fail(`${path}.sections`, "Expected at least one section");
+  if (!Array.isArray(s.value.sections)) return fail(`${path}.sections`, "应为数组");
+  if (s.value.sections.length === 0) return fail(`${path}.sections`, "至少需要一个章节");
   if (s.value.sections.length > MAX_GUIDE_SECTIONS) {
-    return fail(`${path}.sections`, `Guide exceeds the ${MAX_GUIDE_SECTIONS}-section limit`);
+    return fail(`${path}.sections`, `导读章节数超出上限（${MAX_GUIDE_SECTIONS}）`);
   }
   const sections: GuideSection[] = [];
   let refCount = 0;
@@ -519,16 +519,16 @@ function parseGuide(input: unknown, version: GuideSnapshotVersion): Parsed<Guide
     if (isFail(section)) return section;
     refCount += section.value.diffs.length;
     if (refCount > MAX_GUIDE_DIFF_REFS) {
-      return fail(`${path}.sections`, `Guide exceeds the ${MAX_GUIDE_DIFF_REFS}-file-reference limit`);
+      return fail(`${path}.sections`, `导读中的文件引用数超出上限（${MAX_GUIDE_DIFF_REFS}）`);
     }
     sections.push(section.value);
   }
 
   let unplacedFiles: string[] | undefined;
   if (s.value.unplacedFiles !== undefined) {
-    if (!Array.isArray(s.value.unplacedFiles)) return fail(`${path}.unplacedFiles`, "Expected an array");
+    if (!Array.isArray(s.value.unplacedFiles)) return fail(`${path}.unplacedFiles`, "应为数组");
     if (refCount + s.value.unplacedFiles.length > MAX_GUIDE_DIFF_REFS) {
-      return fail(`${path}.unplacedFiles`, `Guide exceeds the ${MAX_GUIDE_DIFF_REFS}-file-reference limit`);
+      return fail(`${path}.unplacedFiles`, `导读中的文件引用数超出上限（${MAX_GUIDE_DIFF_REFS}）`);
     }
     unplacedFiles = [];
     for (let i = 0; i < s.value.unplacedFiles.length; i++) {
@@ -538,12 +538,12 @@ function parseGuide(input: unknown, version: GuideSnapshotVersion): Parsed<Guide
     }
   }
 
-  if (!Array.isArray(s.value.reviewed)) return fail(`${path}.reviewed`, "Expected an array");
+  if (!Array.isArray(s.value.reviewed)) return fail(`${path}.reviewed`, "应为数组");
   // Normalize to sections.length: pad with false, drop extras.
   const reviewed = new Array<boolean>(sections.length).fill(false);
   for (let i = 0; i < s.value.reviewed.length; i++) {
     const value = s.value.reviewed[i];
-    if (typeof value !== "boolean") return fail(`${path}.reviewed[${i}]`, "Expected a boolean");
+    if (typeof value !== "boolean") return fail(`${path}.reviewed[${i}]`, "应为布尔值");
     if (i < sections.length) reviewed[i] = value;
   }
 
@@ -598,14 +598,14 @@ function parsePullRequest(input: unknown, path: string): Parsed<GuideSnapshotPul
   // Hosted pages render this straight into an href, so only web URLs pass;
   // CSP and React already neuter `javascript:` links, this keeps that guard
   // from resting on them alone.
-  if (!/^https?:\/\//i.test(url.value)) return fail(`${path}.url`, "Expected an http(s) URL");
+  if (!/^https?:\/\//i.test(url.value)) return fail(`${path}.url`, "应为 http(s) URL");
   const number = optNum(s.value, "number", path);
   if (isFail(number)) return number;
   const title = optStr(s.value, "title", path);
   if (isFail(title)) return title;
   const rawPlatform = s.value.platform;
   if (rawPlatform !== undefined && rawPlatform !== "github" && rawPlatform !== "gitlab") {
-    return fail(`${path}.platform`, "Expected github or gitlab");
+    return fail(`${path}.platform`, "应为 github 或 gitlab");
   }
   const platform = rawPlatform as "github" | "gitlab" | undefined;
   return {
@@ -627,7 +627,7 @@ function parseSource(input: unknown): Parsed<GuideSnapshotSource> {
   if (isFail(s)) return s;
   const kind = s.value.kind;
   if (typeof kind !== "string" || !SOURCE_KINDS.includes(kind as GuideSourceKind)) {
-    return fail(`${path}.kind`, `Expected one of ${SOURCE_KINDS.join(", ")}`);
+    return fail(`${path}.kind`, `应为以下值之一：${SOURCE_KINDS.join(", ")}`);
   }
   const repo = optStr(s.value, "repo", path);
   if (isFail(repo)) return repo;
@@ -699,14 +699,14 @@ export function parseGuideSnapshot(input: unknown, options: GuideSnapshotParseOp
     "$",
   );
   if (isFail(s)) return s;
-  if (s.value.kind !== GUIDE_SNAPSHOT_KIND) return fail("$.kind", `Expected ${GUIDE_SNAPSHOT_KIND}`);
+  if (s.value.kind !== GUIDE_SNAPSHOT_KIND) return fail("$.kind", `应为 ${GUIDE_SNAPSHOT_KIND}`);
   const version = s.value.version;
   if (!(options.versions ?? GUIDE_SNAPSHOT_VERSIONS).includes(version as GuideSnapshotVersion)) {
-    return fail("$.version", `Unsupported snapshot version: ${String(version)}`);
+    return fail("$.version", `不支持的快照版本：${String(version)}`);
   }
   const exportedAt = str(s.value.exportedAt, "$.exportedAt", { nonEmpty: true });
   if (isFail(exportedAt)) return exportedAt;
-  if (!Number.isFinite(Date.parse(exportedAt.value))) return fail("$.exportedAt", "Expected an ISO-compatible timestamp");
+  if (!Number.isFinite(Date.parse(exportedAt.value))) return fail("$.exportedAt", "应为符合 ISO 标准的时间戳");
   const guide = parseGuide(s.value.guide, version as GuideSnapshotVersion);
   if (isFail(guide)) return guide;
   const review = parseReview(s.value.review);
@@ -738,7 +738,7 @@ export function parseGuideSnapshotJson(text: string, options: GuideSnapshotParse
   try {
     input = JSON.parse(text);
   } catch {
-    return fail("$", "Snapshot is not valid JSON");
+    return fail("$", "快照不是有效的 JSON");
   }
   return parseGuideSnapshot(input, options);
 }
@@ -918,19 +918,19 @@ function describeSource(snapshot: GuideSnapshot): string {
   const parts: string[] = [];
   switch (s.kind) {
     case "pr":
-      parts.push(s.pr?.number !== undefined ? `Pull request #${s.pr.number}` : "Pull request");
+      parts.push(s.pr?.number !== undefined ? `拉取请求 #${s.pr.number}` : "拉取请求");
       if (s.pr?.title) parts.push(`— ${s.pr.title}`);
       break;
     case "commit":
       parts.push(`Commit ${s.commitSha ? s.commitSha.slice(0, 12) : ""}`.trim());
       break;
     case "workspace":
-      parts.push("Multi-repository workspace changes");
+      parts.push("多仓库工作区变更");
       break;
     default:
-      parts.push("Local changes");
+      parts.push("本地变更");
   }
-  if (s.repo) parts.push(`in ${s.repo}`);
+  if (s.repo) parts.push(`在 ${s.repo} 中`);
   if (s.branch) parts.push(`(${s.branch})`);
   return parts.join(" ");
 }
@@ -961,7 +961,7 @@ ${files ? `<ul>${files}</ul>` : ""}
     ? `<section><h2>Everything else</h2><ul>${g.unplacedFiles.map((f) => `<li><code>${escapeHtmlText(f)}</code></li>`).join("")}</ul></section>`
     : "";
   const gen = snapshot.generator;
-  const genLine = gen?.engine ? `Generated by ${escapeHtmlText(gen.engine)}${gen.model ? ` (${escapeHtmlText(gen.model)})` : ""}` : "";
+  const genLine = gen?.engine ? `由 ${escapeHtmlText(gen.engine)}${gen.model ? ` (${escapeHtmlText(gen.model)})` : ""} 生成` : "";
   const prLink = snapshot.source.pr?.url
     ? ` · <a href="${escapeHtmlAttribute(snapshot.source.pr.url)}" rel="noopener noreferrer">${escapeHtmlText(snapshot.source.pr.url)}</a>`
     : "";
@@ -1046,8 +1046,8 @@ export interface GuideShellHtmlOptions {
 export function createGuideShellHtml(options: GuideShellHtmlOptions): string {
   const head = buildGuideHead({
     viewer: options.viewer,
-    title: "Guided Review",
-    description: "A Plannotator Guided Review. The guide is end-to-end encrypted; the key travels in the link.",
+    title: "引导式审阅",
+    description: "Plannotator 引导式审阅。导读采用端到端加密，密钥包含在链接中。",
     languages: [],
     hosted: options.hosted,
     payloadUrl: options.payloadUrl,
@@ -1079,7 +1079,7 @@ interface GuideHeadInput {
 /** Shared `<head>` + viewer `<script>` for exported and hosted guide pages. */
 function buildGuideHead(input: GuideHeadInput): { head: string; script: string } {
   const base = normalizeGuideViewerBaseUrl(input.viewer.baseUrl);
-  if (!base) throw new Error(`Refusing to embed a non-https viewer base URL: ${input.viewer.baseUrl}`);
+  if (!base) throw new Error(`拒绝嵌入非 HTTPS 的查看器基础 URL：${input.viewer.baseUrl}`);
   const origin = base.origin;
   const jsUrl = new URL(input.viewer.js, base).href;
   const cssUrl = new URL(input.viewer.css, base).href;

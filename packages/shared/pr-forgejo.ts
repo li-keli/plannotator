@@ -76,7 +76,7 @@ export const FORGEJO_LIMITS = {
 /** How much of a refusal's body is read for Forgejo's own message; the rest is dropped, not an error. */
 const ERROR_BODY_MAX_BYTES = 64 * 1024;
 
-const TIMEOUT_MESSAGE = "The Forgejo server took too long to answer.";
+const TIMEOUT_MESSAGE = "Forgejo 服务器响应超时。";
 
 function sizeWords(bytes: number): string {
   const mb = 1024 * 1024;
@@ -86,7 +86,7 @@ function sizeWords(bytes: number): string {
 /** A body over its cap. `size` is what was declared or read before the read stopped. */
 class ForgejoTooLargeError extends ForgejoApiError {
   constructor(readonly size: number, max: number) {
-    super(`The Forgejo server sent more than ${sizeWords(max)}.`, 413);
+    super(`Forgejo 服务器发送的数据量超过了 ${sizeWords(max)}。`, 413);
   }
 }
 
@@ -151,7 +151,7 @@ function failure(res: FjResponse, what: string, ctx: FjContext): ForgejoApiError
   if (res.status === 401) {
     return new ForgejoApiError(
       ctx.token
-        ? `Forgejo rejected the token for ${ctx.origin} (HTTP 401) while trying to ${what}${detail ? `: ${detail}` : ""}. It may be expired or revoked.`
+        ? `尝试${what}${detail ? `: ${detail}` : ""}时，Forgejo 拒绝了用于 ${ctx.origin} 的令牌（HTTP 401）。令牌可能已过期或被撤销。`
         : missingTokenMessage(ctx.origin),
       401,
     );
@@ -160,7 +160,7 @@ function failure(res: FjResponse, what: string, ctx: FjContext): ForgejoApiError
     // An instance that requires sign-in answers every anonymous API call with 403 ("Only signed in user is
     // allowed to call APIs"): with no token the fix is to add one, not to widen its scopes.
     if (!ctx.token) {
-      return new ForgejoApiError(`Forgejo refused to ${what} (HTTP 403)${detail ? `: ${detail}` : ""}. ${missingTokenMessage(ctx.origin)}`, 403);
+      return new ForgejoApiError(`Forgejo 拒绝了${what}的请求（HTTP 403）${detail ? `: ${detail}` : ""}。${missingTokenMessage(ctx.origin)}`, 403);
     }
     return new ForgejoApiError(
       `Forgejo refused to ${what} (HTTP 403)${detail ? `: ${detail}` : ""}. ` +
@@ -174,17 +174,17 @@ function failure(res: FjResponse, what: string, ctx: FjContext): ForgejoApiError
     return new ForgejoApiError(
       `Could not ${what}: not found (HTTP 404)${detail ? `: ${detail}` : ""}.` +
         (ctx.token
-          ? " It may not exist, or the token's account may not be able to see it: a private repository, or a restricted account that has not been added to the repository (a restricted account cannot see public repositories either)."
-          : ` If the repository is private, ${missingTokenMessage(ctx.origin)}`),
+          ? " 仓库可能不存在，也可能是令牌所属账号无权查看：仓库为私有仓库，或该账号为受限账号且尚未加入仓库（受限账号也无法查看公开仓库）。"
+          : ` 如果是私有仓库，${missingTokenMessage(ctx.origin)}`),
       404,
     );
   }
   if (res.status === 429) {
     const retryAfter = Number(res.headers.get("retry-after"));
-    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? `in ${Math.ceil(retryAfter)}s` : "in a minute";
-    return new ForgejoApiError(`Forgejo rate-limited the request to ${what} (HTTP 429). Try again ${wait}.`, 429);
+    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? `${Math.ceil(retryAfter)} 秒后` : "一分钟后";
+    return new ForgejoApiError(`Forgejo 对${what}的请求实施了速率限制（HTTP 429）。请${wait}重试。`, 429);
   }
-  return new ForgejoApiError(`Failed to ${what}: Forgejo HTTP ${res.status}${detail ? `: ${detail}` : ""}`, res.status);
+  return new ForgejoApiError(`${what}失败：Forgejo HTTP ${res.status}${detail ? `: ${detail}` : ""}`, res.status);
 }
 
 /**
@@ -249,7 +249,7 @@ async function request(
 ): Promise<FjResponse> {
   let url = pathOrUrl.startsWith("/") ? `${ctx.apiBase}${pathOrUrl}` : pathOrUrl;
   if (new URL(url).origin !== ctx.apiOrigin) {
-    throw new ForgejoApiError(`Refusing to send a Forgejo request to ${new URL(url).origin}`, 400);
+    throw new ForgejoApiError(`拒绝向 ${new URL(url).origin} 发送 Forgejo 请求`, 400);
   }
   const maxBytes = init.maxBytes ?? FORGEJO_LIMITS.jsonMaxBytes;
   const headers: Record<string, string> = { Accept: init.accept ?? "application/json" };
@@ -277,11 +277,11 @@ async function request(
           const scheme = next.protocol.replace(/:$/, "");
           if (next.host === new URL(ctx.apiOrigin).host && (scheme === "https" || scheme === "http")) {
             throw new ForgejoApiError(
-              `Forgejo redirected off the API origin to ${next.origin} because this server answers on ${scheme}. Use the PR's link that starts ${next.origin}/ instead.`,
+              `由于此服务器通过 ${scheme} 提供服务，Forgejo 将请求重定向到了 API 源站之外的 ${next.origin}。请改用以 ${next.origin}/ 开头的 PR 链接。`,
               res.status,
             );
           }
-          throw new ForgejoApiError(`Forgejo redirected off the API origin to ${next.origin}`, res.status);
+          throw new ForgejoApiError(`Forgejo 将请求重定向到了 API 源站之外的 ${next.origin}`, res.status);
         }
         if (res.status === 303 && method !== "GET" && method !== "HEAD") {
           method = "GET";
@@ -310,7 +310,7 @@ async function request(
         json: <T>() => JSON.parse(text()) as T,
       };
     }
-    throw new ForgejoApiError("Too many Forgejo redirects", 508);
+    throw new ForgejoApiError("Forgejo 重定向次数过多", 508);
   } catch (err) {
     if (controller.signal.aborted && !(err instanceof ForgejoApiError)) throw new ForgejoApiError(TIMEOUT_MESSAGE, 504);
     throw err;
@@ -494,14 +494,14 @@ export async function checkFjAuth(runtime: PRRuntime, ref: ForgejoPRRef): Promis
   const ctx = context(runtime, ref);
   if (!ctx.token) return;
   const res = await request(ctx, repoPath(ref));
-  if (!res.ok) throw failure(res, "read the repository", ctx);
+  if (!res.ok) throw failure(res, "读取仓库", ctx);
 }
 
 export async function getFjUser(runtime: PRRuntime, ref: ForgejoPRRef): Promise<string | null> {
   try {
     const ctx = context(runtime, ref);
     if (!ctx.token) return null;
-    const user = await json<FjUser>(ctx, "/user", "read the current user");
+    const user = await json<FjUser>(ctx, "/user", "读取当前用户信息");
     return userName(user) || null;
   } catch {
     return null;
@@ -526,15 +526,15 @@ export async function fetchFjPR(
   const ctx = context(runtime, ref);
   const prPath = `${repoPath(ref)}/pulls/${ref.number}`;
   const [pr, diffRes] = await Promise.all([
-    json<FjPullRequest>(ctx, prPath, "fetch PR metadata"),
+    json<FjPullRequest>(ctx, prPath, "获取 PR 元数据"),
     request(ctx, `${prPath}.diff`, { accept: "text/plain", maxBytes: FORGEJO_LIMITS.diffMaxBytes }),
   ]);
   const headSha = pr.head?.sha;
   const baseSha = pr.base?.sha;
   if (!headSha || !baseSha) {
-    throw new Error("PR has no head or base commit — its source branch may have been deleted.");
+    throw new Error("PR 缺少头提交或基准提交，源分支可能已被删除。");
   }
-  if (!diffRes.ok) throw failure(diffRes, "fetch the PR diff", ctx);
+  if (!diffRes.ok) throw failure(diffRes, "获取 PR 差异", ctx);
   const rawPatch = diffRes.text();
 
   let patchIncomplete = false;
@@ -542,7 +542,7 @@ export async function fetchFjPR(
     const got = countPatchFiles(rawPatch);
     if (got < pr.changed_files) {
       console.error(
-        `Warning: Forgejo reports ${pr.changed_files} changed files but the PR diff contains ${got}. The review is missing the remainder; the full diff can be recomputed locally once the checkout is ready.`,
+        `警告：Forgejo 报告有 ${pr.changed_files} 个文件发生变更，但 PR 差异仅包含 ${got} 个文件。其余文件未纳入审阅；检出完成后，可在本地重新计算完整差异。`,
       );
       patchIncomplete = true;
     }
@@ -664,7 +664,7 @@ async function fetchReviewComments(ctx: FjContext, prPath: string, reviews: FjRe
   for (let i = 0; i < withComments.length; i += 5) {
     const batch = await Promise.all(
       withComments.slice(i, i + 5).map((r) =>
-        paginate<FjReviewComment>(ctx, `${prPath}/reviews/${r.id}/comments`, "fetch review comments", 5).catch(() => []),
+        paginate<FjReviewComment>(ctx, `${prPath}/reviews/${r.id}/comments`, "获取审阅评论", 5).catch(() => []),
       ),
     );
     for (const comments of batch) out.push(...comments);
@@ -678,12 +678,12 @@ const FJ_STATUS_MAX_PAGES = 10;
 export async function fetchFjPRContext(runtime: PRRuntime, ref: ForgejoPRRef): Promise<PRContext> {
   const ctx = context(runtime, ref);
   const prPath = `${repoPath(ref)}/pulls/${ref.number}`;
-  const pr = await json<FjPullRequest>(ctx, prPath, "fetch PR context");
+  const pr = await json<FjPullRequest>(ctx, prPath, "获取 PR 上下文");
   const [issueComments, reviews, statuses] = await Promise.all([
-    paginate<FjIssueComment>(ctx, `${repoPath(ref)}/issues/${ref.number}/comments`, "fetch PR comments").catch(() => []),
-    paginate<FjReview>(ctx, `${prPath}/reviews`, "fetch PR reviews").catch(() => []),
+    paginate<FjIssueComment>(ctx, `${repoPath(ref)}/issues/${ref.number}/comments`, "获取 PR 评论").catch(() => []),
+    paginate<FjReview>(ctx, `${prPath}/reviews`, "获取 PR 审阅记录").catch(() => []),
     pr.head?.sha
-      ? paginate<FjStatus>(ctx, `${repoPath(ref)}/commits/${encodeURIComponent(pr.head.sha)}/statuses`, "fetch PR statuses", FJ_STATUS_MAX_PAGES).catch(() => [])
+      ? paginate<FjStatus>(ctx, `${repoPath(ref)}/commits/${encodeURIComponent(pr.head.sha)}/statuses`, "获取 PR 状态", FJ_STATUS_MAX_PAGES).catch(() => [])
       : Promise.resolve([] as FjStatus[]),
   ]);
   const reviewComments = await fetchReviewComments(ctx, prPath, reviews).catch(() => []);
@@ -773,7 +773,7 @@ export async function fetchFjTree(runtime: PRRuntime, ref: ForgejoPRRef, sha: st
       const body = await json<{ tree?: Array<{ type?: string; path?: string }>; truncated?: boolean }>(
         ctx,
         `${repoPath(ref)}/git/trees/${encodeURIComponent(sha)}?recursive=true&per_page=1000&page=${page}`,
-        "list files",
+        "列出文件",
       );
       for (const entry of body.tree ?? []) {
         if (entry.type === "blob" && typeof entry.path === "string") paths.push(entry.path);
@@ -819,7 +819,7 @@ export async function fetchFjFileBytes(
     throw err;
   }
   if (res.status === 404) return { kind: "missing" };
-  if (!res.ok) throw failure(res, "read file contents", ctx);
+  if (!res.ok) throw failure(res, "读取文件内容", ctx);
   return { kind: "ok", bytes: res.bytes() };
 }
 
@@ -833,7 +833,7 @@ const REVIEW_EVENT: Record<PRReviewAction, string> = {
 };
 
 /** Used when a review has inline comments but no summary: request-changes needs a body. */
-const BODY_PLACEHOLDER = "See inline comments.";
+const BODY_PLACEHOLDER = "请参阅行内评论。";
 
 /**
  * The `comments[]` entry Forgejo expects for one line comment: `new_position`
@@ -876,7 +876,7 @@ export async function submitFjPRReview(
   if (!ctx.token) throw new ForgejoApiError(missingTokenMessage(ctx.origin), 401);
   let summary = body.trim();
   if (!summary && action === "request_changes" && fileComments.length === 0) {
-    throw new ForgejoApiError("Forgejo needs a comment to request changes: write a summary or add an inline comment.", 422);
+    throw new ForgejoApiError("Forgejo 要求在要求修改时提供评论：请撰写摘要或添加行内评论。", 422);
   }
   if (!summary && (action === "request_changes" || (action === "comment" && fileComments.length > 0))) {
     summary = BODY_PLACEHOLDER;
@@ -891,7 +891,7 @@ export async function submitFjPRReview(
     },
   });
   if (!res.ok) {
-    const what = action === "approve" ? "approve the PR" : action === "request_changes" ? "request changes on the PR" : "post the review";
+    const what = action === "approve" ? "批准 PR" : action === "request_changes" ? "要求修改 PR" : "发布审阅";
     throw failure(res, what, ctx);
   }
   return { status: "complete" };
@@ -944,10 +944,10 @@ export async function fetchFjPRCard(runtime: PRRuntime, ref: ForgejoPRRef, signa
   const ctx: FjContext = signal
     ? { ...base, fetch: ((input, init) => base.fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, signal]) : signal })) as typeof fetch }
     : base;
-  const pr = await json<FjCardPull>(ctx, `${repoPath(ref)}/pulls/${ref.number}`, "fetch the pull request");
+  const pr = await json<FjCardPull>(ctx, `${repoPath(ref)}/pulls/${ref.number}`, "获取拉取请求");
   const sha = pr.head?.sha;
   const combined = sha
-    ? await json<{ statuses?: FjStatus[] | null }>(ctx, `${repoPath(ref)}/commits/${encodeURIComponent(sha)}/status`, "fetch the PR's status").catch(() => null)
+    ? await json<{ statuses?: FjStatus[] | null }>(ctx, `${repoPath(ref)}/commits/${encodeURIComponent(sha)}/status`, "获取 PR 状态").catch(() => null)
     : null;
   let checks: ForgeRefChecks | null = null;
   const statuses = combined?.statuses ?? [];

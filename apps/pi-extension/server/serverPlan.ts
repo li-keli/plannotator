@@ -292,7 +292,7 @@ export async function startPlanReviewServer(options: {
 	const planSaveFailed = (res: Parameters<typeof json>[0], error: unknown): void => {
 		decisionClaims -= 1;
 		console.error("[plannotator] Failed to save plan:", error);
-		json(res, { error: "Could not save the plan. Check the plan save directory and retry." }, 500);
+		json(res, { error: "无法保存计划。请检查计划保存目录后重试。" }, 500);
 	};
 	// Stale-tab guard (packages/core/server-session.ts): advertised on
 	// /api/plan, echoed by every decision; a different nonce (a tab left open
@@ -376,11 +376,11 @@ export async function startPlanReviewServer(options: {
 	const isStaleRevision = (body: Record<string, unknown>): boolean =>
 		typeof body.planRevision === "number" && body.planRevision !== planRevision;
 	const refuseClosed = (res: Parameters<typeof json>[0]): void => {
-		json(res, { error: "This review was closed: the session that opened it ended.", code: "already_decided" }, 409);
+		json(res, { error: "发起此次审阅的会话已结束，审阅已关闭。", code: "already_decided" }, 409);
 	};
 	const refuseStaleRevision = (res: Parameters<typeof json>[0]): void => {
 		json(res, {
-			error: "The plan was revised while you were reviewing it. Review the new version, then decide again.",
+			error: "计划在你审阅期间已被修改。请审阅新版本后重新决定。",
 			code: "plan_revised",
 			planRevision,
 		}, 409);
@@ -411,7 +411,7 @@ export async function startPlanReviewServer(options: {
 			options.mode === "archive" &&
 			isArchiveDocumentMutation(req.method ?? "GET", url.pathname)
 		) {
-			json(res, { error: "Archive is read-only" }, 403);
+			json(res, { error: "归档为只读" }, 403);
 		} else if (url.pathname === "/api/archive/plans" && req.method === "GET") {
 			const customPath = url.searchParams.get("customPath") || undefined;
 			if (!cachedArchive || cachedArchive.customPath !== customPath) {
@@ -422,29 +422,29 @@ export async function startPlanReviewServer(options: {
 			const filename = url.searchParams.get("filename");
 			const customPath = url.searchParams.get("customPath") || undefined;
 			if (!filename) {
-				json(res, { error: "Missing filename" }, 400);
+				json(res, { error: "缺少文件名" }, 400);
 				return;
 			}
 			const markdown = readArchivedPlan(filename, customPath);
 			if (markdown === null) {
-				json(res, { error: "Not found" }, 404);
+				json(res, { error: "未找到" }, 404);
 				return;
 			}
 			json(res, { markdown, filepath: filename });
 		} else if (url.pathname === "/api/plan/version") {
 			const vParam = url.searchParams.get("v");
 			if (!vParam) {
-				json(res, { error: "Missing v parameter" }, 400);
+				json(res, { error: "缺少 v 参数" }, 400);
 				return;
 			}
 			const v = parseInt(vParam, 10);
 			if (Number.isNaN(v) || v < 1) {
-				json(res, { error: "Invalid version number" }, 400);
+				json(res, { error: "版本号无效" }, 400);
 				return;
 			}
 			const content = getPlanVersion(project, historySlug, v);
 			if (content === null) {
-				json(res, { error: "Version not found" }, 404);
+				json(res, { error: "未找到版本" }, 404);
 				return;
 			}
 			json(res, { plan: content, version: v });
@@ -505,7 +505,7 @@ export async function startPlanReviewServer(options: {
 			});
 		} else if (url.pathname === "/api/config" && req.method === "POST") {
 			if (!isSameOriginOrNoOrigin(req.headers.origin ?? null, req.headers.host ?? "", req.headers["sec-fetch-site"])) {
-				json(res, { error: "Cross-origin config writes are not allowed" }, 403);
+				json(res, { error: "不允许跨源写入配置" }, 403);
 				return;
 			}
 			try {
@@ -513,14 +513,14 @@ export async function startPlanReviewServer(options: {
 				const toSave: Record<string, unknown> = {};
 				// OpenCode's agent switch (#1390): a known shape or nothing is saved.
 				const agentSwitch = agentSwitchConfigToSave(body);
-				if (agentSwitch === null) return json(res, { error: "Invalid agentSwitch" }, 400);
+				if (agentSwitch === null) return json(res, { error: "agentSwitch 无效" }, 400);
 				if (agentSwitch !== undefined) toSave.agentSwitch = agentSwitch;
 				if (body.displayName !== undefined) toSave.displayName = body.displayName;
 				if (body.diffOptions !== undefined) toSave.diffOptions = body.diffOptions;
 				// The plan / annotate Display settings and the markdown selection mode: a plain object or nothing is saved.
 				if (body.displayOptions !== undefined) {
 					const displayOptions = parseDisplayOptionsConfig(body.displayOptions);
-					if (!displayOptions) return json(res, { error: "Invalid displayOptions" }, 400);
+					if (!displayOptions) return json(res, { error: "displayOptions 无效" }, 400);
 					toSave.displayOptions = displayOptions;
 				}
 				if (body.theme !== undefined) toSave.theme = body.theme;
@@ -539,13 +539,13 @@ export async function startPlanReviewServer(options: {
 				// refused in remote mode.
 				const cookieHostWrite = cookieHostConfigWrite((body as { cookieHost?: unknown }).cookieHost, isRemoteSession());
 				if (cookieHostWrite && cookieHostWrite.status !== 200) return json(res, cookieHostWrite.body, cookieHostWrite.status);
-				if (Object.keys(toSave).length > 0 && !saveConfig(toSave as Parameters<typeof saveConfig>[0])) return json(res, { error: "config.json could not be saved; nothing changed. A config.json that is not valid JSON is never written over: fix or remove it." }, 500);
-				if (agentToolSaveFailed(toSave)) return json(res, { error: "Could not save the setting to config.json." }, 500);
+				if (Object.keys(toSave).length > 0 && !saveConfig(toSave as Parameters<typeof saveConfig>[0])) return json(res, { error: "无法保存 config.json，未做任何更改。如果现有 config.json 的 JSON 格式无效，系统不会覆盖该文件。请修复或删除该文件。" }, 500);
+				if (agentToolSaveFailed(toSave)) return json(res, { error: "无法将设置保存到 config.json。" }, 500);
 				// The one-time dialogs seen (#1052), after the settings: a failure only warns, never fails the request.
 				saveFirstRunSeen((body as { firstRunSeen?: unknown }).firstRunSeen);
 				json(res, cookieHostWrite ? cookieHostWrite.body : { ok: true });
 			} catch {
-				json(res, { error: "Invalid request" }, 400);
+				json(res, { error: "请求无效" }, 400);
 			}
 		} else if (url.pathname.startsWith("/api/star-ask/")) {
 			// The "Star the repo" ask on the done screen (generated/star-ask.ts).
@@ -575,7 +575,7 @@ export async function startPlanReviewServer(options: {
 		} else if (url.pathname === "/api/draft/document") {
 			// Per-document draft copies of the plan's linked documents.
 			if (!planDocumentDrafts) {
-				json(res, { error: "Not available" }, 404);
+				json(res, { error: "不可用" }, 404);
 			} else if (req.method === "GET") {
 				// A read lists the copy in the plan's index (a decision then
 				// clears it), so it gets the writes' cross-site guard.
@@ -590,13 +590,13 @@ export async function startPlanReviewServer(options: {
 				try {
 					body = await parseBody(req);
 				} catch {
-					json(res, { ok: false, error: "Invalid JSON" }, 400);
+					json(res, { ok: false, error: "JSON 无效" }, 400);
 					return;
 				}
 				const result = planDocumentDrafts.saveDocuments(body, url.searchParams.get("client"), isThisMachineRequest(req));
 				json(res, result.body, result.status);
 			} else {
-				json(res, { error: "Method not allowed" }, 405);
+				json(res, { error: "不允许此请求方法" }, 405);
 			}
 		} else if (editorAnnotations && (await editorAnnotations.handle(req, res, url))) {
 			return;
@@ -648,12 +648,12 @@ export async function startPlanReviewServer(options: {
 				}
 				const baseVersion = body.baseVersion as number;
 				if (!baseVersion) {
-					json(res, { error: "Missing baseVersion" }, 400);
+					json(res, { error: "缺少 baseVersion" }, 400);
 					return;
 				}
 				const basePath = getPlanVersionPath(project, historySlug, baseVersion);
 				if (!basePath) {
-					json(res, { error: `Version ${baseVersion} not found` }, 404);
+					json(res, { error: `未找到版本 ${baseVersion}` }, 404);
 					return;
 				}
 				const result = await openEditorDiff(basePath, historyResult.path);
@@ -669,7 +669,7 @@ export async function startPlanReviewServer(options: {
 						error:
 							err instanceof Error
 								? err.message
-								: "Failed to open VS Code diff",
+								: "无法在 VS Code 中打开差异",
 					},
 					500,
 				);
@@ -762,7 +762,7 @@ export async function startPlanReviewServer(options: {
 				await Promise.allSettled(integrationPromises);
 				for (const [name, result] of Object.entries(integrationResults)) {
 					if (!result?.success && result)
-						console.error(`[${name}] Save failed: ${result.error}`);
+						console.error(`[${name}] 保存失败：${result.error}`);
 				}
 			} catch (err) {
 				console.error(`[Integration] Error:`, err);
@@ -820,7 +820,7 @@ export async function startPlanReviewServer(options: {
 				refuseClosed(res);
 				return;
 			}
-			let feedback = "Plan rejected by user";
+			let feedback = "用户已拒绝计划";
 			let planSaveEnabled = true;
 			let planSaveCustomPath: string | undefined;
 			let draftGeneration: number | undefined;

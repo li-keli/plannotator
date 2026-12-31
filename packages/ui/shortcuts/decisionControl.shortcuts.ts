@@ -11,20 +11,20 @@ import { defineShortcutScope } from './core';
  */
 export const decisionControlShortcuts = defineShortcutScope({
   id: 'decision-control',
-  title: 'Decision control',
+  title: "审阅决策控制",
   shortcuts: {
     submitNote: {
-      description: 'Send the note with the decision you picked',
+      description: "将备注与所选决定一并发送",
       bindings: ['Mod+Enter'],
-      section: 'Actions',
-      hint: "Available while the decision control's note field is open. Enter inserts a newline.",
+      section: "操作",
+      hint: "在决定控件的备注输入框打开时可用。按 Enter 换行。",
       displayOrder: 12,
     },
     closeNote: {
-      description: 'Step back to the decision menu, keeping the note',
+      description: "返回决定菜单并保留备注",
       bindings: ['Escape'],
-      section: 'Actions',
-      hint: "Available while the decision control's note field is open.",
+      section: "操作",
+      hint: "在决定控件的备注输入框打开时可用。",
       displayOrder: 14,
     },
   },

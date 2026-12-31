@@ -33,7 +33,7 @@ export const piCodeNavRuntime: CodeNavRuntime = {
 			});
 			proc.on("error", () => {
 				if (timer) clearTimeout(timer);
-				resolve({ stdout: "", stderr: "command not found", exitCode: 1 });
+				resolve({ stdout: "", stderr: "找不到命令", exitCode: 1 });
 			});
 		});
 	},

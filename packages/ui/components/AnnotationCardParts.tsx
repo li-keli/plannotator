@@ -24,9 +24,9 @@ export const ANNOTATION_TYPE_COLOR: Record<AnnotationType, string> = {
 };
 
 export const ANNOTATION_TYPE_LABEL: Record<AnnotationType, string> = {
-  [AnnotationType.DELETION]: 'Deletion',
-  [AnnotationType.COMMENT]: 'Comment',
-  [AnnotationType.GLOBAL_COMMENT]: 'Global',
+  [AnnotationType.DELETION]: "删除",
+  [AnnotationType.COMMENT]: "评论",
+  [AnnotationType.GLOBAL_COMMENT]: "全局",
 };
 
 /** A card's type word: `ANNOTATION_TYPE_LABEL`'s, or the host's `globalCommentLabels.type` on a global comment. */
@@ -100,7 +100,7 @@ export const AnnotationCardByline: React.FC<{
             <bdi>{author}</bdi>
           </span>
         </HostTitle>
-        {isMe ? <span data-annotation-me="true" className="shrink-0 whitespace-pre"> (me)</span> : null}
+        {isMe ? <span data-annotation-me="true" className="shrink-0 whitespace-pre"> （我）</span> : null}
         <span className="shrink-0 whitespace-pre"> · </span>
       </>
     ) : null}

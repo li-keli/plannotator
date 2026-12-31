@@ -182,7 +182,7 @@ function hoverRow(target: EventTarget | null): number | null {
 
 /** A closed tick's accessible name: its heading, and how many annotation threads its row stands for. */
 function closedTickName(breadcrumb: string, annotations: number): string {
-  const name = `Open document contents at ${breadcrumb}`;
+  const name = `在 ${breadcrumb} 处打开文档目录`;
   return annotations > 0 ? `${name}, ${annotations} ${annotations === 1 ? 'annotation' : 'annotations'}` : name;
 }
 const NO_ROWS: readonly ContentsRailMarkRow[] = [];
@@ -308,7 +308,7 @@ function buildContentsItems(blocks: readonly Block[]): readonly MarkdownContents
     const block = blocks[index];
     if (block.type !== 'heading' || !listed.has(block)) continue;
     const level = Math.min(6, Math.max(1, block.level ?? 1));
-    const label = plainText(withoutFootnoteRefs(block.content, notes)) || 'Untitled section';
+    const label = plainText(withoutFootnoteRefs(block.content, notes)) || "无标题章节";
     while (parents.length > 0 && parents.at(-1)!.level >= level) parents.pop();
     const breadcrumb = [...parents.map((entry) => entry.label), label].join(' / ');
     items.push({
@@ -1316,7 +1316,7 @@ export function MarkdownContentsRail({
             className="pn-contents-rail-more"
             data-row={index}
             // It goes to the row's heading: named as the row's tick is, with the count.
-            aria-label={`Go to ${item.breadcrumb}, ${marks.more} more ${marks.more === 1 ? 'annotation' : 'annotations'}`}
+            aria-label={`前往 ${item.breadcrumb}，另有 ${marks.more} 个${"批注"}`}
             tabIndex={-1}
             style={{ top, height: ROW_HEIGHT, ...place(marks.shown.length) }}
             onPointerEnter={(event) => {
@@ -1348,7 +1348,7 @@ export function MarkdownContentsRail({
     <nav
       ref={railRef}
       className="pn-contents-rail"
-      aria-label="Document contents"
+      aria-label={"文档目录"}
       data-revealed={titlesVisible ? '' : undefined}
       data-peek={titlesVisible && peeking ? '' : undefined}
       data-fit={fit === undefined ? undefined : ''}
@@ -1363,7 +1363,7 @@ export function MarkdownContentsRail({
       <div className="pn-contents-rail-dock" aria-hidden="true" />
       <div className="pn-contents-rail-surface" aria-hidden="true" />
       <div className="pn-contents-rail-title" aria-hidden="true">
-        Contents
+        目录
       </div>
       <div ref={listRef} className="pn-contents-rail-list" role="list">
         {renderedItemIndexes.map((index, markerPosition) => {
@@ -1387,7 +1387,7 @@ export function MarkdownContentsRail({
               // Closed, a row with comments draws no dots: its tick's name says how many.
               aria-label={
                 titlesVisible
-                  ? `Go to ${item.breadcrumb}`
+                  ? `前往 ${item.breadcrumb}`
                   : closedTickName(item.breadcrumb, rowMarks?.[markerPosition]?.total ?? 0)
               }
               aria-expanded={titlesVisible}
@@ -1434,7 +1434,7 @@ export function MarkdownContentsRail({
         <div ref={cardRef} className="pn-contents-rail-card" role="tooltip">
           <div className="mb-1.5 flex items-center gap-1.5">
             <span className={`text-[11px] font-medium ${ANNOTATION_TYPE_COLOR[cardAnnotation.type] ?? ''}`}>
-              {annotationTypeLabel(cardAnnotation.type) ?? 'Comment'}
+              {annotationTypeLabel(cardAnnotation.type) ?? "评论"}
             </span>
             <AnnotationCardByline
               author={cardAnnotation.author}

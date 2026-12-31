@@ -76,7 +76,7 @@ export function getReviewBrowserHtml(): string {
 
 /** Convert a startup failure into the stable user-facing message used by Pi commands and events. */
 export function getStartupErrorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : "Unknown error";
+	return error instanceof Error ? error.message : "未知错误";
 }
 
 /**

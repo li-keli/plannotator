@@ -81,7 +81,7 @@ export function saveAnnotateLiveVersion(
   ctx: AnnotateLiveVersionContext,
 ): AnnotateLiveVersionOutcome {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return refuse(400, "validation_error", "Expected a JSON object.");
+    return refuse(400, "validation_error", "应为 JSON 对象。");
   }
   if (checkServerSession(body, ctx.serverSession) === "mismatch") {
     const mismatch = serverSessionMismatchBody();
@@ -92,15 +92,15 @@ export function saveAnnotateLiveVersion(
     return refuse(400, "validation_error", "hash: the source hash of the text on screen is required.");
   }
   if (!ctx.resolvedFilePath) {
-    return refuse(404, "not_eligible", "Live versions are kept only for a single local Markdown or text file.");
+    return refuse(404, "not_eligible", "仅支持为单个本地 Markdown 文件或文本文件保留实时版本。");
   }
   if (!ctx.historyEnabled) {
-    return refuse(409, "history_off", "Annotate history is turned off (PLANNOTATOR_ANNOTATE_HISTORY=0).");
+    return refuse(409, "history_off", "批注历史记录已关闭（PLANNOTATOR_ANNOTATE_HISTORY=0）。");
   }
 
   // The annotate cap (2 MB), checked before the read and again on the bytes
   // read, so a file that grew past it is never read whole or saved.
-  const tooLarge = () => refuse(413, "too_large", "The file is too large to keep as a version (max 2MB).");
+  const tooLarge = () => refuse(413, "too_large", "文件过大，无法保存为版本（最大 2 MB）。");
   let snapshot: { text: string; hash: string };
   try {
     if ((ctx.sizeOf ?? ((path: string) => statSync(path).size))(ctx.resolvedFilePath) > MAX_ANNOTATABLE_FILE_BYTES) {
@@ -108,22 +108,22 @@ export function saveAnnotateLiveVersion(
     }
     snapshot = (ctx.readSnapshot ?? readSourceFileSnapshot)(ctx.resolvedFilePath);
   } catch {
-    return refuse(409, "missing", "The file could not be read.");
+    return refuse(409, "missing", "无法读取此文件。");
   }
   if (new TextEncoder().encode(snapshot.text).byteLength > MAX_ANNOTATABLE_FILE_BYTES) return tooLarge();
   if (snapshot.hash !== hash) {
     // The file moved on since the editor read it; the next change event
     // brings the newer text and asks again.
-    return refuse(409, "stale", "The file changed again; nothing was saved.");
+    return refuse(409, "stale", "文件再次发生变更，未保存任何内容。");
   }
   // The open-time rule: an empty file is never a version.
   if (snapshot.text.length === 0) {
-    return refuse(409, "empty", "The file is empty; nothing was saved.");
+    return refuse(409, "empty", "文件为空，未保存任何内容。");
   }
 
   const history = computeAnnotateHistory(ctx.project, ctx.resolvedFilePath, snapshot.text);
   if (!history) {
-    return refuse(500, "history_unavailable", "The version could not be saved.");
+    return refuse(500, "history_unavailable", "无法保存版本。");
   }
   return {
     status: 200,

@@ -45,7 +45,7 @@ function Flag({
 export function ShellTabFlags({ onOpenFiles, autoFocus = false }: { onOpenFiles: () => void; autoFocus?: boolean }) {
   return (
     <div data-rail-flags="" className="relative z-20 hidden w-7 shrink-0 flex-col gap-1 pt-3 md:flex">
-      <Flag title="Files" ariaLabel="Show files" onClick={onOpenFiles} autoFocus={autoFocus}>
+      <Flag title={"文件"} ariaLabel={"显示文件"} onClick={onOpenFiles} autoFocus={autoFocus}>
         <path
           strokeLinecap="round"
           strokeLinejoin="round"

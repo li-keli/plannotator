@@ -46,7 +46,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({
       data-pn-options-menu={compactEdgeSwipe ? panelId : undefined}
       data-pn-swipe-surface={compactEdgeSwipe || undefined}
       role={compactEdgeSwipe ? 'dialog' : undefined}
-      aria-label={compactEdgeSwipe ? 'Options' : undefined}
+      aria-label={compactEdgeSwipe ? "选项" : undefined}
       data-pn-panel-side={compactEdgeSwipe ? 'right' : undefined}
       className={compactEdgeSwipe
           ? 'absolute top-full right-0 mt-1 w-[min(18rem,calc(100vw-1rem))] max-h-[calc(var(--pn-viewport-height,100vh)-4.5rem-var(--pn-safe-top)-var(--pn-safe-bottom))] overflow-y-auto rounded-lg border border-border bg-popover py-1 shadow-xl z-[70]'

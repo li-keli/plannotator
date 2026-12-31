@@ -128,7 +128,7 @@ function emitSafely(opener: EventBusOwner, useOpener: boolean, channel: string, 
 				// down another way). Pi's bus throws only before it delivers,
 				// never for a listener's own error, so the fallback below never
 				// delivers twice.
-				console.error(`Plannotator: could not emit ${channel}: ${describeError(err)}`);
+				console.error(`Plannotator：无法发送 ${channel}：${describeError(err)}`);
 			}
 		}
 		const current = slot();

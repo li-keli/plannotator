@@ -3,26 +3,26 @@ import { createShortcutScopeHook } from '../runtime';
 
 export const reviewAnnotationToolbarShortcuts = defineShortcutScope({
   id: 'review-annotation-toolbar',
-  title: 'Review Annotation Toolbar',
+  title: "审阅批注工具栏",
   shortcuts: {
     submitComment: {
-      description: 'Submit comment',
+      description: "提交评论",
       bindings: ['Mod+Enter'],
-      hint: 'With Settings → General → “Enter saves a comment” on, Enter saves too and Shift+Enter adds a new line.',
-      section: 'Annotations',
+      hint: "在“设置 → 常规”中开启“按 Enter 保存评论”后，也可按 Enter 保存，按 Shift+Enter 换行。",
+      section: "批注",
       displayOrder: 10,
     },
     indentSuggestedCode: {
-      description: 'Indent suggested code',
+      description: "缩进建议代码",
       bindings: ['Tab'],
-      section: 'Annotations',
+      section: "批注",
       displayOrder: 20,
     },
     cancel: {
-      description: 'Close comment editor',
+      description: "关闭评论编辑器",
       bindings: ['Escape'],
-      section: 'Annotations',
-      hint: 'Available while the review comment editor is open.',
+      section: "批注",
+      hint: "审阅评论编辑器打开时可用。",
       displayOrder: 30,
     },
   },

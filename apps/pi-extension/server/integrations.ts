@@ -118,24 +118,24 @@ export async function saveToObsidian(
 	try {
 		const { vaultPath, folder, plan } = config;
 		if (!vaultPath?.trim()) {
-			return { success: false, error: "Vault path is required" };
+			return { success: false, error: "必须提供仓库路径" };
 		}
 		const normalizedVault = resolveUserPath(vaultPath);
 		if (!existsSync(normalizedVault))
 			return {
 				success: false,
-				error: `Vault path does not exist: ${normalizedVault}`,
+				error: `仓库路径不存在：${normalizedVault}`,
 			};
 		if (!statSync(normalizedVault).isDirectory())
 			return {
 				success: false,
-				error: `Vault path is not a directory: ${normalizedVault}`,
+				error: `仓库路径不是目录：${normalizedVault}`,
 			};
 		const folderName = folder.trim() || "plannotator";
 		if (obsidianFolderEscapesVault(folderName))
 			return {
 				success: false,
-				error: `Folder must be inside the vault: ${folderName}`,
+				error: `文件夹必须位于仓库内：${folderName}`,
 			};
 		const targetFolder = join(normalizedVault, folderName);
 		if (!existsSync(targetFolder)) mkdirSync(targetFolder, { recursive: true });
@@ -153,7 +153,7 @@ export async function saveToObsidian(
 	} catch (err) {
 		return {
 			success: false,
-			error: err instanceof Error ? err.message : "Unknown error",
+			error: err instanceof Error ? err.message : "未知错误",
 		};
 	}
 }
@@ -175,7 +175,7 @@ export async function saveToBear(
 	} catch (err) {
 		return {
 			success: false,
-			error: err instanceof Error ? err.message : "Unknown error",
+			error: err instanceof Error ? err.message : "未知错误",
 		};
 	}
 }
@@ -186,7 +186,7 @@ export async function saveToOctarine(
 	try {
 		const { plan } = config;
 		const workspace = config.workspace.trim();
-		if (!workspace) return { success: false, error: "Workspace is required" };
+		if (!workspace) return { success: false, error: "必须提供工作区" };
 		const folder = config.folder.trim() || "plannotator";
 		const filename = generateFilename(plan);
 		const base = filename.replace(/\.md$/, "");
@@ -201,7 +201,7 @@ export async function saveToOctarine(
 	} catch (err) {
 		return {
 			success: false,
-			error: err instanceof Error ? err.message : "Unknown error",
+			error: err instanceof Error ? err.message : "未知错误",
 		};
 	}
 }

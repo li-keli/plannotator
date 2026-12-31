@@ -220,9 +220,9 @@ export function layoutContentsRailMarks(
 }
 
 const KIND_WORD: Record<AnnotationType, string> = {
-  [AnnotationType.COMMENT]: 'Comment',
-  [AnnotationType.DELETION]: 'Deletion',
-  [AnnotationType.GLOBAL_COMMENT]: 'Global',
+  [AnnotationType.COMMENT]: "评论",
+  [AnnotationType.DELETION]: "删除",
+  [AnnotationType.GLOBAL_COMMENT]: "全局",
 };
 
 function clip(text: string, limit: number): string {
@@ -245,7 +245,7 @@ function commentStart(text: string, limit = 60): string {
 
 /** A mark's accessible name: `Comment, "Four workers to start": Four is a guess…` (kind, quote, the comment's start). */
 export function contentsRailMarkName(annotation: Annotation): string {
-  const word = KIND_WORD[annotation.type] ?? 'Comment';
+  const word = KIND_WORD[annotation.type] ?? "评论";
   const kind = annotation.type === AnnotationType.GLOBAL_COMMENT ? globalCommentLabel('type', word) : word;
   const quote = annotation.type === AnnotationType.GLOBAL_COMMENT ? '' : annotation.originalText.trim();
   const text = annotation.type === AnnotationType.DELETION ? '' : (annotation.text ?? '').trim();

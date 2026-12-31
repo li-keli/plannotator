@@ -27,9 +27,9 @@ export function buildExplainFindingPrompt(annotation: CodeAnnotation): string {
 /** What the chat shows for the question: the finding, not the instructions. */
 export function explainFindingDisplayPrompt(annotation: CodeAnnotation): string {
   const finding = (annotation.text ?? '').replace(/\s+/g, ' ').trim();
-  if (!finding) return 'Explain this finding';
+  if (!finding) return "解释此问题";
   const cut = finding.length > DISPLAY_MAX ? `${finding.slice(0, DISPLAY_MAX - 1).trimEnd()}…` : finding;
-  return `Explain this finding: ${cut}`;
+  return `解释此问题：${cut}`;
 }
 
 /** Only findings from a review agent this session launched (its job source). */
@@ -56,7 +56,9 @@ export function buildExplainFindingRequest(
   if (scope === 'file') return { prompt, displayPrompt, filePath: annotation.filePath };
 
   const fileOnly = (note: string): AskAIParams => ({
-    prompt: `${prompt}\n\nNote: ${note}`,
+    prompt: `${prompt}
+
+说明：${note}`,
     displayPrompt,
     filePath: annotation.filePath,
   });

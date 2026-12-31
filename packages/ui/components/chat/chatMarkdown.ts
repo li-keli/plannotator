@@ -303,14 +303,14 @@ let blockLimit = MAX_NON_ASCII_IN_BLOCK;
 
 /** A tokenizer that matches nothing: `marked` asks it before every token. */
 function checkBudget(): undefined {
-  if (Date.now() > deadline) throw new Error('markdown budget spent');
+  if (Date.now() > deadline) throw new Error("Markdown 处理预算已耗尽");
   return undefined;
 }
 
 /** Called with all the text of one block: a run of inline text, a code block or a
  * block of raw HTML. Past the limit the whole message draws as plain text. */
 function checkBlock(text: string): void {
-  if (nonAsciiIn(text) > blockLimit) throw new Error('block too costly to lay out');
+  if (nonAsciiIn(text) > blockLimit) throw new Error("此块的布局开销过大");
 }
 
 const budgetExtension: MarkedExtension = {

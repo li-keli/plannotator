@@ -31,24 +31,24 @@ export const displayRef = (ref: string): string =>
  * Keep these short — they're hover hints, not docs.
  */
 const OPTION_HINTS: Record<string, string> = {
-  'since-base': "Everything since your branch split from the base — committed, uncommitted, and untracked. What a PR would show if you committed it all and pushed.",
-  'local-vs-remote': "Your local branch and working tree compared with its remote-tracking branch — committed, uncommitted, and untracked differences from the last fetch.",
-  uncommitted: "All your local changes — anything you haven't committed yet.",
-  staged: "Only what you've run `git add` on.",
-  unstaged: "What `git diff` shows with no arguments.",
-  'last-commit': "Just your most recent commit.",
-  'workspace-current': "Current local changes in every workspace repo.",
-  'workspace-staged': "Staged Git changes in every workspace repo.",
-  'workspace-unstaged': "Unstaged Git changes in every workspace repo.",
-  'workspace-last': "The last committed Git change or previous jj change in every workspace repo.",
-  'jj-current': "Changes in the current jj change.",
-  'jj-last': "Changes in the previous jj change.",
-  'jj-line': "Changes in your line of work from the selected bookmark or revision.",
-  'jj-evolog': "What changed between two evolutions of the current change — shows what you amended.",
-  'jj-all': "Every tracked file in the current jj workspace, shown as additions.",
-  branch: "Straight compare against the base branch (picked below). Can show commits that aren't yours if the base has new commits.",
-  'merge-base': "Only what you've added on top of the base branch (picked below). Same as GitHub's PR view.",
-  all: "Every tracked file at HEAD, shown as additions. Unlike Committed, which shows what changed vs a base branch, this shows the entire codebase.",
+  'since-base': "当前分支从基准分支分出后的所有变更，包括已提交、未提交和未跟踪的变更。相当于全部提交并推送后 PR 中显示的内容。",
+  'local-vs-remote': "将本地分支及工作树与对应的远程跟踪分支比较，显示相对于上次抓取时的所有差异，包括已提交、未提交和未跟踪的变更。",
+  uncommitted: "所有尚未提交的本地变更。",
+  staged: "仅显示已通过 `git add` 暂存的内容。",
+  unstaged: "不带参数运行 `git diff` 时显示的内容。",
+  'last-commit': "仅显示最近一次提交。",
+  'workspace-current': "工作区内各仓库当前的本地变更。",
+  'workspace-staged': "工作区内各仓库已暂存的 Git 变更。",
+  'workspace-unstaged': "工作区内各仓库未暂存的 Git 变更。",
+  'workspace-last': "工作区内各仓库最近一次 Git 提交或上一个 jj 变更。",
+  'jj-current': "当前 jj 变更中的改动。",
+  'jj-last': "上一个 jj 变更中的改动。",
+  'jj-line': "当前开发线上自所选书签或修订版本以来的变更。",
+  'jj-evolog': "比较当前变更的两个演进版本，显示你修订的内容。",
+  'jj-all': "将当前 jj 工作区中所有已跟踪的文件显示为新增内容。",
+  branch: "直接与下方选择的基准分支比较。如果基准分支有新提交，可能会显示他人的提交。",
+  'merge-base': "仅显示你在下方所选基准分支之上所做的变更，与 GitHub 的 PR 视图一致。",
+  all: "将 HEAD 中所有已跟踪的文件显示为新增内容。与显示相对于基准分支的变更的“已提交”视图不同，此视图显示整个代码库。",
 };
 
 export const DiffTypePicker: React.FC<DiffTypePickerProps> = ({
@@ -66,17 +66,17 @@ export const DiffTypePicker: React.FC<DiffTypePickerProps> = ({
   // base-dependent labels — the branch belongs in the picker.
   const displayLabel = (opt: DiffOption) => {
     if (!hasBasePicker) return opt.label;
-    if (opt.id === 'merge-base') return 'Committed changes (PR view)';
+    if (opt.id === 'merge-base') return "已提交的变更（PR 视图）";
     // getGitContext bakes the since-base label from the DETECTED default at
     // session start; render it from the live active base instead so the
     // dropdown agrees with the adjacent base picker after a base switch or a
     // --base launch.
-    if (opt.id === 'since-base' && activeBase) return `All changes since ${displayRef(activeBase)}`;
+    if (opt.id === 'since-base' && activeBase) return `自 ${displayRef(activeBase)} 以来的所有变更`;
     return opt.label;
   };
 
   const active = options.find((o) => o.id === activeDiffType);
-  const activeLabel = active ? displayLabel(active) : 'Select diff';
+  const activeLabel = active ? displayLabel(active) : "选择差异";
 
   return (
     <Menu.Root open={open} onOpenChange={setOpen}>

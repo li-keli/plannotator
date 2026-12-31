@@ -118,11 +118,11 @@ export const GuideExportButton: React.FC<GuideExportButtonProps> = ({ jobId }) =
         href={`/api/guide/${encoded}/export`}
         download={info.filename}
         className={HEADER_CONTROL_CLASS}
-        title="Download this guide as one portable HTML file — opens anywhere, no Plannotator needed"
+        title={"将此导读下载为单个便携式 HTML 文件，无需 Plannotator 即可随处打开"}
         data-testid="guide-export"
       >
         <Download size={13} />
-        <span>Download portable guide</span>
+        <span>下载便携版导读</span>
         <span className="font-mono text-[10px] text-muted-foreground/60">{formatShareBytes(info.bytes)}</span>
       </a>
       {shareEnabled && (
@@ -132,13 +132,13 @@ export const GuideExportButton: React.FC<GuideExportButtonProps> = ({ jobId }) =
           className={HEADER_CONTROL_CLASS}
           title={
             hasLink
-              ? 'This guide has a share link. Open to copy or remove it.'
-              : 'Upload this guide and its diff to the share service and get a link anyone can open'
+              ? "此导读已有分享链接。打开即可复制或移除链接。"
+              : "将此导读及其差异上传至分享服务，获取任何人都能打开的链接"
           }
           data-testid="guide-share"
         >
           <Link2 size={13} />
-          <span>{hasLink ? 'Share link' : 'Create share link'}</span>
+          <span>{hasLink ? "分享链接" : "创建分享链接"}</span>
         </button>
       )}
       <GuideShareHost jobId={jobId} exportInfo={exportInfo} />

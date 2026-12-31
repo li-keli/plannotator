@@ -28,7 +28,7 @@ export function CommentsSheet({
       <SheetContent
         side="bottom"
         closeButton={false}
-        aria-label="Comments"
+        aria-label={"评论"}
         data-comments-sheet=""
         initialFocus={firstFocus}
         className="h-[85dvh] gap-0 overflow-hidden p-0 [&_[data-comments-panel]]:min-h-0 [&_[data-comments-panel]]:flex-1"

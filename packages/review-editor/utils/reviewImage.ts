@@ -172,7 +172,7 @@ const reviewImageRequest = (snapshot: string, path: string, side: ReviewImageSid
  */
 export async function readReviewImageBlob(snapshot: string, path: string, side: ReviewImageSide, fetchImpl: typeof fetch): Promise<Blob> {
   const response = await fetchImpl(reviewImageRequest(snapshot, path, side));
-  if (!response.ok) throw new Error(`The image could not be read (${response.status}).`);
+  if (!response.ok) throw new Error(`无法读取图片（${response.status}）。`);
   return response.blob();
 }
 
@@ -231,10 +231,10 @@ export async function fetchReviewImage(
   const buffer = await response.arrayBuffer();
   const contentType = response.headers.get('content-type') ?? 'application/octet-stream';
   const digest = await sha256Hex(buffer);
-  if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+  if (signal.aborted) throw new DOMException("已中止", 'AbortError');
   // The page moved to a newer snapshot while this was in flight: its card is
   // gone, and caching it would evict the current snapshot's entries.
-  if (cachedSnapshot !== snapshot) throw new DOMException('Superseded', 'AbortError');
+  if (cachedSnapshot !== snapshot) throw new DOMException("已被新请求取代", 'AbortError');
 
   const image: ReviewImageData = {
     url: URL.createObjectURL(new Blob([buffer], { type: contentType })),

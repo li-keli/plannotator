@@ -70,12 +70,12 @@ export function isFreshRelease(iso: string | null | undefined, now = Date.now())
 }
 
 const KIND: Record<PackageChange['kind'], { glyph: string; label: string; tone: string }> = {
-  added: { glyph: '+', label: 'Added', tone: 'text-success' },
-  removed: { glyph: '−', label: 'Removed', tone: 'text-destructive' },
-  upgraded: { glyph: '↑', label: 'Upgraded', tone: 'text-foreground/70' },
-  downgraded: { glyph: '↓', label: 'Downgraded', tone: 'text-foreground/70' },
-  changed: { glyph: '~', label: 'Changed', tone: 'text-muted-foreground' },
-  moved: { glyph: '⇄', label: 'Moved', tone: 'text-muted-foreground' },
+  added: { glyph: '+', label: "新增", tone: 'text-success' },
+  removed: { glyph: '−', label: "已移除", tone: 'text-destructive' },
+  upgraded: { glyph: '↑', label: "已升级", tone: 'text-foreground/70' },
+  downgraded: { glyph: '↓', label: "已降级", tone: 'text-foreground/70' },
+  changed: { glyph: '~', label: "已变更", tone: 'text-muted-foreground' },
+  moved: { glyph: '⇄', label: "已移动", tone: 'text-muted-foreground' },
 };
 
 const PackageIcon: React.FC<{ className?: string }> = ({ className }) => (
@@ -143,13 +143,13 @@ const NameTags: React.FC<{ change: PackageChange; meta?: PackageMetadata; withhe
     ) : null}
     {change.workspace && <span className="flex-none truncate font-mono text-xs text-muted-foreground">{change.workspace}</span>}
     {withheld && (
-      <Tooltip content="Not sent to npm">
-        <span className="flex-none text-muted-foreground"><LockIcon /><span className="sr-only">Not sent to npm</span></span>
+      <Tooltip content={"未发送到 npm"}>
+        <span className="flex-none text-muted-foreground"><LockIcon /><span className="sr-only">未发送到 npm</span></span>
       </Tooltip>
     )}
     {meta?.deprecated && (
       <Tooltip content={meta.deprecated} wide>
-        <span><Pill tone="warning">deprecated</Pill></span>
+        <span><Pill tone="warning">已弃用</Pill></span>
       </Tooltip>
     )}
   </>
@@ -163,10 +163,10 @@ const VersionText: React.FC<{ version: string | null; spec: string | null; muted
   const specHint = spec && version && spec !== version ? spec : null;
   if (!specHint && !major) return <span className={cls}>{text}</span>;
   return (
-    <Tooltip content={<span>{major && 'Breaking under semver'}{major && specHint && ' · '}{specHint && <span className="font-mono">{specHint}</span>}</span>}>
+    <Tooltip content={<span>{major && "按语义化版本规则属于破坏性变更"}{major && specHint && ' · '}{specHint && <span className="font-mono">{specHint}</span>}</span>}>
       <span className={cls}>
         {text}
-        {major && <span className="sr-only"> (major)</span>}
+        {major && <span className="sr-only"> （主版本）</span>}
       </span>
     </Tooltip>
   );
@@ -294,7 +294,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
       <div ref={rootRef} data-package-changes="error" className="flex items-center gap-2 border-b border-border bg-muted/20 px-4 py-1.5 text-xs text-muted-foreground">
         <PackageIcon className="h-3.5 w-3.5 flex-none" />
         <Tooltip content={`${card.error.side === 'old' ? 'Previous' : 'New'} side: ${card.error.reason}`}>
-          <span>Unreadable {card.path.split('/').pop()}</span>
+          <span>无法读取 {card.path.split('/').pop()}</span>
         </Tooltip>
       </div>
     );
@@ -305,23 +305,23 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
   const indirect = card.indirect;
 
   const headerRight = consent ? (
-    <Tooltip content="Counts the packages of every card in this review" side="bottom" align="end">
+    <Tooltip content={"统计本次审阅中所有卡片的包数量"} side="bottom" align="end">
       <button
         type="button"
         data-package-lookup-allow=""
         data-pn-touch-target={touch}
         disabled={consent.asking}
         onClick={consent.onAllow}
-        aria-label={`Look up ${consent.names} package ${consent.names === 1 ? 'name' : 'names'} from every card in this review on npm: sends them to registry.npmjs.org`}
+        aria-label={`在 npm 上查询本次审阅所有卡片中的 ${consent.names} 个包${"名称"}：会将其发送到 registry.npmjs.org`}
         className="ml-auto flex-none rounded border border-border bg-background px-2 py-0.5 text-xs text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
       >
-        Look up {consent.names} on npm
+        查询 {consent.names} （在 npm 上）
       </button>
     </Tooltip>
   ) : failure ? (
     <span className="ml-auto flex flex-none items-center gap-1 text-xs text-muted-foreground" role="status" data-package-lookup-state="failed">
-      <span>{failure === 'offline' || failure === 'timed out' ? 'npm unreachable' : failure === 'rate limited' ? 'npm rate limited' : 'npm lookup failed'}</span>
-      <button type="button" data-pn-touch-target={touch} onClick={onRetry} className={quietButton}>Retry</button>
+      <span>{failure === 'offline' || failure === 'timed out' ? "无法连接到 npm" : failure === 'rate limited' ? "npm 请求频率受限" : "npm 查询失败"}</span>
+      <button type="button" data-pn-touch-target={touch} onClick={onRetry} className={quietButton}>重试</button>
     </span>
   ) : null;
 
@@ -378,7 +378,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
       className={`${quietButton} inline-flex items-center gap-1`}
     >
       <Chevron open={showIndirect} />
-      {indirect.length} indirect
+      {indirect.length} 间接依赖
     </button>
   ) : null;
 
@@ -404,21 +404,21 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
         >
           <Chevron open={!folded} />
           <PackageIcon className="h-3.5 w-3.5 flex-none text-muted-foreground" />
-          <span className="whitespace-nowrap font-medium text-foreground">Packages</span>
+          <span className="whitespace-nowrap font-medium text-foreground">包</span>
           {total > 0 && <span className="rounded bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{total}</span>}
         </button>
         {!folded && narrow && total > 1 && (
           <label className="flex flex-none items-center text-muted-foreground">
-            <span className="sr-only">Sort packages by</span>
+            <span className="sr-only">包排序依据</span>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               className="rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground"
             >
-              <option value="change">Change</option>
-              <option value="name">Name</option>
-              {showMeta && <option value="released">Released</option>}
-              {showMeta && SHOW_DOWNLOADS && <option value="downloads">Downloads</option>}
+              <option value="change">变更</option>
+              <option value="name">名称</option>
+              {showMeta && <option value="released">发布时间</option>}
+              {showMeta && SHOW_DOWNLOADS && <option value="downloads">下载量</option>}
             </select>
           </label>
         )}
@@ -427,7 +427,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
 
       <div id={bodyId} hidden={folded}>
         {total > 0 && (narrow ? (
-          <ul className="mt-2 divide-y divide-border/60 rounded border border-border/70 bg-background/60" aria-label={`Package changes in ${card.path}`} aria-busy={loading || undefined}>
+          <ul className="mt-2 divide-y divide-border/60 rounded border border-border/70 bg-background/60" aria-label={`${card.path} 中的包变更`} aria-busy={loading || undefined}>
             {rows.map((c) => {
               const m = metaFor(lookup, c);
               const ok = m?.status === 'ok';
@@ -449,7 +449,7 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
                         <>
                           {m.license && <span>{m.license}</span>}
                           {m.publishedAt && <Released iso={m.publishedAt} />}
-                          {SHOW_DOWNLOADS && m.weeklyDownloads != null && <span className="tabular-nums text-muted-foreground/70">{compact.format(m.weeklyDownloads)}/wk</span>}
+                          {SHOW_DOWNLOADS && m.weeklyDownloads != null && <span className="tabular-nums text-muted-foreground/70">{compact.format(m.weeklyDownloads)}/周</span>}
                         </>
                       ) : null}
                     </div>
@@ -461,15 +461,15 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
         ) : (
           <div className="mt-2 overflow-x-auto rounded border border-border/70 bg-background/60">
             <table className="w-full border-collapse text-left" aria-busy={loading || undefined}>
-              <caption className="sr-only">Package changes in {card.path}</caption>
+              <caption className="sr-only">包变更所在文件： {card.path}</caption>
               <thead className="border-b border-border/70 text-xs text-muted-foreground">
                 <tr>
-                  {sortHeader('name', 'Package')}
-                  <th scope="col" className="px-2 py-1 font-medium">Previous</th>
-                  <th scope="col" className="px-2 py-1 font-medium">Version</th>
-                  {showMeta && <th scope="col" className="px-2 py-1 font-medium">License</th>}
-                  {showMeta && sortHeader('released', 'Released')}
-                  {showMeta && SHOW_DOWNLOADS && sortHeader('downloads', 'Downloads', 'right', 'Last 7 days')}
+                  {sortHeader('name', "包")}
+                  <th scope="col" className="px-2 py-1 font-medium">上一版本</th>
+                  <th scope="col" className="px-2 py-1 font-medium">版本</th>
+                  {showMeta && <th scope="col" className="px-2 py-1 font-medium">许可证</th>}
+                  {showMeta && sortHeader('released', "发布时间")}
+                  {showMeta && SHOW_DOWNLOADS && sortHeader('downloads', "下载量", 'right', 'Last 7 days')}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -500,26 +500,26 @@ export const CardBody: React.FC<CardBodyProps> = ({ card, folded, lookup, lookup
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {sorted.length > ROW_CAP && (
               <button type="button" data-pn-touch-target={touch} onClick={() => setShowAll((v) => !v)} className={quietButton}>
-                {showAll ? 'Fewer' : `${sorted.length - ROW_CAP} more`}
+                {showAll ? "收起" : `还有 ${sorted.length - ROW_CAP} 个`}
               </button>
             )}
             {indirectToggle}
           </div>
         )}
         {showIndirect && indirect.length > 0 && (
-          <ul className="mt-1 max-h-64 overflow-y-auto rounded border border-border/60 bg-background/40 py-1" aria-label={`Indirect package changes in ${card.lockfile ?? card.path}`}>
+          <ul className="mt-1 max-h-64 overflow-y-auto rounded border border-border/60 bg-background/40 py-1" aria-label={`${card.lockfile ?? card.path} 中的间接依赖包变更`}>
             {indirect.slice(0, indirectShown).map((i) => (
               <li key={i.name} className="flex min-w-0 items-center gap-2 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                 <span className="truncate text-foreground/80">{i.name}</span>
                 <span className="ml-auto flex-none tabular-nums">
-                  {indirectVersions(i, 'before')} <span aria-hidden="true">→</span><span className="sr-only">to</span> {indirectVersions(i, 'after')}
+                  {indirectVersions(i, 'before')} <span aria-hidden="true">→</span><span className="sr-only">至</span> {indirectVersions(i, 'after')}
                 </span>
               </li>
             ))}
             {indirect.length > indirectShown && (
               <li className="px-1.5 pt-0.5">
                 <button type="button" data-pn-touch-target={touch} onClick={() => setIndirectShown((n) => n + INDIRECT_STEP)} className={quietButton}>
-                  {indirect.length - indirectShown} more
+                  {indirect.length - indirectShown} 更多
                 </button>
               </li>
             )}

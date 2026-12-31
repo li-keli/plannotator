@@ -38,7 +38,7 @@ export function ReferenceDetails({ part, onOpenFile, pin, index, setIndex }: {
   const reference = part.refs[index] ?? part.refs[0];
   if (!reference) return null;
   return <div className="ndr-references">
-    {part.refs.length > 1 && <ul aria-label="References">{part.refs.map((ref, i) => <li key={i}>
+    {part.refs.length > 1 && <ul aria-label={"引用"}>{part.refs.map((ref, i) => <li key={i}>
       <button type="button" aria-current={i === index || undefined} onClick={() => { pin(); setIndex(i); }}>
         {ref.kind === 'file' ? <Code2 size={15} /> : <Link2 size={15} />}<span>{ref.title}</span>
       </button>
@@ -47,9 +47,9 @@ export function ReferenceDetails({ part, onOpenFile, pin, index, setIndex }: {
       {part.refs.length === 1 && <strong className="ndr-reference-title"><Code2 size={15} />{reference.title}</strong>}
       <div className="ndr-file-path">{reference.path}</div>
       <div className="ndr-file-actions">
-        {reference.start !== undefined && <span>{reference.end !== undefined && reference.end !== reference.start ? `Lines ${reference.start}–${reference.end}` : `Line ${reference.start}`}</span>}
-        {reference.url ? <a className="ndr-link" href={reference.url} target="_blank" rel="noopener noreferrer">Open file <ExternalLink size={13} /></a>
-          : onOpenFile && <Button size="xs" variant="secondary" onClick={() => onOpenFile(reference)}>Open file</Button>}
+        {reference.start !== undefined && <span>{reference.end !== undefined && reference.end !== reference.start ? `第 ${reference.start}–${reference.end} 行` : `第 ${reference.start} 行`}</span>}
+        {reference.url ? <a className="ndr-link" href={reference.url} target="_blank" rel="noopener noreferrer">打开文件 <ExternalLink size={13} /></a>
+          : onOpenFile && <Button size="xs" variant="secondary" onClick={() => onOpenFile(reference)}>打开文件</Button>}
       </div>
     </>}
   </div>;
@@ -202,9 +202,9 @@ export function CardActionButton({ action }: { action: CardAction }) {
 export function RefActions({ onComment, onAsk, actions = [] }: { onComment?: () => void; onAsk?: () => void; actions?: readonly CardAction[] }) {
   if (!onComment && !onAsk && !actions.length) return null;
   return <div className="ndr-actions">
-    {onComment && <Button size="xs" variant="ghost" onClick={onComment}><MessageCircle />Comment</Button>}
+    {onComment && <Button size="xs" variant="ghost" onClick={onComment}><MessageCircle />评论</Button>}
     {actions.map(action => <CardActionButton key={action.label} action={action} />)}
-    {onAsk && <Button size="xs" variant="ghost" onClick={onAsk}><SparklesIcon />Ask AI</Button>}
+    {onAsk && <Button size="xs" variant="ghost" onClick={onAsk}><SparklesIcon />询问 AI</Button>}
   </div>;
 }
 
@@ -227,12 +227,12 @@ export function SavedNote({ number, text, onEdit, onDelete, onDeleted, onClose }
     finally { setPending(false); }
   }
   return <div className="ndr-saved" aria-busy={pending}>
-    <div className="ndr-note-heading">Comment {number}
-      {onEdit && <button type="button" disabled={pending} onClick={onEdit}>Edit</button>}
-      {onDelete && <button type="button" disabled={pending} onClick={() => void remove()}>Delete</button>}
+    <div className="ndr-note-heading">评论 {number}
+      {onEdit && <button type="button" disabled={pending} onClick={onEdit}>编辑</button>}
+      {onDelete && <button type="button" disabled={pending} onClick={() => void remove()}>删除</button>}
     </div>
-    <p>{text}</p>{failed && <div className="ndr-error" role="alert">Couldn’t delete this comment. Try again.</div>}
-    <CloseButton label="Close comment" onClick={onClose} />
+    <p>{text}</p>{failed && <div className="ndr-error" role="alert">无法删除此评论。请重试。</div>}
+    <CloseButton label={"关闭评论"} onClick={onClose} />
   </div>;
 }
 
@@ -265,7 +265,7 @@ export function TextEditor({ initial, label, ask, original, lead, onSubmit, onDo
     } catch (cause) {
       if (mounted.current) {
         const unavailable = !ask && cause instanceof DOMException && cause.name === 'NotSupportedError';
-        const message = unavailable ? cause.message : ask ? 'Couldn’t send the question. Try again.' : 'Couldn’t save the comment. Try again.';
+        const message = unavailable ? cause.message : ask ? "无法发送问题。请重试。" : "无法保存评论。请重试。";
         setError({ message, unavailable });
       }
     } finally {
@@ -275,7 +275,7 @@ export function TextEditor({ initial, label, ask, original, lead, onSubmit, onDo
   }
   return <div className="ndr-editor" data-ask-destination={ask} aria-busy={busy}>
     <textarea ref={input} rows={2} aria-label={label} value={text} readOnly={busy}
-      placeholder={ask ? 'Ask a question…' : 'Add a comment…'} onChange={e => { setText(e.target.value); onChange?.(e.target.value); }}
+      placeholder={ask ? "提出问题…" : "添加评论…"} onChange={e => { setText(e.target.value); onChange?.(e.target.value); }}
       onKeyDown={e => {
         if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
         if (e.key === 'Enter' && (ask ? !e.shiftKey : e.ctrlKey || e.metaKey)) { e.preventDefault(); void submit(); }
@@ -283,18 +283,18 @@ export function TextEditor({ initial, label, ask, original, lead, onSubmit, onDo
     {error && <div className="ndr-error" role="alert">{error.message}</div>}
     <div className="ndr-editor-actions">
       {lead && <span className="ndr-editor-lead">{lead}</span>}
-      {!ask && <Button size="xs" variant="ghost" onClick={onCancel} type="button">Cancel</Button>}
-      <Button size={ask === 'side' ? 'icon' : 'xs'} disabled={busy || error?.unavailable || !text.trim() || (text.trim() === original)} type="button" onClick={() => void submit()} aria-label={ask === 'side' ? 'Send question' : undefined}>
-        {ask === 'thread' ? 'Send question to thread' : ask === 'side' ? <ArrowUp /> : original !== undefined ? 'Save' : 'Add comment'}
+      {!ask && <Button size="xs" variant="ghost" onClick={onCancel} type="button">取消</Button>}
+      <Button size={ask === 'side' ? 'icon' : 'xs'} disabled={busy || error?.unavailable || !text.trim() || (text.trim() === original)} type="button" onClick={() => void submit()} aria-label={ask === 'side' ? "发送问题" : undefined}>
+        {ask === 'thread' ? "将问题发送到讨论串" : ask === 'side' ? <ArrowUp /> : original !== undefined ? "保存" : "添加评论"}
       </Button>
     </div>
   </div>;
 }
 
 export function AskDrawer({ title, part, onClose, children }: { title: string; part?: DiagramPart; onClose: () => void; children: ReactNode }) {
-  return <aside className="ndr-ask" data-diagram-control="" role="dialog" aria-label="Ask AI" onWheelCapture={e => e.stopPropagation()}
+  return <aside className="ndr-ask" data-diagram-control="" role="dialog" aria-label={"询问 AI"} onWheelCapture={e => e.stopPropagation()}
     onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
-    <header><strong>Ask AI</strong><CloseButton label="Close Ask AI" onClick={onClose} /></header>
+    <header><strong>询问 AI</strong><CloseButton label={"关闭“询问 AI”"} onClick={onClose} /></header>
     <div className="ndr-ask-context">{part ? <Paperclip size={15} /> : <MessageCircle size={15} />}{part?.title ?? title}</div>
     {children}
   </aside>;

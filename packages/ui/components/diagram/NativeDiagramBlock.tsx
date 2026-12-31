@@ -33,7 +33,7 @@ export interface NativeDiagramBlockPartAction {
 
 function diagramPartScope(context: Omit<NativeDiagramAskContext, 'question'>) {
   return {
-    label: context.part ? `Diagram ${context.part.kind}` : 'Diagram',
+    label: context.part ? `图表 ${context.part.kind}` : "图表",
     text: context.part?.title ?? context.title,
     diagramScope: [`Diagram: ${context.title.slice(0, 160)}`, context.assetId && `Asset: ${context.assetId.slice(0, 160)}`,
       context.part && `${context.part.kind}: ${context.part.title.slice(0, 160)} (${context.part.id.slice(0, 160)})`,
@@ -229,7 +229,7 @@ export function NativeDiagramBlock({
         ? <NativeDiagramReview {...viewer} inline={inline} poster={() => setExpanded(true)} />
         : <NativeDiagramReview {...viewer} inline={inline} frame={inline ? 'inline' : 'page'} className={inline ? "min-h-48 max-h-[min(65vh,32rem)]" : "min-h-48"} onPinsMove={onPinsMove && inlinePinsMove}
           onExpand={() => setExpanded(true)} />}
-      {expanded && <PopoutDialog open title="Diagram" relatedSurface={relatedSurface} onClose={closeExpanded} container={popoutContainer}
+      {expanded && <PopoutDialog open title={"图表"} relatedSurface={relatedSurface} onClose={closeExpanded} container={popoutContainer}
         returnFocus={partActions ? () => { const back = !handedOff.current; handedOff.current = false; return back; } : undefined}
         className="h-[calc(var(--pn-viewport-height,100dvh)-2rem)] w-[calc(100vw-2rem)] max-w-none"
         dataAttributes={{ 'data-diagram-popout': '', 'data-block-id': block.id }}>

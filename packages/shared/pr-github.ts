@@ -58,7 +58,8 @@ export async function checkGhAuth(runtime: PRRuntime, host: string): Promise<voi
     const stderr = result.stderr.trim();
     const hostHint = host !== "github.com" ? ` --hostname ${host}` : "";
     throw new Error(
-      `GitHub CLI not authenticated. Run \`gh auth login${hostHint}\` first.\n${stderr}`,
+      `GitHub CLI 尚未通过身份验证。请先运行 \`gh auth login${hostHint}\`。
+${stderr}`,
     );
   }
 }
@@ -197,7 +198,7 @@ export async function fetchGhPR(
 
   if (viewResult.exitCode !== 0) {
     throw new Error(
-      `Failed to fetch PR metadata: ${viewResult.stderr.trim() || `exit code ${viewResult.exitCode}`}`,
+      `获取 PR 元数据失败：${viewResult.stderr.trim() || `exit code ${viewResult.exitCode}`}`,
     );
   }
 
@@ -216,15 +217,15 @@ export async function fetchGhPR(
       "--paginate",
     ]));
     if (filesResult.exitCode !== 0) {
-      const diffErr = diffResult.stderr.trim() || `exit code ${diffResult.exitCode}`;
-      const filesErr = filesResult.stderr.trim() || `exit code ${filesResult.exitCode}`;
-      throw new Error(`Failed to fetch PR diff (pr diff: ${diffErr}; files API: ${filesErr}).`);
+      const diffErr = diffResult.stderr.trim() || `退出码 ${diffResult.exitCode}`;
+      const filesErr = filesResult.stderr.trim() || `退出码 ${filesResult.exitCode}`;
+      throw new Error(`获取 PR 差异失败（pr diff：${diffErr}；files API：${filesErr}）。`);
     }
     const fileEntries = parsePaginatedArray<GitHubFileEntry>(filesResult.stdout);
     rawPatch = reconstructGhPatch(fileEntries);
     if (!rawPatch.trim()) {
       throw new Error(
-        "PR diff is empty — it may be too large to fetch via the GitHub API. Review it on the GitHub web UI.",
+        "PR 差异为空，可能因内容过大而无法通过 GitHub API 获取。请在 GitHub 网页端审阅。",
       );
     }
     // The files API silently caps at 3000 files — never present a truncated
@@ -232,14 +233,14 @@ export async function fetchGhPR(
     const expectedFiles = (JSON.parse(viewResult.stdout) as { changedFiles?: number }).changedFiles;
     if (typeof expectedFiles === "number" && fileEntries.length < expectedFiles) {
       console.error(
-        `Warning: PR reports ${expectedFiles} changed files but the GitHub files API returned ${fileEntries.length} (the API caps at 3000). The review is missing the remainder.`,
+        `警告：PR 报告有 ${expectedFiles} 个文件发生变更，但 GitHub files API 仅返回了 ${fileEntries.length} 个文件（API 上限为 3000 个）。其余文件未纳入审阅。`,
       );
       patchIncomplete = true;
     }
     const missingContent = fileEntries.filter(entryMissingContent).length;
     if (missingContent > 0) {
       console.error(
-        `Warning: GitHub omitted diff content for ${missingContent} file(s) (PR too large). They appear in the review without hunks; the full diff can be recomputed locally once the checkout is ready.`,
+        `警告：由于 PR 过大，GitHub 省略了 ${missingContent} 个文件的差异内容。这些文件会显示在审阅中，但不含差异块；检出完成后，可在本地重新计算完整差异。`,
       );
       patchIncomplete = true;
     }
@@ -370,7 +371,7 @@ export async function fetchGhPRContext(
 
   if (result.exitCode !== 0) {
     throw new Error(
-      `Failed to fetch PR context: ${result.stderr.trim() || `exit code ${result.exitCode}`}`,
+      `获取 PR 上下文失败：${result.stderr.trim() || `exit code ${result.exitCode}`}`,
     );
   }
 
@@ -677,7 +678,7 @@ export async function fetchGhPRFileBytes(
   ]));
   if (contents.exitCode !== 0) {
     if (isNotFoundCommandFailure(contents.stderr)) return { kind: "missing" };
-    throw new Error(`GitHub contents API failed: ${contents.stderr.trim() || `exit ${contents.exitCode}`}`);
+    throw new Error(`调用 GitHub contents API 失败：${contents.stderr.trim() || `exit ${contents.exitCode}`}`);
   }
   const meta = JSON.parse(contents.stdout) as {
     type?: string; sha?: string; size?: number; encoding?: string; content?: string;
@@ -697,7 +698,7 @@ export async function fetchGhPRFileBytes(
   ]));
   if (blob.exitCode !== 0) {
     if (isNotFoundCommandFailure(blob.stderr)) return { kind: "missing" };
-    throw new Error(`GitHub blobs API failed: ${blob.stderr.trim() || `exit ${blob.exitCode}`}`);
+    throw new Error(`调用 GitHub blobs API 失败：${blob.stderr.trim() || `exit ${blob.exitCode}`}`);
   }
   const body = JSON.parse(blob.stdout) as { size?: number; encoding?: string; content?: string };
   if (typeof body.size === "number" && body.size > maxBytes) return { kind: "too-large", size: body.size };
@@ -755,7 +756,7 @@ export async function fetchGhPRViewedFiles(
     const res = await runtime.runCommand("gh", args);
     if (res.exitCode !== 0) {
       throw new Error(
-        `Failed to fetch PR viewed files: ${res.stderr.trim() || `exit code ${res.exitCode}`}`,
+        `获取 PR 已看文件列表失败：${res.stderr.trim() || `exit code ${res.exitCode}`}`,
       );
     }
 
@@ -774,7 +775,7 @@ export async function fetchGhPRViewedFiles(
     };
 
     if (data.errors?.length) {
-      throw new Error(`GraphQL error: ${data.errors[0].message}`);
+      throw new Error(`GraphQL 错误：${data.errors[0].message}`);
     }
 
     const files = data.data?.repository?.pullRequest?.files;
@@ -828,12 +829,12 @@ export async function markGhFilesViewed(
       firstError ||= err instanceof Error ? err.message : String(err);
     }
     const batchFailed = result ? viewedBatchFailures(result, batch) : batch;
-    if (batchFailed.length > 0 && result) firstError ||= result.stderr.trim() || `exit code ${result.exitCode}`;
+    if (batchFailed.length > 0 && result) firstError ||= result.stderr.trim() || `退出码 ${result.exitCode}`;
     failed.push(...batchFailed);
   }
 
   if (failed.length === filePaths.length) {
-    throw new Error(`Failed to ${mutationName} all files: ${firstError}`);
+    throw new Error(`${mutationName}所有文件失败：${firstError}`);
   }
   return { failed };
 }
@@ -875,10 +876,10 @@ const ADD_FILE_THREAD_MUTATION = `mutation($reviewId: ID!, $path: String!, $body
 }`;
 
 const PENDING_REVIEW_REMAINS =
-  "A pending review remains on the pull request; submit or discard it on GitHub before retrying.";
+  "此拉取请求仍有一条待提交的审阅；请先在 GitHub 上提交或丢弃该审阅，再重试。";
 
 /** GitHub requires a body on a COMMENT or REQUEST_CHANGES review; the client uses the same placeholder. */
-const COMMENT_BODY_PLACEHOLDER = "See inline comments.";
+const COMMENT_BODY_PLACEHOLDER = "请参阅行内评论。";
 
 const MAX_ERROR_DETAIL = 300;
 
@@ -932,7 +933,7 @@ function commandError(result: CommandResult): string {
   if (stdout && !stdout.startsWith("{") && !stdout.startsWith("[")) {
     return stdout.length > MAX_ERROR_DETAIL ? `${stdout.slice(0, MAX_ERROR_DETAIL - 1)}…` : stdout;
   }
-  return `exit code ${result.exitCode}`;
+  return `退出码 ${result.exitCode}`;
 }
 
 /**
@@ -959,7 +960,7 @@ export async function submitGhPRReview(
   fileLevelComments: PRReviewFileLevelComment[] = [],
 ): Promise<PRReviewSubmissionResult> {
   if (!runtime.runCommandWithInput) {
-    throw new Error("Runtime does not support stdin input; cannot submit PR review");
+    throw new Error("运行环境不支持 stdin 输入，无法提交 PR 审阅");
   }
   const run = runtime.runCommandWithInput.bind(runtime);
   const event = action === "approve" ? "APPROVE" : action === "request_changes" ? "REQUEST_CHANGES" : "COMMENT";
@@ -975,7 +976,7 @@ export async function submitGhPRReview(
       comments: fileComments,
     });
     if (result.exitCode !== 0) {
-      throw new Error(`Failed to submit PR review: ${commandError(result)}`);
+      throw new Error(`提交 PR 审阅失败：${commandError(result)}`);
     }
     return { status: "complete" };
   };
@@ -1003,7 +1004,7 @@ export async function submitGhPRReview(
     if (created.exitCode === 0) {
       // A pending review may exist but we cannot address it; do not post a
       // second review on top of it.
-      throw new Error(`Failed to submit PR review: GitHub's reply to creating the review could not be read. ${PENDING_REVIEW_REMAINS}`);
+      throw new Error(`提交 PR 审阅失败：无法读取 GitHub 对创建审阅请求的响应。${PENDING_REVIEW_REMAINS}`);
     }
     // Throws with the pre-#1599 error when the single call fails too (e.g. an
     // invalid line comment), so only a successful fallback is logged.
@@ -1065,9 +1066,9 @@ export async function submitGhPRReview(
       hostnameArgs(ref.host, ["api", `${reviewsEndpoint}/${reviewId}`, "--method", "DELETE"]),
     );
     if (deleted.exitCode !== 0) {
-      throw new Error(`Failed to submit PR review: ${message}. ${PENDING_REVIEW_REMAINS}`);
+      throw new Error(`提交 PR 审阅失败：${message}。${PENDING_REVIEW_REMAINS}`);
     }
-    throw new Error(`Failed to submit PR review: ${message}`);
+    throw new Error(`提交 PR 审阅失败：${message}`);
   }
   return { status: "complete" };
 }
@@ -1261,12 +1262,12 @@ const urlOf = (stdout: string): string | null => {
  * that is gone by the time it is edited (deleted meanwhile, HTTP 404) is posted again as new.
  */
 export async function upsertGhMarkedComment(runtime: PRRuntime, ref: GhPRRef, input: PRMarkedCommentInput): Promise<PRMarkedResult> {
-  if (!runtime.runCommandWithInput) throw new Error("Runtime does not support stdin input; cannot post a comment");
+  if (!runtime.runCommandWithInput) throw new Error("运行环境不支持 stdin 输入，无法发布评论");
   const run = runtime.runCommandWithInput.bind(runtime);
   const text = markedCommentText(input, GH_BODY_MAX);
   const base = `repos/${ref.owner}/${ref.repo}/issues`;
   const listed = await runtime.runCommand("gh", hostnameArgs(ref.host, ["api", `${base}/${ref.number}/comments?per_page=100`, "--paginate"]));
-  if (listed.exitCode !== 0) throw new Error(`Couldn't read the pull request's comments: ${commandError(listed)}`);
+  if (listed.exitCode !== 0) throw new Error(`无法读取拉取请求的评论：${commandError(listed)}`);
   const marked = parsePaginatedArray<GhIssueComment>(listed.stdout).filter((comment) => startsWithMarker(comment.body, input.marker));
   const me = marked.length > 0 ? await getGhUser(runtime, ref.host) : null;
   const own = marked.filter((comment) => me !== null && comment.user?.login?.toLowerCase() === me.toLowerCase());
@@ -1274,10 +1275,10 @@ export async function upsertGhMarkedComment(runtime: PRRuntime, ref: GhPRRef, in
   if (existing) {
     const edited = await run("gh", hostnameArgs(ref.host, ["api", `${base}/comments/${existing.id}`, "--method", "PATCH", "--input", "-"]), JSON.stringify({ body: text }));
     if (edited.exitCode === 0) return { action: "updated", url: urlOf(edited.stdout) ?? existing.html_url ?? "" };
-    if (!isNotFoundCommandFailure(edited.stderr)) throw new Error(`Couldn't update the comment: ${commandError(edited)}`);
+    if (!isNotFoundCommandFailure(edited.stderr)) throw new Error(`无法更新评论：${commandError(edited)}`);
   }
   const posted = await run("gh", hostnameArgs(ref.host, ["api", `${base}/${ref.number}/comments`, "--method", "POST", "--input", "-"]), JSON.stringify({ body: text }));
-  if (posted.exitCode !== 0) throw new Error(`Couldn't post the comment: ${commandError(posted)}`);
+  if (posted.exitCode !== 0) throw new Error(`无法发布评论：${commandError(posted)}`);
   return { action: "created", url: urlOf(posted.stdout) ?? "" };
 }
 
@@ -1289,11 +1290,11 @@ export async function upsertGhMarkedComment(runtime: PRRuntime, ref: GhPRRef, in
  * can read the PR, is not its author and has no write access) is PRMarkedForbiddenError, for the caller to fall back.
  */
 export async function upsertGhDescriptionSection(runtime: PRRuntime, ref: GhPRRef, input: PRMarkedSectionInput): Promise<PRMarkedResult> {
-  if (!runtime.runCommandWithInput) throw new Error("Runtime does not support stdin input; cannot edit a description");
+  if (!runtime.runCommandWithInput) throw new Error("运行环境不支持通过 stdin 输入，无法编辑描述");
   const path = `repos/${ref.owner}/${ref.repo}/pulls/${ref.number}`;
   const read = async (): Promise<{ body: string; url: string }> => {
     const result = await runtime.runCommand("gh", hostnameArgs(ref.host, ["api", path]));
-    if (result.exitCode !== 0) throw new Error(`Couldn't read the pull request: ${commandError(result)}`);
+    if (result.exitCode !== 0) throw new Error(`无法读取拉取请求：${commandError(result)}`);
     const parsed = JSON.parse(result.stdout) as { body?: string | null; html_url?: string };
     return { body: parsed.body ?? "", url: parsed.html_url ?? "" };
   };
@@ -1303,7 +1304,7 @@ export async function upsertGhDescriptionSection(runtime: PRRuntime, ref: GhPRRe
   const written = await runtime.runCommandWithInput("gh", hostnameArgs(ref.host, ["api", path, "--method", "PATCH", "--input", "-"]), JSON.stringify({ body: planned.text }));
   if (written.exitCode !== 0) {
     if (isAccessRefusal(written.stderr, written.stdout)) throw new PRMarkedForbiddenError(commandError(written));
-    throw new Error(`Couldn't edit the description: ${commandError(written)}`);
+    throw new Error(`无法编辑描述：${commandError(written)}`);
   }
   return { action: planned.replaced ? "updated" : "created", url: first.url };
 }

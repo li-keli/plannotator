@@ -114,7 +114,7 @@ export function MentionPicker({
       id={id}
       data-pn-portal=""
       role="listbox"
-      aria-label="People"
+      aria-label={"人员"}
       data-mention-picker
       data-placement={above ? 'above' : 'below'}
       style={{ position: 'fixed', left: anchor.left, width: anchor.width, ...style }}

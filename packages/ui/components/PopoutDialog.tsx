@@ -134,7 +134,7 @@ export const PopoutDialog: React.FC<PopoutDialogProps> = ({
                 className={fullScreen
                   ? 'absolute top-[calc(env(safe-area-inset-top)+0.25rem)] right-[calc(env(safe-area-inset-right)+0.25rem)] z-20 p-3.5 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors'
                   : 'absolute top-3 right-3 z-20 p-1.5 rounded-md text-muted-foreground/70 hover:bg-muted hover:text-foreground transition-colors'}
-                aria-label="Close"
+                aria-label={"关闭"}
               />
             }
           >

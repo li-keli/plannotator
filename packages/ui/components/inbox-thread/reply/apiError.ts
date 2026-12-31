@@ -5,7 +5,7 @@ import { refusalWords } from './refusalWords';
  * person (replyComposerSeams.ts). One class: the Inbox's `apiError.ts` re-exports this one, so `instanceof` holds
  * across both packages.
  */
-export const ANSWERED_IN_REPLY_LINE = 'This question was marked answered from your reply. Reopen it on the card to pick here.';
+export const ANSWERED_IN_REPLY_LINE = "根据你的回复，此问题已标为已回答。请先在卡片上重新打开问题，再在这里选择。";
 
 export class InboxApiError extends Error {
   /** The refusal as the server wrote it, ids and all: to match on, never to show. */
@@ -31,7 +31,7 @@ export class InboxApiError extends Error {
     /** `idempotency_key_reused`: the message already sent under that key, when the answer names it. */
     readonly messageId: string | null = null,
   ) {
-    super(code === 'question_answered_in_reply' ? ANSWERED_IN_REPLY_LINE : refusalWords(code, message, 'The Inbox refused it.'));
+    super(code === 'question_answered_in_reply' ? ANSWERED_IN_REPLY_LINE : refusalWords(code, message, "收件箱拒绝了此请求。"));
     this.raw = message;
     this.name = 'InboxApiError';
   }
@@ -61,7 +61,7 @@ export async function readJson<T>(response: Response): Promise<T> {
     throw new InboxApiError(
       response.status,
       typeof body.code === 'string' ? body.code : 'error',
-      typeof body.error === 'string' ? body.error : `The Inbox answered ${response.status}.`,
+      typeof body.error === 'string' ? body.error : `收件箱返回了 ${response.status}。`,
       typeof body.field === 'string' ? body.field : null,
       typeof body.retry_at === 'number' ? body.retry_at : null,
       typeof body.thread_id === 'string' ? body.thread_id : null,

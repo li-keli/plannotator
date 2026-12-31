@@ -334,7 +334,7 @@ export function parsePRReviewAction(value: unknown): PRReviewAction | null {
 
 /** What `/api/pr-action` answers (403) in a review opened with `--agent-only`. */
 export const AGENT_ONLY_REFUSAL = {
-  error: "This review was opened with --agent-only, so nothing is posted to the pull request. Send it to the agent instead.",
+  error: "此次审阅使用 --agent-only 打开，因此不会向拉取请求发布任何内容。请改为发送给智能体。",
   code: "agent_only",
 } as const;
 
@@ -731,7 +731,7 @@ export function getPRHeadFetchSpec(m: PRMetadata): { remote: string | null; ref:
   // Forgejo publishes the head, forks included, as refs/pull/N/head on the base repository.
   if (m.platform === "forgejo") return { remote: null, ref: `refs/pull/${m.number}/head` };
   if (m.headBranch.startsWith("-") || m.headBranch.includes("..")) {
-    throw new Error(`Invalid source branch: ${m.headBranch}`);
+    throw new Error(`源分支无效：${m.headBranch}`);
   }
   const ref = `refs/heads/${m.headBranch}`;
   if (m.sourceRepo && m.sourceRepo.toLowerCase() !== `${m.workspace}/${m.repo}`.toLowerCase()) {

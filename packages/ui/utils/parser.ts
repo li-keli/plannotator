@@ -87,9 +87,9 @@ const isElementPlaceholderQuote = (text: unknown): boolean =>
  *  annotation keeps the quote line exactly as before. */
 const commentHeadingLine = (ann: any): string => {
   const region = imageRegionOf(ann);
-  if (region) return `Feedback on a ${isImagePin(region.box) ? 'point in' : 'region of'} the image ${safeInline(region.src, 600)}`;
+  if (region) return `关于图片 ${safeInline(region.src, 600)} 中${isImagePin(region.box) ? 'point in' : 'region of'}的反馈`;
   const element = elementSubject(ann);
-  return element ? `Feedback on ${element}` : `Feedback on: "${ann.originalText}"`;
+  return element ? `关于 ${element} 的反馈` : `关于“${ann.originalText}”的反馈`;
 };
 
 /** A quick label's tip, the instruction the agent gets with the label, as
@@ -183,11 +183,12 @@ export const elementContextExportBlock = (ann: any, opts: ElementContextExportOp
   }
   const r = context.rect;
   if (r && ['x', 'y', 'w', 'h', 'vw', 'vh'].every((k) => typeof r[k] === 'number' && Number.isFinite(r[k]))) {
-    block += `- **box** ${r.x},${r.y} ${r.w}×${r.h} (viewport ${r.vw}×${r.vh})\n`;
+    block += `- **边界框** ${r.x},${r.y} ${r.w}×${r.h}（视口 ${r.vw}×${r.vh}）
+`;
   }
   const near: string[] = [];
   if (context.landmark) near.push(safeInline(context.landmark, 80));
-  if (context.heading) near.push(`heading ${safeInline(context.heading, 130)}`);
+  if (context.heading) near.push(`标题 ${safeInline(context.heading, 130)}`);
   if (near.length) block += `- **near** ${near.join(' · ')}\n`;
   return block;
 };
@@ -208,7 +209,8 @@ const displayedContextExportLine = (
   const context = parseHtmlDisplayedContext(value);
   if (!context) return '';
   const entries = context.entries.map(({ key, value }) => `\`${key}: ${safeInline(value)}\``);
-  return `${prefix}- **Displayed context:** ${entries.join(' · ')}\n`;
+  return `${prefix}- **显示的上下文：** ${entries.join(' · ')}
+`;
 };
 
 /** Multi-target raw-HTML comments: list every ADDITIONAL element the one
@@ -309,7 +311,8 @@ export const elementIdentityForAskAI = (targets: readonly AskAIElementTarget[] |
   if (blocks.length === 0) return '';
   if (blocks.length === 1) return blocks[0].lines;
   return blocks
-    .map((block, i) => `Element ${i + 1}${block.text ? `: "${block.text}"` : ''}\n${block.lines}`)
+    .map((block, i) => `元素 ${i + 1}${block.text ? `: "${block.text}"` : ''}
+${block.lines}`)
     .join('\n\n');
 };
 
@@ -336,15 +339,21 @@ export const exportAnnotationEntry = (
   // An answer to a `:::question` block: the question and the answer lines.
   const answer = ann?.questionAnswer == null ? null : parseQuestionAnswer(ann.questionAnswer);
   if (answer) {
-    return `Answer to the question "${safeInline(answer.prompt, 400)}"\n${formatQuestionAnswerLines(answer)}`;
+    return `对问题“${safeInline(answer.prompt, 400)}”的回答
+${formatQuestionAnswerLines(answer)}`;
   }
   let output = '';
   switch (ann?.type) {
     case 'DELETION':
-      output += `Remove this\n\`\`\`\n${ann.originalText}\n\`\`\`\n`;
+      output += `删除以下内容
+\`\`\`
+${ann.originalText}
+\`\`\`
+`;
       break;
     case 'GLOBAL_COMMENT':
-      output += `General feedback\n${commentQuoteLine(ann.text)}`;
+      output += `总体反馈
+${commentQuoteLine(ann.text)}`;
       break;
     default:
       if (ann?.isQuickLabel) {
@@ -443,7 +452,7 @@ const lineLabelForAnnotation = (blocks: Block[], ann: any): string | null => {
   if (!ann.blockId || ann.type === 'GLOBAL_COMMENT') return null;
   // A region names the line its image is written on, not its block's span.
   const region = imageRegionOf(ann);
-  if (region?.sourceLine != null) return `line ${region.sourceLine}`;
+  if (region?.sourceLine != null) return `第 ${region.sourceLine} 行`;
   if (typeof ann.blockId === 'string' && ann.blockId.startsWith('diff-block-')) return null;
   const block = blocks.find(b => b.id === ann.blockId);
   if (!block || typeof block.startLine !== 'number') return null;
@@ -453,13 +462,13 @@ const lineLabelForAnnotation = (blocks: Block[], ann: any): string | null => {
     && block.tableRowLineOffsets.includes(tableRange.last)) {
     const first = block.startLine + tableRange.first;
     const last = block.startLine + tableRange.last;
-    return first === last ? `line ${first}` : `lines ${first}–${last}`;
+    return first === last ? `第 ${first} 行` : `第 ${first}–${last} 行`;
   }
   const quoted = quoteLinesInContent(block, ann.originalText, ann.startOffset);
-  if (quoted) return quoted.first === quoted.last ? `line ${quoted.first}` : `lines ${quoted.first}–${quoted.last}`;
+  if (quoted) return quoted.first === quoted.last ? `第 ${quoted.first} 行` : `第 ${quoted.first}–${quoted.last} 行`;
   const end = blockEndLine(block);
-  if (end <= block.startLine) return `line ${block.startLine}`;
-  return `lines ${block.startLine}–${end}`;
+  if (end <= block.startLine) return `第 ${block.startLine} 行`;
+  return `第 ${block.startLine}–${end} 行`;
 };
 
 /** The source lines a text selection covers, for an Ask AI question
@@ -574,7 +583,9 @@ const labelSummaryBlock = (sortedAnns: any[], level: number): string => {
   labeledAnns.forEach((a: any) => {
     grouped.set(a.text, (grouped.get(a.text) || 0) + 1);
   });
-  let output = `${'#'.repeat(level)} Label Summary\n\n`;
+  let output = `${'#'.repeat(level)} 标签汇总
+
+`;
   for (const [text, count] of grouped) {
     output += `- **${text}**: ${count}\n`;
   }
@@ -697,7 +708,7 @@ const renderAnnotationEntries = (
 
     // Add diff context label if annotation was created in diff view
     if (ann.diffContext) {
-      output += `[In diff content] `;
+      output += `[在差异内容中] `;
     } else {
       const lineLabel = blocks ? lineLabelForAnnotation(blocks, ann) : null;
       if (lineLabel) output += `(${lineLabel}) `;
@@ -705,9 +716,11 @@ const renderAnnotationEntries = (
 
     switch (ann.type) {
       case 'DELETION':
-        output += `Remove this\n`;
+        output += `删除此处
+`;
         output += `\`\`\`\n${ann.originalText}\n\`\`\`\n`;
-        output += `> I don't want this in the ${subject}.\n`;
+        output += `> 我不希望 ${subject} 中包含此内容。
+`;
         break;
 
       case 'COMMENT':
@@ -723,7 +736,8 @@ const renderAnnotationEntries = (
         break;
 
       case 'GLOBAL_COMMENT':
-        output += `General feedback about the ${subject}\n`;
+        output += `关于 ${subject} 的总体反馈
+`;
         output += commentQuoteLine(ann.text);
         break;
     }
@@ -762,7 +776,7 @@ export const exportAnnotations = (
   blocks: Block[],
   allAnnotations: any[],
   globalAttachments: ImageAttachment[] = [],
-  title: string = 'Plan Feedback',
+  title: string = "计划反馈",
   subject: string = 'plan',
   opts: ExportAnnotationsOptions = {},
 ): string => {
@@ -773,7 +787,7 @@ export const exportAnnotations = (
     ? formatQuestionAnswersSection(questionExportItems(indexQuestionBlocks(blocks)), answers, { headingLevel: 2 })
     : '';
   if (annotations.length === 0 && globalAttachments.length === 0 && !answersSection) {
-    return 'No changes detected.';
+    return "未检测到变更。";
   }
 
   const sortedAnns = sortAnnotationsInDocumentOrder(annotations, blocks);
@@ -785,7 +799,9 @@ export const exportAnnotations = (
   let output = `# ${title}\n\n`;
 
   if (opts.sourceConverted) {
-    output += `> Note: Line numbers below refer to the converted markdown, not the original HTML/URL source.\n\n`;
+    output += `> 注意：以下行号对应转换后的 Markdown，而非原始 HTML/URL 源内容。
+
+`;
   }
 
   output += answersSection;
@@ -801,7 +817,9 @@ export const exportAnnotations = (
   }
 
   if (annotations.length > 0) {
-    output += `I've reviewed this ${subject} and have ${annotations.length} piece${annotations.length > 1 ? 's' : ''} of feedback:\n\n`;
+    output += `我已审阅这份${subject}，有 ${annotations.length} 条反馈：
+
+`;
   }
 
   output += renderAnnotationEntries(sortedAnns, blocks, {
@@ -841,18 +859,18 @@ export interface LinkedDocExportHeading {
 }
 
 export const LINKED_DOC_EXPORT_HEADING: LinkedDocExportHeading = {
-  title: 'Linked Document Feedback',
-  intro: 'The following feedback is on documents referenced in the plan.',
+  title: "关联文档反馈",
+  intro: "以下是对计划中引用的文档的反馈。",
 };
 
 export const FOLDER_DOC_EXPORT_HEADING: LinkedDocExportHeading = {
-  title: 'Folder Document Feedback',
-  intro: 'The following feedback is on files in the reviewed folder, grouped by file.',
+  title: "文件夹文档反馈",
+  intro: "以下是对所审阅文件夹中文件的反馈，按文件分组。",
 };
 
 export const BUNDLE_DOC_EXPORT_HEADING: LinkedDocExportHeading = {
-  title: 'File Feedback',
-  intro: 'The following feedback is on the files under review, one section per file, in the order they were given for review.',
+  title: "文件反馈",
+  intro: "以下是对正在审阅的文件的反馈，每个文件单独一节，按提交审阅时的顺序排列。",
 };
 
 export const exportLinkedDocAnnotations = (
@@ -890,7 +908,9 @@ export const exportLinkedDocAnnotations = (
     const sortedAnns = sortAnnotationsInDocumentOrder(annotations, docBlocks);
 
     if (annotations.length > 0 || answers.length === 0) {
-      output += `I've reviewed this ${heading.subject ?? 'document'} and have ${annotations.length} piece${annotations.length !== 1 ? 's' : ''} of feedback:\n\n`;
+      output += `我已审阅这份${heading.subject ?? 'document'}，有 ${annotations.length} 条反馈：
+
+`;
     }
 
     output += renderAnnotationEntries(sortedAnns, docBlocks, { subject: heading.subject ?? 'document', level: 3, injectedSkills });
@@ -908,8 +928,8 @@ export const exportEditorAnnotations = (editorAnnotations: EditorAnnotation[]): 
 
   editorAnnotations.forEach((ann, index) => {
     const lineRange = ann.lineStart === ann.lineEnd
-      ? `line ${ann.lineStart}`
-      : `lines ${ann.lineStart}-${ann.lineEnd}`;
+      ? `第 ${ann.lineStart} 行`
+      : `第 ${ann.lineStart}-${ann.lineEnd} 行`;
 
     output += `## ${index + 1}. ${ann.filePath} (${lineRange})\n`;
     output += `\`\`\`\n${ann.selectedText}\n\`\`\`\n`;
@@ -939,8 +959,8 @@ export const exportCodeFileAnnotations = (annotations: CodeAnnotation[]): string
 
   sorted.forEach((ann, index) => {
     const lineRange = ann.lineStart === ann.lineEnd
-      ? `line ${ann.lineStart}`
-      : `lines ${ann.lineStart}-${ann.lineEnd}`;
+      ? `第 ${ann.lineStart} 行`
+      : `第 ${ann.lineStart}-${ann.lineEnd} 行`;
 
     output += `## ${index + 1}. ${ann.filePath} (${lineRange})\n`;
     if (ann.originalCode) {
@@ -994,7 +1014,7 @@ export const formatDraftAnnotationsForAsk = (input: DraftAnnotationsForAsk): str
   type Row = { ann: any; where: string | null };
   const rows: Row[] = [];
   const placeOf = (blocks: Block[] | undefined, ann: any): string | null => {
-    if (ann.diffContext) return 'in the version diff';
+    if (ann.diffContext) return "在版本差异中";
     return blocks ? lineLabelForAnnotation(blocks, ann) : null;
   };
   for (const ann of sortAnnotationsInDocumentOrder([...input.annotations], input.blocks)) {
@@ -1023,18 +1043,18 @@ export const formatDraftAnnotationsForAsk = (input: DraftAnnotationsForAsk): str
   rows.forEach(({ ann, where }, index) => {
     const parent = replyParents.get(ann.id);
     const parentNumber = parent ? numbers.get(parent) : undefined;
-    const head = `Draft ${index + 1}${where ? ` (${where})` : ''}:`;
-    const from = ann.source ? ` (from ${safeInline(ann.source, 60)})` : '';
+    const head = `草稿 ${index + 1}${where ? ` (${where})` : ''}：`;
+    const from = ann.source ? ` （来自 ${safeInline(ann.source, 60)}）` : '';
     const answer = ann.questionAnswer == null ? null : parseQuestionAnswer(ann.questionAnswer);
     let body: string;
     if (answer) {
-      body = `answer to the question ${quote(answer.prompt)} — ${text(formatQuestionAnswerText(answer))}`;
+      body = `对问题 ${quote(answer.prompt)} 的回答 — ${text(formatQuestionAnswerText(answer))}`;
     } else if (parentNumber !== undefined) {
-      body = `reply to draft ${parentNumber} — ${text(ann.text)}`;
+      body = `对草稿 ${parentNumber} 的回复 — ${text(ann.text)}`;
     } else if (ann.type === 'DELETION') {
-      body = `suggests removing ${quote(ann.originalText)}`;
+      body = `建议删除 ${quote(ann.originalText)}`;
     } else if (ann.type === 'GLOBAL_COMMENT') {
-      body = `general note — ${text(ann.text)}`;
+      body = `一般备注 — ${text(ann.text)}`;
     } else {
       const subject = elementSubject(ann) ?? quote(ann.originalText);
       const anchor = ann.diagramAnchor === undefined ? null : parseDiagramAnchor(ann.diagramAnchor);
@@ -1045,8 +1065,8 @@ export const formatDraftAnnotationsForAsk = (input: DraftAnnotationsForAsk): str
       // A label's tip is its instruction to the agent: it takes the place a
       // comment's words take, on the draft's one line (#2626).
       body = ann.isQuickLabel
-        ? `label ${quote(ann.text)} on ${target}${ann.quickLabelTip ? ` — ${text(ann.quickLabelTip)}` : ''}`
-        : `comment on ${target} — ${text(ann.text)}`;
+        ? `${target}${ann.quickLabelTip ? ` — ${text(ann.quickLabelTip)}` : ''} 上的标签 ${quote(ann.text)}`
+        : `对 ${target} 的评论 — ${text(ann.text)}`;
     }
     lines.push(`${head} ${body}${from}${images(ann.images)}`);
   });
@@ -1054,24 +1074,24 @@ export const formatDraftAnnotationsForAsk = (input: DraftAnnotationsForAsk): str
   let next = rows.length;
   for (const ann of input.codeAnnotations ?? []) {
     next += 1;
-    const range = ann.lineStart === ann.lineEnd ? `line ${ann.lineStart}` : `lines ${ann.lineStart}–${ann.lineEnd}`;
-    const on = ann.originalCode ? ` on ${quote(ann.originalCode)}` : '';
-    lines.push(`Draft ${next} (${safeInline(ann.filePath, 300)}, ${range}): comment${on} — ${text(ann.text)}${ann.source ? ` (from ${safeInline(ann.source, 60)})` : ''}${images(ann.images)}`);
+    const range = ann.lineStart === ann.lineEnd ? `第 ${ann.lineStart} 行` : `第 ${ann.lineStart}–${ann.lineEnd} 行`;
+    const on = ann.originalCode ? ` 在${quote(ann.originalCode)}上` : '';
+    lines.push(`草稿 ${next}（${safeInline(ann.filePath, 300)}，${range}）：评论${on} — ${text(ann.text)}${ann.source ? ` (from ${safeInline(ann.source, 60)})` : ''}${images(ann.images)}`);
   }
   for (const ann of input.editorAnnotations ?? []) {
     next += 1;
-    const range = ann.lineStart === ann.lineEnd ? `line ${ann.lineStart}` : `lines ${ann.lineStart}–${ann.lineEnd}`;
-    lines.push(`Draft ${next} (${safeInline(ann.filePath, 300)}, ${range}): comment on ${quote(ann.selectedText)} — ${text(ann.comment)}`);
+    const range = ann.lineStart === ann.lineEnd ? `第 ${ann.lineStart} 行` : `第 ${ann.lineStart}–${ann.lineEnd} 行`;
+    lines.push(`草稿 ${next}（${safeInline(ann.filePath, 300)}，${range}）：对 ${quote(ann.selectedText)} 的评论 — ${text(ann.comment)}`);
   }
 
   const shown = lines.slice(0, MAX_ASK_DRAFT_ENTRIES);
-  if (lines.length > shown.length) shown.push(`… and ${lines.length - shown.length} more draft annotations`);
+  if (lines.length > shown.length) shown.push(`…另有 ${lines.length - shown.length} 条草稿批注`);
 
   const attachments = input.globalAttachments ?? [];
-  if (attachments.length > 0) shown.push(`Reference images: ${imageList(attachments)}`);
+  if (attachments.length > 0) shown.push(`参考图片：${imageList(attachments)}`);
   for (const [path, doc] of input.documents ?? []) {
     if (doc.globalAttachments.length > 0) {
-      shown.push(`Reference images (${safeInline(path, 300)}): ${imageList(doc.globalAttachments)}`);
+      shown.push(`参考图片（${safeInline(path, 300)}）：${imageList(doc.globalAttachments)}`);
     }
   }
   return shown.join('\n');
@@ -1119,7 +1139,7 @@ export const exportMessageAnnotations = (entries: MessageAnnotationEntry[]): str
   });
 
   if (nonEmpty.length === 0) {
-    return 'User reviewed the messages and has no feedback.';
+    return "用户已审阅消息，没有反馈。";
   }
 
   let output = `# Message Feedback\n\nThe following feedback spans ${nonEmpty.length} assistant message${nonEmpty.length === 1 ? '' : 's'}. Each section includes an excerpt of the message it applies to.\n\n`;
@@ -1127,7 +1147,8 @@ export const exportMessageAnnotations = (entries: MessageAnnotationEntry[]): str
   nonEmpty.forEach((entry, index) => {
     const label = entry.timestamp ? ` (${entry.timestamp})` : '';
     output += `## Message ${index + 1}${label}\n\n`;
-    output += `Message excerpt:\n`;
+    output += `消息摘录：
+`;
     output += fencedBlock(excerptMessageText(entry.text), 'markdown');
     output += '\n';
 
@@ -1136,7 +1157,7 @@ export const exportMessageAnnotations = (entries: MessageAnnotationEntry[]): str
         entry.blocks ?? parseMarkdownToBlocks(entry.text),
         entry.annotations,
         entry.globalAttachments,
-        `Feedback for Message ${index + 1}`,
+        `消息 ${index + 1} 的反馈`,
         'message',
       );
       output += '\n';

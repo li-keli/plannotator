@@ -18,7 +18,7 @@ export function PageHeader({
       </div>
       <div
         role="group"
-        aria-label="Page actions"
+        aria-label={"页面操作"}
         data-document-actions=""
         className={cn(
           "flex shrink-0 items-center gap-1 [&_a]:text-frame-xs [&_button]:text-frame-xs",

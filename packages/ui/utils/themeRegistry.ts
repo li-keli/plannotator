@@ -67,7 +67,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'simple',
-    name: 'Simple',
+    name: "简约",
     builtIn: true,
     modeSupport: 'both',
     colors: {
@@ -151,7 +151,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'cursor-hc',
-    name: 'Clean Contrast',
+    name: "清晰对比",
     builtIn: true,
     modeSupport: 'dark-only',
     colors: {
@@ -171,7 +171,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'colorblind',
-    name: 'Colorblind',
+    name: "色盲友好",
     builtIn: true,
     modeSupport: 'both',
     syntaxHighlighting: true,
@@ -182,7 +182,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'tritanopia',
-    name: 'Tritanopia',
+    name: "蓝黄色盲",
     builtIn: true,
     modeSupport: 'both',
     syntaxHighlighting: true,
@@ -346,7 +346,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'cursor-midnight',
-    name: 'Midnight',
+    name: "午夜",
     builtIn: true,
     modeSupport: 'dark-only',
     colors: {
@@ -356,7 +356,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'min',
-    name: 'Min',
+    name: "最低",
     builtIn: true,
     modeSupport: 'both',
     syntaxHighlighting: true,
@@ -474,7 +474,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'red',
-    name: 'Red',
+    name: "红色",
     builtIn: true,
     modeSupport: 'dark-only',
     syntaxHighlighting: true,
@@ -560,7 +560,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'terminal',
-    name: 'Terminal',
+    name: "终端",
     builtIn: true,
     modeSupport: 'dark-only',
     colors: {
@@ -635,7 +635,7 @@ export const BUILT_IN_THEMES: ThemeInfo[] = [
   },
   {
     id: 'neutral',
-    name: 'Neutral',
+    name: "中性",
     builtIn: true,
     modeSupport: 'both',
     colors: {

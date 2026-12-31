@@ -242,15 +242,15 @@ function getPlanReviewAvailabilityWarning(options: { hasUI: boolean; hasPlanHtml
 	const { hasUI, hasPlanHtml } = options;
 	if (hasUI && hasPlanHtml) return null;
 	if (!resolvePlanAutoApprove(loadConfig(), process.env)) {
-		return "Plannotator: interactive plan review is unavailable. Plans cannot be approved in this session.";
+		return "Plannotator：交互式计划审阅不可用。无法在此会话中批准计划。";
 	}
 	if (!hasUI && !hasPlanHtml) {
-		return "Plannotator: interactive plan review is unavailable in this session (no UI support and missing built assets). Plans will auto-approve on exit_plan_mode.";
+		return "Plannotator：此会话无法使用交互式计划审阅（不支持 UI 且缺少构建产物）。调用 exit_plan_mode 时将自动批准计划。";
 	}
 	if (!hasUI) {
-		return "Plannotator: interactive plan review is unavailable in this session (no UI support). Plans will auto-approve on exit_plan_mode.";
+		return "Plannotator：此会话无法使用交互式计划审阅（不支持 UI）。调用 exit_plan_mode 时将自动批准计划。";
 	}
-	return "Plannotator: interactive plan review assets are missing. Rebuild the extension to restore the browser UI. Plans will auto-approve on exit_plan_mode.";
+	return "Plannotator：缺少交互式计划审阅资源。请重新构建扩展以恢复浏览器界面。调用 exit_plan_mode 时将自动批准计划。";
 }
 
 function safeNotify(
@@ -263,7 +263,7 @@ function safeNotify(
 		ctx.ui.notify(message, type);
 	} catch (err) {
 		if (notifyCurrentPiSession(message, type, origin)) return;
-		console.error(`Plannotator notification failed: ${err instanceof Error ? err.message : String(err)}`);
+		console.error(`Plannotator 通知失败：${err instanceof Error ? err.message : String(err)}`);
 	}
 }
 
@@ -274,7 +274,7 @@ function reportBackgroundError(ctx: ExtensionContext, message: string, err: unkn
 	// undecided session (port self-preemption, #1159) and how cancel paths
 	// settle a pending waitForDecision.
 	if (isBrowserSessionStoppedError(err)) {
-		safeNotify(ctx, "A Plannotator browser session was closed.", "info", origin);
+		safeNotify(ctx, "一个 Plannotator 浏览器会话已关闭。", "info", origin);
 		return;
 	}
 	safeNotify(ctx, launchFailureText(message, err), "error", origin);
@@ -374,7 +374,7 @@ function sendUserMessageWithCurrentSessionFallback(
  * fact of loadPlannotatorConfig: only project-local config is trust-gated.
  */
 export const PROJECT_TRUST_CAPABILITY_WARNING =
-	"This host does not expose project trust (ctx.isProjectTrusted, Pi 0.79.1+). Project-local config (.pi/plannotator.json) is disabled; bundled and global config still load.";
+	"此宿主未提供项目信任接口（ctx.isProjectTrusted，Pi 0.79.1+）。项目本地配置 (.pi/plannotator.json) 已禁用；仍会加载内置配置和全局配置。";
 
 /**
  * A plan review the agent submitted and is waiting on. Plan review does not
@@ -423,10 +423,10 @@ export interface PlannotatorExtensionDeps {
 
 /** The tool result while a plan waits for the reviewer. Kept in one place so the wording cannot drift. */
 function planSubmittedForReviewText(filePath: string, version: number | undefined, revised: boolean): string {
-	const label = version && version > 0 ? ` as version ${version}` : "";
+	const label = version && version > 0 ? ` 作为版本 ${version}` : "";
 	const opening = revised
-		? `Revised plan ${filePath} pushed into the open Plannotator review${label}.`
-		: `Plan ${filePath} submitted for review in Plannotator${label}.`;
+		? `修订后的计划 ${filePath} 已推送至 Plannotator 中打开的审阅${label}。`
+		: `计划 ${filePath} 已在 Plannotator 中提交审阅${label}。`;
 	return `${opening} The reviewer's decision will arrive later as a new message in this session. Do not start implementing: end your turn now and wait for that message. If you revise the plan before then, call ${PLAN_SUBMIT_TOOL} again with the same path and the open review updates.`;
 }
 
@@ -593,7 +593,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	// ── Flags ────────────────────────────────────────────────────────────
 
 	pi.registerFlag("plan", {
-		description: "Start in plan mode (restricted exploration and planning)",
+		description: "以计划模式启动（仅限探索和制定计划）",
 		type: "boolean",
 		default: false,
 	});
@@ -676,9 +676,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		} catch (error) {
 			todoProviderDisabled = true;
 			ctx.ui.notify(
-				`Plannotator: ${todoProvider.name} sync failed, continuing with the progress widget only. ${
-					error instanceof Error ? error.message : String(error)
-				}`,
+				`Plannotator：${todoProvider.name} 同步失败，将仅使用进度小组件继续运行。${error instanceof Error ? error.message : String(error)}`,
 				"warning",
 			);
 		}
@@ -753,7 +751,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	): Promise<void> {
 		const model = ctx.modelRegistry.find(ref.provider, ref.id);
 		if (!model) {
-			ctx.ui.notify(`Plannotator: ${reason} model ${ref.provider}/${ref.id} not found.`, "warning");
+			ctx.ui.notify(`Plannotator：找不到 ${reason} 模型 ${ref.provider}/${ref.id}。`, "warning");
 			return;
 		}
 
@@ -766,7 +764,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			settingPhaseModel = null;
 		}
 		if (!success) {
-			ctx.ui.notify(`Plannotator: no API key for ${ref.provider}/${ref.id}.`, "warning");
+			ctx.ui.notify(`Plannotator：未配置 ${ref.provider}/${ref.id} 的 API 密钥。`, "warning");
 		}
 	}
 
@@ -863,7 +861,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		await applyPhaseConfig(ctx, { restoreSavedState: false });
 		persistState();
 		ctx.ui.notify(
-			"Plannotator: planning mode enabled.",
+			"Plannotator：已启用计划模式。",
 		);
 		const warning = getPlanReviewAvailabilityWarning({ hasUI: ctx.hasUI, hasPlanHtml: planBrowserHtmlAvailable() });
 		if (warning) {
@@ -893,12 +891,12 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			// a decision nothing could deliver.
 			review.session.closeKeepingDraft?.();
 		} catch (err) {
-			console.error(`Plannotator: failed to tell the plan review tab it closed: ${err instanceof Error ? err.message : String(err)}`);
+			console.error(`Plannotator：未能向计划审阅标签页发送关闭通知：${err instanceof Error ? err.message : String(err)}`);
 		}
 		try {
 			review.session.stop();
 		} catch (err) {
-			console.error(`Plannotator: failed to close the plan review: ${err instanceof Error ? err.message : String(err)}`);
+			console.error(`Plannotator：关闭计划审阅失败：${err instanceof Error ? err.message : String(err)}`);
 		}
 	}
 
@@ -930,7 +928,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 
 	async function exitToIdle(ctx: ExtensionContext): Promise<void> {
 		await returnToIdle(ctx);
-		ctx.ui.notify("Plannotator: disabled. Full access restored.");
+		ctx.ui.notify("Plannotator：已禁用。已恢复完整访问权限。");
 	}
 
 	async function togglePlanMode(ctx: ExtensionContext): Promise<void> {
@@ -955,13 +953,13 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			planContent,
 			...(feedback ? { feedback } : {}),
 		} satisfies PlannotatorPlanApprovedEvent);
-		ctx.ui.notify("Plannotator: approved plan handed off for external execution.");
+		ctx.ui.notify("Plannotator：已将获批的计划移交外部执行。");
 	}
 
 	// ── Commands & Shortcuts ─────────────────────────────────────────────
 
 	pi.registerCommand("plannotator-plan-mode", {
-		description: "Toggle plannotator planning mode",
+		description: "切换 Plannotator 计划模式",
 		handler: async (_args, ctx) => {
 			await togglePlanMode(ctx);
 		},
@@ -1066,7 +1064,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 
 	async function launchCodeReview(ctx: ExtensionContext, args: string | string[]): Promise<LaunchResult> {
 		if (!reviewBrowserHtmlAvailable()) {
-			return { ok: false, error: "Code review UI not available. Run 'bun run build' in the pi-extension directory." };
+			return { ok: false, error: "代码审阅界面不可用。请在 pi-extension 目录中运行 'bun run build'。" };
 		}
 
 		currentPiSession.update(ctx);
@@ -1106,17 +1104,17 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				agentOnly: reviewArgs.agentOnly,
 				announcedInTurn: true,
 			});
-			ctx.ui.notify(sessionOpenedMessage("Code review opened", session.url), "info");
+			ctx.ui.notify(sessionOpenedMessage("已打开代码审阅", session.url), "info");
 			const subject = reviewArgs.patchFile
-				? `patch ${basename(reviewArgs.patchFile)}`
+				? `补丁 ${basename(reviewArgs.patchFile)}`
 				: reviewSubject(reviewArgs.prUrl, reviewTarget.directory);
 			// What was reviewed, in full: the PR URL, the patch file or the directory.
 			const target = reviewArgs.prUrl
 				?? (reviewArgs.patchFile && reviewArgs.patchFile !== "-" ? resolve(ctx.cwd, reviewArgs.patchFile) : undefined)
 				?? (reviewArgs.patchFile ? undefined : resolve(reviewTarget.directory ?? ctx.cwd));
 			const errors = {
-				send: "Plannotator code review feedback could not be sent",
-				session: "Plannotator code review session failed",
+				send: "无法发送 Plannotator 代码审阅反馈",
+				session: "Plannotator 代码审阅会话失败",
 			};
 			const review = trackReview(ctx, origin, "review", { subject, ...(target ? { target } : {}) }, session, errors, async (result, tracked) => {
 				// The server names what the decision is about NOW: an in-place PR
@@ -1128,7 +1126,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				if (result.feedback) result.feedback = withReviewDirectory(result.feedback, result.reviewDirectory);
 				const outcome = classifyReviewOutcome(result);
 				if (outcome.kind === "closed") {
-					safeNotify(ctx, "Code review session closed.", "info", origin);
+					safeNotify(ctx, "代码审阅会话已关闭。", "info", origin);
 					return;
 				}
 				if (outcome.kind === "approved") {
@@ -1136,7 +1134,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					// the approved prompt alone; approvals carrying reviewer notes
 					// send the approved-with-notes framing (non-blocking guidance).
 					const { composeReviewApprovedMessage } = await loadPlannotatorPrompts();
-					const label = result.feedback ? `Approved with notes${commentCountSuffix(result.annotations)}` : "Approved";
+					const label = result.feedback ? `已批准，附有备注${commentCountSuffix(result.annotations)}` : "已批准";
 					sendUserMessageWithCurrentSessionFallback(
 						pi,
 						ctx,
@@ -1149,7 +1147,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					return;
 				}
 				if (outcome.kind === "no-feedback") {
-					safeNotify(ctx, "Code review closed (no feedback).", "info", origin);
+					safeNotify(ctx, "代码审阅已关闭（无反馈）。", "info", origin);
 					return;
 				}
 				// The verification-only suffix goes on everything the reviewer
@@ -1162,7 +1160,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				}
 				const label = result.platform === true
 					? PLANNOTATOR_OUTCOME_REVIEW_POSTED
-					: `Changes requested${commentCountSuffix(result.annotations)}`;
+					: `已要求修改${commentCountSuffix(result.annotations)}`;
 				sendUserMessageWithCurrentSessionFallback(
 					pi,
 					ctx,
@@ -1175,7 +1173,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			});
 			return { ok: true, review };
 		} catch (err) {
-			return { ok: false, error: launchFailureText("Failed to start code review UI", err) };
+			return { ok: false, error: launchFailureText("启动代码审阅界面失败", err) };
 		}
 	}
 
@@ -1237,10 +1235,10 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		const { gate, renderHtml: renderHtmlFlag, renderMarkdown: renderMarkdownFlag, noJina, app: appFlag, static: staticFlag } = request;
 		// Same flag-conflict-first ordering as the Bun CLI.
 		if (appFlag && staticFlag) {
-			return { ok: false, error: "--app and --static are mutually exclusive" };
+			return { ok: false, error: "--app 和 --static 不能同时使用" };
 		}
 		if (!filePath) {
-			return { ok: false, error: "Usage: /plannotator-annotate <file.md | file.txt | file.html | https://... | folder/> [--markdown] [--no-jina] [--app] [--static] [--gate] [--json]" };
+			return { ok: false, error: "用法：/plannotator-annotate <file.md | file.txt | file.html | https://... | folder/> [--markdown] [--no-jina] [--app] [--static] [--gate] [--json]" };
 		}
 
 		// Tolerant fallback (#1182): when the whole argument string names
@@ -1267,7 +1265,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			if (selection.kind !== "bundle") {
 				return {
 					ok: false,
-					error: `A list target opens several files as one review, so every entry must be an existing file named by its path (no folders, URLs or bare names): ${request.targets.join(", ")}`,
+					error: `列表中的多个文件会在同一次审阅中打开，因此每一项都必须是已有文件的路径（不支持文件夹、URL 或单独的文件名）：${request.targets.join(", ")}`,
 				};
 			}
 			const problem = openBundle(selection.files.map((file) => file.value));
@@ -1300,7 +1298,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			// errors stay verbatim.
 		}
 		if (!planBrowserHtmlAvailable()) {
-			return { ok: false, error: "Annotation UI not available. Run 'bun run build' in the pi-extension directory." };
+			return { ok: false, error: "批注界面不可用。请在 pi-extension 目录中运行 'bun run build'。" };
 		}
 
 		let markdown: string;
@@ -1330,7 +1328,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			markdown = "";
 			absolutePath = annotateBundleRoot(bundleFiles.map((file) => file.path));
 			mode = "annotate-bundle";
-			ctx.ui.notify(`Opening annotation UI for ${bundleFiles.length} files...`, "info");
+			ctx.ui.notify(`正在为 ${bundleFiles.length} 个文件打开批注界面…`, "info");
 		} else if (isUrl) {
 			// --- Live app detection (shared probe: same 3s timeout, same
 			// "< 500 + HTML + same loopback origin" gate as the Bun CLI) ---
@@ -1388,7 +1386,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				sourceInfo = filePath;
 			} else {
 				const useJina = resolveUseJina(noJina, loadConfig());
-				ctx.ui.notify(`Fetching: ${filePath}${useJina ? " (via Jina Reader)" : " (via fetch+Turndown)"}...`, "info");
+				ctx.ui.notify(`正在获取：${filePath}${useJina ? " (via Jina Reader)" : " (via fetch+Turndown)"}…`, "info");
 				try {
 					const { isConvertedSource, urlToMarkdown } = await importFresh(() => import("./generated/url-to-markdown.ts"));
 					const result = await urlToMarkdown(filePath, { useJina });
@@ -1396,7 +1394,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					sourceConverted = isConvertedSource(result.source);
 				} catch (err) {
 					if (isPlannotatorUpdatedError(err)) return { ok: false, error: err.message };
-					return { ok: false, error: `Failed to fetch URL: ${err instanceof Error ? err.message : String(err)}` };
+					return { ok: false, error: `获取 URL 内容失败：${err instanceof Error ? err.message : String(err)}` };
 				}
 				absolutePath = filePath;
 				sourceInfo = filePath;
@@ -1411,24 +1409,24 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				return existsSync(abs);
 			});
 			if (resolvedCandidate === null) {
-				return { ok: false, error: `File not found: ${resolveUserPath(filePath, ctx.cwd)}` };
+				return { ok: false, error: `找不到文件：${resolveUserPath(filePath, ctx.cwd)}` };
 			}
 			absolutePath = resolveUserPath(resolvedCandidate, ctx.cwd);
 
 			try {
 				isFolder = statSync(absolutePath).isDirectory();
 			} catch {
-				return { ok: false, error: `Cannot access: ${absolutePath}` };
+				return { ok: false, error: `无法访问：${absolutePath}` };
 			}
 
 			if (isFolder) {
 				if (!hasMarkdownFiles(absolutePath, FILE_BROWSER_EXCLUDED, getAnnotatableDocRegex())) {
-					return { ok: false, error: `No annotatable files (markdown, plain-text, config, or HTML) found in ${absolutePath}` };
+					return { ok: false, error: `在 ${absolutePath} 中找不到可批注的文件（Markdown、纯文本、配置文件或 HTML）` };
 				}
 				markdown = "";
 				folderPath = absolutePath;
 				mode = "annotate-folder";
-				ctx.ui.notify(`Opening annotation UI for folder ${filePath}...`, "info");
+				ctx.ui.notify(`正在为文件夹 ${filePath} 打开批注界面…`, "info");
 			} else if (/\.html?$/i.test(absolutePath)) {
 				const html = readFileSync(absolutePath, "utf-8");
 				const renderHtmlForFile = !renderMarkdownFlag;
@@ -1441,16 +1439,16 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					sourceConverted = true;
 				}
 				sourceInfo = basename(absolutePath);
-				ctx.ui.notify(`Opening annotation UI for ${filePath}...`, "info");
+				ctx.ui.notify(`正在为 ${filePath} 打开批注界面…`, "info");
 			} else {
 				if (!isAnnotatableTextPath(absolutePath)) {
-					return { ok: false, error: `File type not supported. Supported types: ${getAnnotatableExtensionsHint()}` };
+					return { ok: false, error: `不支持此文件类型。支持的类型：${getAnnotatableExtensionsHint()}` };
 				}
 				if (statSync(absolutePath).size > MAX_ANNOTATABLE_FILE_BYTES) {
-					return { ok: false, error: `File too large to annotate (max 2MB): ${absolutePath}` };
+					return { ok: false, error: `文件过大，无法批注（最大 2 MB）：${absolutePath}` };
 				}
 				markdown = readFileSync(absolutePath, "utf-8");
-				ctx.ui.notify(`Opening annotation UI for ${filePath}...`, "info");
+				ctx.ui.notify(`正在为 ${filePath} 打开批注界面…`, "info");
 			}
 		}
 
@@ -1478,10 +1476,10 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				// Returns at once: tab loss must not dismiss the review.
 				false,
 			);
-			ctx.ui.notify(sessionOpenedMessage("Annotation opened", session.url), "info");
+			ctx.ui.notify(sessionOpenedMessage("已打开批注界面", session.url), "info");
 			const errors = {
-				send: "Plannotator annotation feedback could not be sent",
-				session: "Plannotator annotation session failed",
+				send: "无法发送 Plannotator 批注反馈",
+				session: "Plannotator 批注会话失败",
 			};
 			const bundlePaths = bundleFiles?.map((file) => file.path);
 			const subject = bundlePaths ? plannotatorBundleSubject(bundlePaths) : annotateSubject(absolutePath);
@@ -1490,7 +1488,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			const review = trackReview(ctx, origin, "annotate", { subject, target }, session, errors, async (result, tracked) => {
 				const outcome = classifyAnnotateOutcome(result);
 				if (outcome.notification === "closed") {
-					safeNotify(ctx, "Annotation session closed.", "info", origin);
+					safeNotify(ctx, "批注会话已关闭。", "info", origin);
 					return;
 				}
 				if (!outcome.feedback) {
@@ -1507,10 +1505,10 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 								() => sessionAlive,
 							);
 						}
-						safeNotify(ctx, "Annotation approved.", "info", origin);
+						safeNotify(ctx, "批注已批准。", "info", origin);
 						return;
 					}
-					safeNotify(ctx, "Annotation closed (no feedback).", "info", origin);
+					safeNotify(ctx, "批注已关闭（无反馈）。", "info", origin);
 					return;
 				}
 				const {
@@ -1542,18 +1540,18 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					() => sessionAlive,
 				);
 				if (outcome.notification === "approved") {
-					safeNotify(ctx, "Annotation approved.", "info", origin);
+					safeNotify(ctx, "批注已批准。", "info", origin);
 				}
 			});
 			return { ok: true, review };
 		} catch (err) {
-			return { ok: false, error: launchFailureText("Failed to start annotation UI", err) };
+			return { ok: false, error: launchFailureText("启动批注界面失败", err) };
 		}
 	}
 
 	async function launchLastMessage(ctx: ExtensionContext, gate: boolean, options: LaunchOptions = {}): Promise<LaunchResult> {
 		if (!planBrowserHtmlAvailable()) {
-			return { ok: false, error: "Annotation UI not available. Run 'bun run build' in the pi-extension directory." };
+			return { ok: false, error: "批注界面不可用。请在 pi-extension 目录中运行 'bun run build'。" };
 		}
 
 		currentPiSession.update(ctx);
@@ -1567,13 +1565,13 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			: undefined;
 		const snapshot = await getLastAssistantMessageSnapshot(ctx, skip);
 		if (!snapshot) {
-			return { ok: false, error: "No assistant message found in session." };
+			return { ok: false, error: "会话中找不到助手消息。" };
 		}
 
 		const recent = await getRecentAssistantMessages(ctx, 25, skip);
 		const pickerMessages = recent.length > 1 ? recent : undefined;
 
-		ctx.ui.notify("Opening annotation UI for last message...", "info");
+		ctx.ui.notify("正在为最后一条消息打开批注界面…", "info");
 
 		try {
 			const session = await startLastMessageAnnotation(
@@ -1586,16 +1584,16 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				// Returns at once: tab loss must not dismiss the review.
 				false,
 			);
-			ctx.ui.notify(sessionOpenedMessage("Last-message annotation opened", session.url), "info");
+			ctx.ui.notify(sessionOpenedMessage("已打开最后一条消息的批注界面", session.url), "info");
 			const errors = {
-				send: "Plannotator message annotation feedback could not be sent",
-				session: "Plannotator message annotation session failed",
+				send: "无法发送 Plannotator 消息批注反馈",
+				session: "Plannotator 消息批注会话失败",
 			};
 			const names = { subject: lastMessageSubject(recent.length), userSubject: lastMessageUserSubject(recent.length) };
 			const review = trackReview(ctx, origin, "last", names, session, errors, async (result, tracked) => {
 				const outcome = classifyAnnotateOutcome(result);
 				if (outcome.notification === "closed") {
-					safeNotify(ctx, "Annotation session closed.", "info", origin);
+					safeNotify(ctx, "批注会话已关闭。", "info", origin);
 					return;
 				}
 				if (!outcome.feedback) {
@@ -1612,10 +1610,10 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 								() => sessionAlive,
 							);
 						}
-						safeNotify(ctx, "Message approved.", "info", origin);
+						safeNotify(ctx, "消息已批准。", "info", origin);
 						return;
 					}
-					safeNotify(ctx, "Annotation closed (no feedback).", "info", origin);
+					safeNotify(ctx, "批注已关闭（无反馈）。", "info", origin);
 					return;
 				}
 				// Picker may have changed which message the feedback targets; if so,
@@ -1648,17 +1646,17 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					() => sessionAlive,
 				);
 				if (outcome.notification === "approved") {
-					safeNotify(ctx, "Message approved.", "info", origin);
+					safeNotify(ctx, "消息已批准。", "info", origin);
 				}
 			});
 			return { ok: true, review };
 		} catch (err) {
-			return { ok: false, error: launchFailureText("Failed to start annotation UI", err) };
+			return { ok: false, error: launchFailureText("启动批注界面失败", err) };
 		}
 	}
 
 	pi.registerCommand("plannotator-review", {
-		description: "Open interactive code review for current changes, a directory, or a PR URL; pass --git or --gitbutler to force that provider, --base <ref> / --diff-type <type> to pin the session's opening diff",
+		description: "针对当前变更、目录或 PR URL 打开交互式代码审阅；传入 --git 或 --gitbutler 可强制使用相应的提供程序，传入 --base <ref> / --diff-type <type> 可指定会话打开时显示的差异",
 		handler: async (args, ctx) => {
 			const launched = await launchCodeReview(ctx, args ?? "");
 			if (!launched.ok) ctx.ui.notify(launched.error, "error");
@@ -1666,7 +1664,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	});
 
 	pi.registerCommand("plannotator-annotate", {
-		description: "Open a file, several files, a URL or a folder in the annotation UI",
+		description: "在批注界面中打开单个或多个文件、URL 或文件夹",
 		handler: async (args, ctx) => {
 			try {
 				const { parseAnnotateArgs } = await importFresh(() => import("./generated/annotate-args.ts"));
@@ -1686,7 +1684,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	});
 
 	pi.registerCommand("plannotator-last", {
-		description: "Annotate the last assistant message",
+		description: "批注助手的最后一条消息",
 		handler: async (args, ctx) => {
 			try {
 				// Support --gate on /plannotator-last for the Stop-hook review gate.
@@ -1718,7 +1716,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		if (event?.message?.role === "custom" && event.message.customType === PI_INBOX_BRIEFING_CUSTOM_TYPE) inboxBriefingQueued = false;
 	});
 	pi.registerCommand("plannotator-inbox", {
-		description: "Open the Plannotator Inbox in the browser, show its address, and brief the agent on it",
+		description: "在浏览器中打开 Plannotator 收件箱，显示其地址并向智能体简要介绍收件箱",
 		handler: async (args, ctx) => {
 			try {
 				const [{ inboxOpenedText, openInboxInBrowser }, { getPlannotatorDataDir }, { inboxCommandBriefing, inboxOffArgument, INBOX_OFF_NOTICE, INBOX_ON_NOTICE }, { clearInboxSessionsOff, setInboxSessionOff }, { anyInboxStartedOff, inboxStartedOff }] = await importFresh(() =>
@@ -1819,10 +1817,10 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		}
 		if (!ctx.hasUI) {
 			throw new Error(
-				"Plannotator did not open: this Pi session has no interactive UI (print or JSON mode), so nothing could deliver the reviewer's decision later. Ask the user to run it from an interactive Pi session.",
+				"Plannotator 未能打开：当前 Pi 会话没有交互式界面（处于 print 或 JSON 模式），因此无法在稍后传达审阅者的决定。请让用户在交互式 Pi 会话中运行。",
 			);
 		}
-		if (signal?.aborted) throw new Error("Plannotator did not open: the call was cancelled.");
+		if (signal?.aborted) throw new Error("未能打开 Plannotator：调用已取消。");
 		// One fixed port (remote mode, or a single PLANNOTATOR_PORT): a second
 		// server would silently stop the open review to take its port. Refuse
 		// and name the open one instead.
@@ -1860,7 +1858,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				{ deliverApproval: gate, tolerant: false },
 			);
 		}
-		if (!launched.ok) throw new Error(`Plannotator did not open: ${launched.error}`);
+		if (!launched.ok) throw new Error(`未能打开 Plannotator：${launched.error}`);
 		const { review } = launched;
 		return {
 			text: plannotatorToolOpenedText(review.subject, review.url, gate, review.id, review.target),
@@ -1870,7 +1868,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	}
 
 	pi.registerShortcut("ctrl+alt+p", {
-		description: "Toggle plannotator",
+		description: "启用或禁用 Plannotator",
 		handler: async (ctx) => {
 			await togglePlanMode(ctx);
 		},
@@ -1880,7 +1878,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 
 	pi.registerTool({
 		name: PLAN_MARK_DONE_TOOL,
-		label: "Mark Plan Step Done",
+		label: "将计划步骤标为已完成",
 		description:
 			"Mark one approved-plan checklist step complete. Call this immediately after finishing each step and before starting the next one.",
 		parameters: Type.Object({
@@ -1893,7 +1891,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			if (phase !== "executing") {
 				return {
-					content: [{ type: "text", text: "Error: No approved plan is executing." }],
+					content: [{ type: "text", text: "错误：当前没有正在执行的已批准计划。" }],
 					details: { completed: false },
 				};
 			}
@@ -1905,13 +1903,13 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				!(await markStepDone(step, ctx))
 			) {
 				return {
-					content: [{ type: "text", text: `Error: Plan checklist step ${String(step)} does not exist.` }],
+					content: [{ type: "text", text: `错误：计划清单中的第 ${String(step)} 步不存在。` }],
 					details: { completed: false },
 				};
 			}
 
 			return {
-				content: [{ type: "text", text: `Plan checklist step ${step} marked complete.` }],
+				content: [{ type: "text", text: `计划清单中的第 ${step} 步已标为完成。` }],
 				details: { completed: true, step },
 			};
 		},
@@ -1921,7 +1919,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 
 	pi.registerTool({
 		name: PLAN_SUBMIT_TOOL,
-		label: "Submit Plan",
+		label: "提交计划",
 		// Pi runs one assistant message's tool calls in parallel by default, and
 		// its write/edit tools apply changes through an async per-file mutation
 		// queue, while this tool reads the plan file synchronously as soon as it
@@ -1952,7 +1950,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					content: [
 						{
 							type: "text",
-							text: "Error: Not in plan mode. Use /plannotator-plan-mode to enter planning mode first.",
+							text: "错误：当前不在计划模式下。请先使用 /plannotator-plan-mode 进入计划模式。",
 						},
 					],
 					details: { approved: false },
@@ -1965,7 +1963,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					content: [
 						{
 							type: "text",
-							text: `Error: ${PLAN_SUBMIT_TOOL} requires a filePath argument pointing to your markdown plan file (e.g. "PLAN.md" or "plans/auth.md").`,
+							text: `错误：${PLAN_SUBMIT_TOOL} 需要提供 filePath 参数，指向 Markdown 计划文件（例如 "PLAN.md" 或 "plans/auth.md"）。`,
 						},
 					],
 					details: { approved: false },
@@ -1977,7 +1975,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					content: [
 						{
 							type: "text",
-							text: `Error: plan file must be a markdown file (.md or .mdx) inside the working directory. Rejected: ${inputPath}`,
+							text: `错误：计划文件必须是工作目录内的 Markdown 文件（.md 或 .mdx）。已拒绝：${inputPath}`,
 						},
 					],
 					details: { approved: false },
@@ -1992,7 +1990,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 						content: [
 							{
 								type: "text",
-								text: `Error: ${inputPath} is not a regular file. Write your plan to a markdown file first, then call ${PLAN_SUBMIT_TOOL} with its path.`,
+								text: `错误：${inputPath} 不是常规文件。请先将计划写入 Markdown 文件，再使用其路径调用 ${PLAN_SUBMIT_TOOL}。`,
 							},
 						],
 						details: { approved: false },
@@ -2003,7 +2001,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					content: [
 						{
 							type: "text",
-							text: `Error: ${inputPath} does not exist. Write your plan using the write tool first, then call ${PLAN_SUBMIT_TOOL} again.`,
+							text: `错误：${inputPath} 不存在。请先使用 write 工具写入计划，再次调用 ${PLAN_SUBMIT_TOOL}。`,
 						},
 					],
 					details: { approved: false },
@@ -2018,7 +2016,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					content: [
 						{
 							type: "text",
-							text: `Error: failed to read ${inputPath}: ${err instanceof Error ? err.message : String(err)}`,
+							text: `错误：读取 ${inputPath} 失败：${err instanceof Error ? err.message : String(err)}`,
 						},
 					],
 					details: { approved: false },
@@ -2030,7 +2028,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					content: [
 						{
 							type: "text",
-							text: `Error: ${inputPath} is empty. Write your plan first, then call ${PLAN_SUBMIT_TOOL} again.`,
+							text: `错误：${inputPath} 为空。请先写入计划，再次调用 ${PLAN_SUBMIT_TOOL}。`,
 						},
 					],
 					details: { approved: false },
@@ -2054,7 +2052,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				if (resolveExecutionMode(plannotatorConfig) === "external") {
 					await handoffApprovedPlan(ctx, inputPath, planContent);
 					return {
-						content: [{ type: "text", text: "Plan approved and handed off for external execution." }],
+						content: [{ type: "text", text: "计划已批准并移交外部执行。" }],
 						details: { approved: true, handedOff: true },
 						terminate: true,
 					};
@@ -2091,7 +2089,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					revision = open.session.updatePlan(planContent);
 				} catch (err) {
 					updateFailed = true;
-					console.error(`Plannotator: could not update the open plan review: ${err instanceof Error ? err.message : String(err)}`);
+					console.error(`Plannotator：无法更新已打开的计划审阅：${err instanceof Error ? err.message : String(err)}`);
 				}
 				if (revision) {
 					open.filePath = inputPath;
@@ -2109,7 +2107,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 							terminate: true,
 						};
 					}
-					safeNotify(ctx, `Plannotator: revised plan sent to the open review (version ${revision.version}).`);
+					safeNotify(ctx, `Plannotator：修订后的计划已发送至当前打开的审阅（版本 ${revision.version}）。`);
 					return {
 						content: [{ type: "text", text: planSubmittedForReviewText(inputPath, revision.version, true) }],
 						details: { approved: false, pending: true, revised: true, version: revision.version },
@@ -2145,7 +2143,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					announcedInTurn: true,
 				});
 			} catch (err) {
-				const message = launchFailureText("Failed to start plan review UI", err);
+				const message = launchFailureText("启动计划审阅界面失败", err);
 				ctx.ui.notify(message, "error");
 				return {
 					content: [{ type: "text", text: message }],
@@ -2223,13 +2221,13 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 					// Stopped on purpose (plan mode left, session replaced): silent.
 					if (wasSettled) return;
 					if (isBrowserSessionStoppedError(err)) {
-						safeNotify(ctx, "Plan review session was closed before a decision. Ask the agent to resubmit the plan to reopen it.", "info", origin);
+						safeNotify(ctx, "计划审阅会话在作出决定前已关闭。请让智能体重新提交计划以再次打开审阅。", "info", origin);
 						return;
 					}
-					reportBackgroundError(ctx, "Plannotator plan review failed", err, origin);
+					reportBackgroundError(ctx, "Plannotator 计划审阅失败", err, origin);
 				});
 
-			safeNotify(ctx, sessionOpenedMessage("Plannotator: plan review opened", session.url), "info", origin);
+			safeNotify(ctx, sessionOpenedMessage("Plannotator：已打开计划审阅", session.url), "info", origin);
 			return {
 				content: [{ type: "text", text: planSubmittedForReviewText(inputPath, undefined, false) }],
 				details: { approved: false, pending: true, reviewId: session.reviewId },
@@ -2262,7 +2260,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 			try {
 				pi.sendUserMessage(text, resolveIdleDeliveryOptions(ctx, { deliverAs: "followUp" }));
 			} catch (err) {
-				reportBackgroundError(ctx, "Plannotator could not deliver the plan decision", err);
+				reportBackgroundError(ctx, "Plannotator 无法传达计划审阅决定", err);
 			}
 		};
 
@@ -2273,7 +2271,7 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				pi.sendMessage(
 					{
 						customType: "plannotator-handoff",
-						content: "Plan approved and handed off for external execution.",
+						content: "计划已批准并移交外部执行。",
 						display: true,
 						details: { planFilePath: inputPath },
 					},
@@ -2312,13 +2310,13 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 				? getPlanApprovedWithNotesPrompt("pi", loadConfig(), { planFilePath: inputPath, doneMsg, feedback: result.feedback })
 				: getPlanApprovedPrompt("pi", loadConfig(), { planFilePath: inputPath, doneMsg });
 			send(`${approvedPrompt}\n\n${approvedPlanSection(inputPath, planContent, fileDiffers)}`);
-			safeNotify(ctx, "Plannotator: plan approved.");
+			safeNotify(ctx, "Plannotator：计划已批准。");
 			return;
 		}
 
 		// Denied, or only questions answered: stay in planning and ask for a revision.
 		persistState();
-		const feedbackText = result.feedback || "Plan rejected. Please revise.";
+		const feedbackText = result.feedback || "计划已被拒绝。请修改。";
 		const { buildPlanFileRule, composePlanDeniedMessage, getPlanToolName } = await loadPlannotatorPrompts();
 		send(
 			composePlanDeniedMessage("pi", loadConfig(), {
@@ -2380,8 +2378,8 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		// An approved snapshot is the plan: point at it, not at the file, which
 		// may hold edits the reviewer never saw.
 		const planRef = lastSubmittedPath && approvedPlanContent !== null
-			? `the approved plan in the approval message (${lastSubmittedPath} as the reviewer approved it)`
-			: lastSubmittedPath ?? "your plan file";
+			? `批准消息中的已批准计划（审阅者批准时的 ${lastSubmittedPath}）`
+			: lastSubmittedPath ?? "你的计划文件";
 
 		if (phase === "executing" && lastSubmittedPath && approvedPlanContent === null) {
 			// Re-read from disk each turn to stay current (auto-approved plans
@@ -2544,7 +2542,7 @@ Call ${PLAN_MARK_DONE_TOOL} immediately after each completed step and before the
 					// failed the send for some other reason. Report, never rethrow.
 					if (isCtxAlive(ctx)) {
 						console.error(
-							`Plannotator: could not continue the approved plan: ${err instanceof Error ? err.message : String(err)}`,
+							`Plannotator：无法继续执行已批准的计划：${err instanceof Error ? err.message : String(err)}`,
 						);
 					}
 				}
@@ -2768,7 +2766,7 @@ Call ${PLAN_MARK_DONE_TOOL} immediately after each completed step and before the
 		});
 		plannotatorConfig = loadedConfig.config;
 		for (const warning of loadedConfig.warnings) {
-			ctx.ui.notify(`Plannotator config: ${warning}`, "warning");
+			ctx.ui.notify(`Plannotator 配置：${warning}`, "warning");
 		}
 	}
 
@@ -2832,9 +2830,9 @@ Call ${PLAN_MARK_DONE_TOOL} immediately after each completed step and before the
 		host: piHost,
 		enabled: resolveAutoReload(loadConfig(), process.env),
 		plannotatorBusy: () => {
-			if (pendingPlanReview) return "a plan review";
-			if (openReviews.openAll().length > 0) return "an open review";
-			if (sessionBridgeHub.hasActiveAsk) return "an Ask question";
+			if (pendingPlanReview) return "计划审阅";
+			if (openReviews.openAll().length > 0) return "已打开的审阅";
+			if (sessionBridgeHub.hasActiveAsk) return "Ask 提问";
 			return null;
 		},
 		piVersion: async () => {

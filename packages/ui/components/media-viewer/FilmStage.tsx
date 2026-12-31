@@ -247,7 +247,7 @@ export function FilmStage({ ref, film, name, touch, comments, marks, draft, mark
     />
   );
   const play = (
-    <button type="button" className={quiet} aria-label={playing ? 'Pause' : 'Play'} onClick={() => video.current && togglePlay(video.current)} data-film-play={playing ? 'playing' : 'paused'}>
+    <button type="button" className={quiet} aria-label={playing ? "暂停" : "播放"} onClick={() => video.current && togglePlay(video.current)} data-film-play={playing ? 'playing' : 'paused'}>
       <FilmIcon name={playing ? 'pause' : 'play'} />
     </button>
   );
@@ -262,7 +262,7 @@ export function FilmStage({ ref, film, name, touch, comments, marks, draft, mark
       <button
         type="button"
         className={quiet}
-        aria-label={silent ? 'Unmute' : 'Mute'}
+        aria-label={silent ? "取消静音" : "静音"}
         onClick={() => {
           const now = video.current;
           if (!now) return;
@@ -276,7 +276,7 @@ export function FilmStage({ ref, film, name, touch, comments, marks, draft, mark
       <MoreMenu up trigger={{ className: quiet, icon: <FilmIcon name="more" /> }} actions={actions}>
         {(close) => (
           <>
-            <div role="group" aria-label="Playback speed" className="flex gap-0.5 p-1">
+            <div role="group" aria-label={"播放速度"} className="flex gap-0.5 p-1">
               {RATES.map((one) => (
                 <button
                   key={one}
@@ -306,7 +306,7 @@ export function FilmStage({ ref, film, name, touch, comments, marks, draft, mark
                 }
               }}
             >
-              Keep frames open
+              保持帧展开
             </MenuRow>
             {typeof document !== 'undefined' && document.pictureInPictureEnabled && (
               <MenuRow
@@ -316,13 +316,13 @@ export function FilmStage({ ref, film, name, touch, comments, marks, draft, mark
                   else void video.current?.requestPictureInPicture?.().catch(nothing);
                 }}
               >
-                Picture in picture
+                画中画
               </MenuRow>
             )}
           </>
         )}
       </MoreMenu>
-      <button type="button" className={quiet} aria-label={full ? 'Leave full screen' : 'Full screen'} onClick={wide} data-film-full="">
+      <button type="button" className={quiet} aria-label={full ? "退出全屏" : "全屏"} onClick={wide} data-film-full="">
         <FilmIcon name="expand" />
       </button>
     </>
@@ -409,7 +409,7 @@ export function FilmStage({ ref, film, name, touch, comments, marks, draft, mark
           <VideoMarkLayer videoRef={video} ratio={ratio} marks={marks} draft={mark} initial={number} commenting={commenting && !failed} area draftRef={mark ? (draftRef as Ref<HTMLDivElement>) : undefined} onMark={onMark} onSelect={onComment} />
           {failed && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-[#161618] px-6 text-center text-[14px] text-white/75" data-video-unplayable="">
-              This video can’t play here.
+              无法在此处播放该视频。
               {actions.filter((action) => action.href).map((action) => (
                 <a key={action.label} href={action.href} download={action.download ?? ''} className="flex h-10 items-center rounded-full bg-white px-4 font-medium text-black">
                   {action.label}

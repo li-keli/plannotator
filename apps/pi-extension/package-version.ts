@@ -108,11 +108,11 @@ export function piReloadCommand(host: PiAgentToolHost): string {
 /** The message for an update under a running host; without versions, a plain "files changed". */
 export function packageUpdatedMessage(from: string | null, to: string | null, host: PiAgentToolHost): string {
 	const name = piHostDisplayName(host);
-	const fix = `Type ${piReloadCommand(host)} to load the new version.`;
+	const fix = `输入 ${piReloadCommand(host)} 加载新版本。`;
 	if (from && to && from !== to) {
-		return `Plannotator was updated from ${from} to ${to} while ${name} was running. ${fix}`;
+		return `${name} 运行期间，Plannotator 已从 ${from} 更新至 ${to}。${fix}`;
 	}
-	return `Plannotator's files changed on disk while ${name} was running. ${fix}`;
+	return `${name} 运行期间，磁盘上的 Plannotator 文件发生了变更。${fix}`;
 }
 
 /**

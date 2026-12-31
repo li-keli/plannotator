@@ -185,7 +185,7 @@ export const DiffFileTree: React.FC<DiffFileTreeProps> = ({
   selectedPath,
   onSelect,
   defaultExpanded = 'all',
-  label = 'Changed files',
+  label = "有变更的文件",
   className,
 }) => {
   const signature = filesSignature(files);

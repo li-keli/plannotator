@@ -93,7 +93,7 @@ export function createSemDiffWorkerPool(options: SemDiffWorkerPoolOptions): Work
   const failAsides = (slot: Slot) => {
     const ids = [...slot.asides.keys()];
     slot.asides.clear();
-    for (const id of ids) fail(id, 'worker stopped');
+    for (const id of ids) fail(id, "工作线程已停止");
   };
 
   const timedOut = (slot: Slot, request: SemDiffRequest) => {
@@ -105,7 +105,7 @@ export function createSemDiffWorkerPool(options: SemDiffWorkerPoolOptions): Work
     const untouched = [...slot.jobs.values()];
     slot.jobs.clear();
     remove(slot);
-    fail(request.id, 'timed out');
+    fail(request.id, "已超时");
     failAsides(slot);
     requeue(untouched);
     dispatch();
@@ -118,7 +118,7 @@ export function createSemDiffWorkerPool(options: SemDiffWorkerPoolOptions): Work
     failAsides(slot);
     if (!slot.answered) return notLoaded(jobs);
     const [current, ...untouched] = jobs;
-    if (current) fail(current.id, 'worker stopped');
+    if (current) fail(current.id, "工作线程已停止");
     requeue(untouched);
     dispatch();
   };
@@ -128,7 +128,7 @@ export function createSemDiffWorkerPool(options: SemDiffWorkerPoolOptions): Work
     if (loadFailures > 1) size = Math.max(1, slots.length);
     if (loadFailures > 1 && slots.length === 0) {
       broken = true;
-      for (const request of [...jobs, ...waiting.splice(0)]) fail(request.id, 'worker did not start');
+      for (const request of [...jobs, ...waiting.splice(0)]) fail(request.id, "工作线程未启动");
       return;
     }
     requeue(jobs);
@@ -249,13 +249,13 @@ export function createSemDiffWorkerPool(options: SemDiffWorkerPoolOptions): Work
     if (closed) return;
     if ('promote' in message) return promote(message.promote);
     if ('forget' in message) return forget(message.forget);
-    if (broken) return fail(message.id, 'worker did not start');
+    if (broken) return fail(message.id, "工作线程未启动");
     if (message.opinion) {
       const slot = slots[0] ?? spawn();
       const id = message.id;
       slot.asides.set(id, timers.set(() => {
         if (!slot.asides.delete(id)) return;
-        fail(id, 'timed out');
+        fail(id, "已超时");
         settleIdle();
       }, Math.max(timeoutMs, opinionTimeoutMs)));
       send(slot, message);

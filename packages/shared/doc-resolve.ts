@@ -68,12 +68,12 @@ export interface DocErrorPayload {
 
 export const DOC_ACCESS_DENIED: DocErrorPayload = {
 	status: 403,
-	body: { error: "Access denied: path is outside project root" },
+	body: { error: "拒绝访问：路径位于项目根目录之外" },
 };
 
 export const DOC_TOO_LARGE: DocErrorPayload = {
 	status: 413,
-	body: { error: "File too large (max 2MB)" },
+	body: { error: "文件过大（最大 2 MB）" },
 };
 
 export function getAllowedRootPaths(options?: { rootPath?: string; rootPaths?: string[] }): string[] {
@@ -535,11 +535,11 @@ export function docResolutionError(
 	if (resolution.kind === "ambiguous") {
 		const matches = resolution.matches.map((match) => relativizeToAllowedRoots(match, roots));
 		return resolution.render === "code"
-			? { status: 400, body: { error: `Ambiguous path '${resolution.input}'`, matches } }
+			? { status: 400, body: { error: `路径“${resolution.input}”存在歧义`, matches } }
 			: {
 					status: 400,
 					body: {
-						error: `Ambiguous filename '${resolution.input}': found ${resolution.matches.length} matches`,
+						error: `文件名 '${resolution.input}' 不唯一：找到 ${resolution.matches.length} 个匹配项`,
 						matches,
 					},
 				};
@@ -547,8 +547,8 @@ export function docResolutionError(
 	if (resolution.kind === "unavailable") {
 		return {
 			status: 503,
-			body: { error: `Cannot scan project: ${resolution.input}`, reason: "unavailable" },
+			body: { error: `无法扫描项目：${resolution.input}`, reason: "unavailable" },
 		};
 	}
-	return { status: 404, body: { error: `File not found: ${resolution.input}` } };
+	return { status: 404, body: { error: `找不到文件：${resolution.input}` } };
 }

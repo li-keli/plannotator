@@ -23,16 +23,16 @@ export const isAgentFace = isInboxAgentFace;
 
 /** Each of our faces' name (a picker choice's accessible name). */
 export const FACE_LABELS: Readonly<Record<OurFace, string>> = {
-  glass: 'Black glass',
-  'glass-red': 'Red glass',
-  'glass-orange': 'Orange glass',
-  yellow: 'Yellow glass',
-  'glass-green': 'Green glass',
-  'glass-teal': 'Teal glass',
-  'glass-blue': 'Blue glass',
-  'glass-purple': 'Purple glass',
-  'glass-pink': 'Pink glass',
-  'glass-ice': 'Ice glass',
-  transparent: 'Transparent',
-  totman: 'Face',
+  glass: "黑色玻璃",
+  'glass-red': "红色玻璃",
+  'glass-orange': "橙色玻璃",
+  yellow: "黄色玻璃",
+  'glass-green': "绿色玻璃",
+  'glass-teal': "青绿色玻璃",
+  'glass-blue': "蓝色玻璃",
+  'glass-purple': "紫色玻璃",
+  'glass-pink': "粉色玻璃",
+  'glass-ice': "冰色玻璃",
+  transparent: "透明",
+  totman: "面孔",
 };

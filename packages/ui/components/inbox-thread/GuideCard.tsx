@@ -13,7 +13,7 @@ export function GuideCard({ guide, onOpen }: { guide: InboxGuideRef; onOpen: () 
   return (
     <>
       <div className="ib-attach-h">
-        <Icon name="clip" size={13} />1 attachment
+        <Icon name="clip" size={13} />1 个附件
       </div>
       <div className="ib-atts">
         <button type="button" className="ib-att-t ib-guide" onClick={onOpen} data-guide-card="">
@@ -21,9 +21,9 @@ export function GuideCard({ guide, onOpen }: { guide: InboxGuideRef; onOpen: () 
             <Icon name="book" size={18} />
           </span>
           <span className="ib-att-text">
-            <Tip content={`Guided review: ${guide.title}`} cut>
+            <Tip content={`引导式审阅：${guide.title}`} cut>
               <span className="ib-nm">
-                Guided review: <bdi>{guide.title}</bdi>
+                引导式审阅： <bdi>{guide.title}</bdi>
               </span>
             </Tip>
             <span className="ib-kd">
@@ -31,7 +31,7 @@ export function GuideCard({ guide, onOpen }: { guide: InboxGuideRef; onOpen: () 
               <span className="ib-del">-{formatCount(guide.deletions)}</span>
             </span>
           </span>
-          <span className="ib-open">Open</span>
+          <span className="ib-open">打开</span>
         </button>
       </div>
     </>

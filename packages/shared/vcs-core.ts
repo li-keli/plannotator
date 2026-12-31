@@ -432,7 +432,7 @@ export function createVcsApi(providers: readonly VcsProvider[]): VcsApi {
   const defaultProvider = providerList.find((provider) => provider.id === "git") ?? providerList[0];
 
   if (!defaultProvider) {
-    throw new Error("createVcsApi requires at least one provider");
+    throw new Error("createVcsApi 至少需要一个提供程序");
   }
 
   async function collectDetectedProviders(cwd?: string): Promise<Array<{ provider: VcsProvider; root: string | null; order: number }>> {
@@ -519,10 +519,10 @@ export function createVcsApi(providers: readonly VcsProvider[]): VcsApi {
     const provider = getProviderById(vcsType);
     const vcsName = formatVcsName(vcsType);
     if (!provider) {
-      throw new Error(`${vcsName} support is not available in this runtime.`);
+      throw new Error(`当前运行环境不支持 ${vcsName}。`);
     }
     if (!(await provider.detect(cwd))) {
-      throw new Error(`${vcsName} workspace not found.`);
+      throw new Error(`未找到 ${vcsName} 工作区。`);
     }
     return provider;
   }
@@ -697,7 +697,7 @@ export function createVcsApi(providers: readonly VcsProvider[]): VcsApi {
     async stageFile(diffType: string, filePath: string, cwd?: string): Promise<void> {
       const provider = await getProviderForOperation(diffType, cwd);
       if (!provider.stageFile || !(provider.canStageFiles?.(diffType) ?? false)) {
-        throw new Error(`Staging not available for ${provider.id}`);
+        throw new Error(`${provider.id} 不支持暂存`);
       }
       return provider.stageFile(filePath, cwd);
     },
@@ -705,7 +705,7 @@ export function createVcsApi(providers: readonly VcsProvider[]): VcsApi {
     async unstageFile(diffType: string, filePath: string, cwd?: string): Promise<void> {
       const provider = await getProviderForOperation(diffType, cwd);
       if (!provider.unstageFile || !(provider.canStageFiles?.(diffType) ?? false)) {
-        throw new Error(`Unstaging not available for ${provider.id}`);
+        throw new Error(`${provider.id} 不支持取消暂存`);
       }
       return provider.unstageFile(filePath, cwd);
     },
@@ -725,7 +725,7 @@ export function createVcsApi(providers: readonly VcsProvider[]): VcsApi {
     ): Promise<VcsSnapshot> {
       const provider = getProviderById(vcsType);
       if (!provider?.materializeSnapshot || (!options.prCommitPair && !(provider.supportsSnapshot?.(options.diffType) ?? false))) {
-        throw new Error(`Snapshot materialization does not support the ${options.diffType} ${formatVcsName(vcsType)} review mode.`);
+        throw new Error(`快照实体化不支持 ${options.diffType} ${formatVcsName(vcsType)} 审阅模式。`);
       }
       return provider.materializeSnapshot(options);
     },
@@ -770,7 +770,7 @@ const MAX_JJ_SNAPSHOT_PATCH_BYTES = 64 * 1024 * 1024;
 async function git(runtime: ReviewGitRuntime, cwd: string, args: string[], stdin?: string): Promise<string> {
   const result = await runtime.runGit(args, { cwd, stdin, timeoutMs: SNAPSHOT_TIMEOUT_MS });
   if (result.exitCode !== 0) {
-    throw new Error((result.stderr.trim() || result.stdout.trim() || `git ${args[0]} failed`).slice(0, 2_000));
+    throw new Error((result.stderr.trim() || result.stdout.trim() || `git ${args[0]} 执行失败`).slice(0, 2_000));
   }
   return result.stdout.trim();
 }
@@ -783,7 +783,7 @@ async function firstParent(runtime: ReviewGitRuntime, cwd: string, ref: string):
   try {
     return await resolveCommit(runtime, cwd, `${ref}^`);
   } catch {
-    throw new Error("Snapshot materialization requires a commit with a parent.");
+    throw new Error("快照实体化需要一个有父提交的提交。");
   }
 }
 
@@ -908,7 +908,7 @@ async function materializeGitSnapshot(
     return { cwd, from, to: await resolveCommit(runtime, cwd, "HEAD"), cleanup: () => {} };
   }
   if (!supportsGitSnapshot(diffType)) {
-    throw new Error(`Snapshot materialization does not support the ${diffType} review mode.`);
+    throw new Error(`快照实体化不支持 ${diffType} 审阅模式。`);
   }
 
   const patch = await getGitSnapshotMaterializationPatch(runtime, diffType as DiffType, options.base, cwd) ?? options.rawPatch;
@@ -919,7 +919,7 @@ async function materializeGitSnapshot(
   if (diffType === "local-vs-remote") {
     const upstream = await getCurrentUpstreamBranch(runtime, cwd);
     if (!upstream) {
-      throw new Error("The current branch does not have a remote tracking branch.");
+      throw new Error("当前分支没有远程跟踪分支。");
     }
     const from = await resolveCommit(runtime, cwd, upstream);
     return createSyntheticSnapshot(runtime, cwd, from, [patch]);
@@ -947,7 +947,7 @@ async function jjSnapshotPatch(
   to: string,
   filesets: readonly string[],
 ): Promise<string> {
-  if (options.signal?.aborted) throw new Error("Snapshot materialization was superseded by a newer review snapshot.");
+  if (options.signal?.aborted) throw new Error("已有更新的审阅快照，当前快照的实体化操作已被取代。");
   if (filesets.length === 0) return "";
 
   const result = await runtime.runJj([
@@ -962,10 +962,10 @@ async function jjSnapshotPatch(
   ], { cwd: options.cwd, timeoutMs: SNAPSHOT_TIMEOUT_MS, maxOutputBytes: MAX_JJ_SNAPSHOT_PATCH_BYTES });
 
   if (result.truncated || Buffer.byteLength(result.stdout, "utf8") > MAX_JJ_SNAPSHOT_PATCH_BYTES) {
-    throw new Error("Jujutsu snapshot exceeded the 64 MB materialization limit.");
+    throw new Error("Jujutsu 快照超过了 64 MB 的实体化大小限制。");
   }
   if (result.exitCode !== 0) {
-    throw new Error((result.stderr.trim() || "Jujutsu diff failed.").slice(0, 2_000));
+    throw new Error((result.stderr.trim() || "获取 Jujutsu 差异失败。").slice(0, 2_000));
   }
   return dropBinaryPatchFiles(result.stdout);
 }
@@ -987,7 +987,7 @@ async function materializeJjSnapshot(
   options: VcsSnapshotOptions,
 ): Promise<VcsSnapshot> {
   const endpoints = getJjSnapshotRevsets(options.diffType, options.base);
-  if (!endpoints) throw new Error(`Snapshot materialization does not support the ${options.diffType} Jujutsu review mode.`);
+  if (!endpoints) throw new Error(`快照实体化不支持 ${options.diffType} Jujutsu 审阅模式。`);
 
   // Parent hops resolve against the repo before any diff runs, so a merge
   // revision cannot hand `jj diff` an ambiguous `--to`.

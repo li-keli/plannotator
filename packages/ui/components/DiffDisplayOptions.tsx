@@ -40,26 +40,26 @@ export type DiffDisplaySetting =
 export type DiffDisplayChange = <K extends DiffDisplaySetting & SettingName>(key: K, value: SettingValue<K>) => void;
 
 const INTENSITY = [
-  { value: 'subtle' as const, label: 'Subtle' },
-  { value: 'normal' as const, label: 'Normal' },
-  { value: 'strong' as const, label: 'Strong' },
+  { value: 'subtle' as const, label: "弱" },
+  { value: 'normal' as const, label: "正常" },
+  { value: 'strong' as const, label: "强" },
 ];
 const LINE_DIFF = [
-  { value: 'word-alt' as const, label: 'Smart' },
-  { value: 'word' as const, label: 'Word' },
-  { value: 'char' as const, label: 'Char' },
-  { value: 'none' as const, label: 'None' },
+  { value: 'word-alt' as const, label: "智能" },
+  { value: 'word' as const, label: "按单词" },
+  { value: 'char' as const, label: "按字符" },
+  { value: 'none' as const, label: "全不选" },
 ];
 const MINIMAP = [
-  { value: 'auto' as const, label: 'Auto' },
-  { value: 'always' as const, label: 'Always' },
-  { value: 'off' as const, label: 'Off' },
+  { value: 'auto' as const, label: "自动" },
+  { value: 'always' as const, label: "始终" },
+  { value: 'off' as const, label: "关闭" },
 ];
 const MARK = 'w-3.5 h-3.5';
 const INDICATORS = [
   {
     value: 'bars' as const,
-    label: 'Bars',
+    label: "竖条",
     icon: (
       <svg className={MARK} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" aria-hidden="true">
         <path d="M2.5 2.5v11" strokeWidth={2.2} />
@@ -69,7 +69,7 @@ const INDICATORS = [
   },
   {
     value: 'classic' as const,
-    label: 'Classic + and −',
+    label: "经典 + 和 −",
     icon: (
       <svg className={MARK} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" aria-hidden="true">
         <rect x="1.5" y="1.5" width="13" height="13" rx="2.5" />
@@ -79,7 +79,7 @@ const INDICATORS = [
   },
   {
     value: 'none' as const,
-    label: 'None',
+    label: "全不选",
     icon: (
       <svg className={MARK} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" aria-hidden="true">
         <path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z" />
@@ -264,7 +264,7 @@ export const DiffDisplayOptionsPopover: React.FC<DiffDisplayOptionsPopoverProps>
   return (
     <Popover.Root>
       {/* A native title by default (code review); ui's tooltip where the host opts in (the Inbox), like its neighbours. */}
-      <HostTitle title="Diff display options" side={triggerTitleSide}>
+      <HostTitle title={"差异显示选项"} side={triggerTitleSide}>
         <Popover.Trigger
           render={
             <button
@@ -273,7 +273,7 @@ export const DiffDisplayOptionsPopover: React.FC<DiffDisplayOptionsPopoverProps>
               data-pn-touch-target-icon
               data-diff-display-options=""
               className={triggerClassName}
-              aria-label="Diff display options"
+              aria-label={"差异显示选项"}
             />
           }
         >
@@ -283,7 +283,7 @@ export const DiffDisplayOptionsPopover: React.FC<DiffDisplayOptionsPopoverProps>
       <Popover.Portal data-pn-portal="">
         <Popover.Positioner align="end" sideOffset={6} className="z-50">
           <Popover.Popup
-            aria-label="Diff display"
+            aria-label={"差异显示"}
             data-pn-compact-diff-options={compactTouchLayout || undefined}
             data-diff-display-popup=""
             className="w-[min(18rem,calc(100vw-1rem))] max-h-[calc(var(--pn-viewport-height,100vh)-2rem-var(--pn-safe-top)-var(--pn-safe-bottom))] overflow-y-auto bg-popover text-popover-foreground border border-transparent rounded-lg shadow-[var(--float-shadow)] origin-[var(--transform-origin)] transition-opacity ease-out data-starting-style:opacity-0 data-ending-style:opacity-0"

@@ -15,8 +15,8 @@ export const SessionAskStatus: React.FC<{ response: AIResponse }> = ({ response 
     <span className="text-xs text-muted-foreground" data-session-ask-status={response.status}>
       <span className="ai-streaming-cursor" />{' '}
       {response.status === 'waiting'
-        ? 'Waiting for the session to finish its current turn…'
-        : 'Interrupting the session…'}
+        ? "正在等待会话完成当前轮次…"
+        : "正在中断会话…"}
     </span>
   );
 };
@@ -58,15 +58,15 @@ export const SessionAskActions: React.FC<{
           onClick={() => onAction('wait')}
           className={`${buttonClass} bg-primary text-primary-foreground hover:opacity-90`}
         >
-          Ask when it finishes
+          完成后提问
         </button>
         {canInterrupt && <button
           type="button"
           onClick={() => onAction('interrupt')}
           className={`${buttonClass} bg-muted text-foreground hover:bg-muted/80`}
-          title="Stops the session's current work, then asks your question"
+          title={"停止会话当前的工作，然后提出你的问题"}
         >
-          Interrupt and ask now
+          中断并立即提问
         </button>}
       </div>
     );
@@ -80,8 +80,8 @@ export const SessionAskActions: React.FC<{
         data-session-ask-unreachable={gone ? 'gone' : 'blocked'}
       >
         {gone
-          ? 'Ask AI answers only from the session that opened Plannotator, and that session is gone, so Ask AI can\'t reach it.'
-          : 'Ask AI answers only from the session that opened Plannotator, and that session is waiting on this decision, so Ask AI can\'t reach it until you decide.'}
+          ? "“问 AI”只能通过打开 Plannotator 的会话回答问题。该会话已不存在，无法连接。"
+          : "“问 AI”只能通过打开 Plannotator 的会话回答问题。该会话正在等待你做出决定，在此之前无法连接。"}
       </p>
     );
   }

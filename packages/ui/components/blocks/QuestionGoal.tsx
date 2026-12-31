@@ -11,7 +11,7 @@ import React, { useId } from 'react';
 import { QuestionIcon } from './questionIcons';
 
 /** The note line one assumption's "Not true?" adds. */
-export const notTrueLine = (assumption: string): string => `Not true: ${assumption}`;
+export const notTrueLine = (assumption: string): string => `不成立：${assumption}`;
 
 /** Whether the note carries this assumption's line (the control's pressed state). */
 export const isMarkedNotTrue = (note: string, assumption: string): boolean => {
@@ -54,7 +54,7 @@ export function QuestionAssumptions({
   return (
     <div className="annotation-exclude text-[12.5px] leading-[1.45]" data-pinpoint-ignore="" data-question-part="assumes">
       <span id={labelId} className={labeled ? 'font-medium text-foreground/90' : 'sr-only'}>
-        {labeled ? <>Assumes<span className="sr-only">:</span></> : 'Assumes:'}
+        {labeled ? <>前提假设<span className="sr-only">:</span></> : "前提假设："}
       </span>
       <ul className="m-0 list-none p-0" aria-labelledby={labelId}>
         {items.map((assumption, i) => {
@@ -72,7 +72,7 @@ export function QuestionAssumptions({
             >
               {!labeled && (
                 <span className="inline-flex h-[18px] w-3 select-none items-center text-muted-foreground" aria-hidden="true">
-                  <QuestionIcon name="Question" size={12} />
+                  <QuestionIcon name={"问题"} size={12} />
                 </span>
               )}
               {/* The assumption's words set the direction (`dir="auto"`: Hebrew or Arabic from the right); the icon column does not move. */}
@@ -81,14 +81,14 @@ export function QuestionAssumptions({
                   {inline(assumption)}
                 </span>
                 {readOnly ? (
-                  marked && <>{' '}<span className="ml-1 whitespace-nowrap font-medium text-destructive" data-question-not-true-sent="">Not true</span></>
+                  marked && <>{' '}<span className="ml-1 whitespace-nowrap font-medium text-destructive" data-question-not-true-sent="">不成立</span></>
                 ) : (
                   <>
                     {' '}
                     <button
                       type="button"
                       // One name pressed or not ("Not true?" reads "Not true" once pressed): aria-pressed says which.
-                      aria-label="Not true"
+                      aria-label={"不成立"}
                       aria-pressed={marked}
                       aria-describedby={textId}
                       onClick={() => onToggle(toggleNotTrue(note, assumption), !marked)}
@@ -100,7 +100,7 @@ export function QuestionAssumptions({
                       }
                       data-question-not-true=""
                     >
-                      {marked ? 'Not true' : 'Not true?'}
+                      {marked ? "不成立" : "不成立？"}
                     </button>
                   </>
                 )}

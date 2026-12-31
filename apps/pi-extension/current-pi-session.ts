@@ -160,7 +160,7 @@ export function notifyCurrentPiSession(
 		current.notify(message, type);
 		return true;
 	} catch (err) {
-		console.error(`Plannotator current-session notification failed: ${getErrorMessage(err)}`);
+		console.error(`Plannotator 当前会话通知失败：${getErrorMessage(err)}`);
 		return false;
 	}
 }
@@ -177,12 +177,12 @@ export function isCurrentPiSessionDifferentFrom(origin: PiSessionIdentity): bool
 function getCurrentPiSessionLabel(): string {
 	const identity = getStore().current?.identity;
 	if (!identity) return "unknown";
-	return identity.sessionName || identity.sessionFile || identity.sessionId || "current active Pi session";
+	return identity.sessionName || identity.sessionFile || identity.sessionId || "当前活跃的 Pi 会话";
 }
 
 export function withCurrentPiSessionFallbackHeader(content: SendUserMessageContent): SendUserMessageContent {
 	if (typeof content !== "string") return content;
-	return `This Plannotator feedback was submitted from a browser tab opened before Pi switched sessions. It is being delivered to ${getCurrentPiSessionLabel()} because the original Pi session is no longer active.
+	return `这条 Plannotator 反馈来自 Pi 切换会话前打开的浏览器标签页。由于原 Pi 会话已不再活跃，反馈将发送至 ${getCurrentPiSessionLabel()}。
 
 ${content}`;
 }
@@ -194,10 +194,10 @@ export function sendUserMessageToCurrentPiSession(
 ): { ok: true } | { ok: false; reason: "no-current" | "same-session" | "send-failed"; error: unknown } {
 	const current = getStore().current;
 	if (!current) {
-		return { ok: false, reason: "no-current", error: new Error("No active Pi session is available.") };
+		return { ok: false, reason: "no-current", error: new Error("没有可用的活跃 Pi 会话。") };
 	}
 	if (origin && !isDifferentSession(origin, current.identity)) {
-		return { ok: false, reason: "same-session", error: new Error("No different active Pi session is available.") };
+		return { ok: false, reason: "same-session", error: new Error("没有其他可用的活跃 Pi 会话。") };
 	}
 	try {
 		current.sendUserMessage(content, options);

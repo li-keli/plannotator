@@ -79,7 +79,7 @@ export function useLiveReview(input: {
   }, [state?.thread?.to, state?.launched_by, agents]);
 
   const failed = useCallback((e: unknown) => {
-    setError(e instanceof LiveError ? e.message : 'The Inbox did not answer. Try again in a moment.');
+    setError(e instanceof LiveError ? e.message : "收件箱无响应。请稍后重试。");
     throw e;
   }, []);
 
@@ -158,7 +158,7 @@ export function useLiveReview(input: {
       const comments = forgeCommentsOf(chosen);
       const count = comments.fileComments.length + comments.fileLevelComments.length;
       if (count === 0) return;
-      const body = getPRPlatformCapabilities({ platform }).reviewBodyRequired ? 'See inline comments.' : '';
+      const body = getPRPlatformCapabilities({ platform }).reviewBodyRequired ? "请参阅行内评论。" : '';
       await postThreadsToPR({ action: 'comment', body, ...comments }).catch(failed);
       setPosted((current) => new Set([...current, ...chosen.map((p) => p.conversation.id)]));
     },
@@ -205,7 +205,7 @@ export function useLiveReview(input: {
       visible
         ? {
             id: LIVE_TAB_ID,
-            label: 'Threads',
+            label: "讨论串",
             ...(order.length > 0 ? { count: order.length } : {}),
             render: () => <LiveThreadsTab placed={placed} unsent={unsent} order={order} focused={focused} onStep={step} threadUrl={state?.thread_url ?? null} pr={input.pr ?? null} actions={actionsRef} />,
           }

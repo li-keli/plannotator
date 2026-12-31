@@ -17,14 +17,14 @@ import type { InboxSkillsSplit } from '@plannotator/core/skill-reference-block';
 export function SkillsLine({ split, onOpen }: { split: InboxSkillsSplit; onOpen?: (name: string, from: HTMLElement) => void }) {
   const names = split.skills.map((s) => s.name).join(', ');
   return (
-    <div className="ib-skills" data-skills-line="" title={`Skills you referenced: ${names}`}>
+    <div className="ib-skills" data-skills-line="" title={`你引用的技能：${names}`}>
       <SkillCube />
-      <span className="ib-sr">Skills: </span>
+      <span className="ib-sr">技能： </span>
       <span className="ib-skills-n">
         {split.skills.map((s, i) => (
           <span key={s.name}>
             {onOpen ? (
-              <button type="button" className="ib-skill-nm ib-skill-open" aria-label={`Open ${s.name}`} data-skill-name="" data-skill-open={s.name} data-skill-place="line" onClick={(event) => onOpen(s.name, event.currentTarget)}>
+              <button type="button" className="ib-skill-nm ib-skill-open" aria-label={`打开 ${s.name}`} data-skill-name="" data-skill-open={s.name} data-skill-place="line" onClick={(event) => onOpen(s.name, event.currentTarget)}>
                 {s.name}
               </button>
             ) : (

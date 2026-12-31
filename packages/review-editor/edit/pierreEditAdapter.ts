@@ -98,7 +98,7 @@ export function buildEditorMarkers(annotations: CodeAnnotation[], filePath: stri
   const markers: PierreEditorMarker[] = [];
   for (const ann of annotations) {
     if (ann.filePath !== filePath || (ann.scope ?? 'line') !== 'line' || ann.side !== 'new') continue;
-    const message = ann.text || (hasSuggestion(ann) ? 'Suggested change' : 'Comment');
+    const message = ann.text || (hasSuggestion(ann) ? "修改建议" : "评论");
     const startLine = Math.max(0, ann.lineStart - 1);
     markers.push({
       start: { line: startLine, character: 0 },

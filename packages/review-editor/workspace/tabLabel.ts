@@ -24,8 +24,8 @@ export function tabKind(tab: PaneTab): 'diff' | 'file' | null {
 export function tabTooltip(tab: PaneTab): string {
   const kind = tabKind(tab);
   const path = typeof tab.params.filePath === 'string' && tab.params.filePath ? tab.params.filePath : tab.title;
-  if (kind === 'diff') return `Diff of ${path}`;
-  if (kind === 'file') return `File ${path}`;
+  if (kind === 'diff') return `${path} 的差异`;
+  if (kind === 'file') return `文件 ${path}`;
   return tab.title;
 }
 

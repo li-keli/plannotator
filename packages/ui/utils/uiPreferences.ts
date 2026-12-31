@@ -9,9 +9,9 @@ export type PlanWidth = 'compact' | 'default' | 'wide';
  * on a filling option it is only the width it used to stop at.
  */
 export const PLAN_WIDTH_OPTIONS: { id: PlanWidth; label: string; px: number; hint: string; fills?: true }[] = [
-  { id: 'compact', label: 'Compact', px: 832, hint: 'Best for reading. Ideal line length for laptops and focused review.' },
-  { id: 'default', label: 'Default', px: 1040, hint: 'Balanced. More room for code blocks without sacrificing readability.' },
-  { id: 'wide', label: 'Wide', px: 1280, fills: true, hint: 'For large monitors. Best with diagrams and wide code.' },
+  { id: 'compact', label: "紧凑", px: 832, hint: "最适合阅读。行宽适中，适合在笔记本电脑上使用和专注审阅。" },
+  { id: 'default', label: "默认", px: 1040, hint: "布局均衡。为代码块留出更多空间，同时兼顾可读性。" },
+  { id: 'wide', label: "宽松", px: 1280, fills: true, hint: "适合大屏幕，尤其适合查看图表和较宽的代码。" },
 ];
 
 /** The document's max width for a choice; null means no cap (fill the space). */

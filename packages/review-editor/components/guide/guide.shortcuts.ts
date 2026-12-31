@@ -8,20 +8,20 @@ import { isTypingOrigin } from '../../utils/changeNavigation';
  */
 export const reviewGuideShortcuts = defineShortcutScope({
   id: 'review-guide',
-  title: 'Guided Review',
+  title: "引导式审阅",
   shortcuts: {
     nextChapter: {
-      description: 'Next chapter',
+      description: "下一章",
       bindings: ['J'],
-      section: 'Guided Review',
-      hint: 'While a guided review is open.',
+      section: "引导式审阅",
+      hint: "打开引导式审阅时可用。",
       displayOrder: 10,
     },
     prevChapter: {
-      description: 'Previous chapter',
+      description: "上一章",
       bindings: ['K'],
-      section: 'Guided Review',
-      hint: 'While a guided review is open.',
+      section: "引导式审阅",
+      hint: "打开引导式审阅时可用。",
       displayOrder: 20,
     },
   },

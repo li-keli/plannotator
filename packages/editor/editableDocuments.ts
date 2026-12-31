@@ -255,7 +255,7 @@ export function reconcileEditableDocumentDiskSnapshot(
   record.missingOnDisk = undefined;
   record.diskConflict = { text: normalized, sourceSave: input.sourceSave };
   record.saveStatus = 'conflict';
-  record.error = 'The file changed on disk while you were editing.';
+  record.error = "编辑期间，磁盘上的文件已发生变更。";
   return { type: 'conflict', record };
 }
 
@@ -270,7 +270,7 @@ export function markEditableDocumentFileMissing(
   record.diskConflict = undefined;
   record.missingOnDisk = true;
   record.saveStatus = 'missing';
-  record.error = 'The file no longer exists on disk.';
+  record.error = "磁盘上的文件已不存在。";
   return { type: 'file-missing', record, clearedSavedChange, alreadyMissing };
 }
 

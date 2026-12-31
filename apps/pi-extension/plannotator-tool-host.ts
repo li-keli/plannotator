@@ -117,7 +117,7 @@ export function createPiReviewRegistry(
 		if (review.kind === "plan") return { id, subject, closed: false, reason: "plan" };
 		const close = review.hostControl?.close;
 		if (!close) {
-			return { id, subject, closed: false, reason: "failed", detail: "this review cannot be closed from here; close it from the tab" };
+			return { id, subject, closed: false, reason: "failed", detail: "无法在此处关闭该审阅，请在对应的标签页中关闭" };
 		}
 		try {
 			const outcome = close();
@@ -127,7 +127,7 @@ export function createPiReviewRegistry(
 			}
 			return outcome.reason === "decided"
 				? { id, subject, closed: false, reason: "decided" }
-				: { id, subject, closed: false, reason: "failed", detail: "it ends only with the reviewer's decision" };
+				: { id, subject, closed: false, reason: "failed", detail: "只有审阅者作出决定后才会结束" };
 		} catch (err) {
 			return { id, subject, closed: false, reason: "failed", detail: err instanceof Error ? err.message : String(err) };
 		}
@@ -212,7 +212,7 @@ export function getProcessPiReviewRegistry(): PiReviewRegistry {
  * PLANNOTATOR_PORT): the new server would silently stop the open one.
  */
 export function fixedPortBusyText(open: PiOpenReview, ownedByCaller: boolean): string {
-	const lead = "Plannotator did not open: this Pi runs Plannotator on one fixed port (remote mode or PLANNOTATOR_PORT), so only one review can be open at a time.";
+	const lead = "Plannotator 未能打开：当前 Pi 使用固定端口运行 Plannotator（远程模式或设置了 PLANNOTATOR_PORT），因此一次只能打开一个审阅。";
 	if (!ownedByCaller) {
 		return `${lead} A review that another Pi session opened is still open at ${open.url}\nYou cannot close it from here: ask the user to finish or close that review in its browser tab, then try again.`;
 	}
@@ -247,22 +247,22 @@ export function reviewSubject(prUrl: string | undefined, directory: string | und
 		if (match) return /merge_requests/i.test(prUrl) ? `MR !${match[1]}` : `PR #${match[1]}`;
 		return prUrl;
 	}
-	return directory ? `changes in ${baseName(directory)}` : "local changes";
+	return directory ? `${baseName(directory)} 中的变更` : "本地变更";
 }
 
 /** How a plan review is named, as the Claude Code mod names it: `Plan v3` once the version is known. */
 export function planSubject(version: number | undefined): string {
-	return version && version > 0 ? `Plan v${version}` : "Plan";
+	return version && version > 0 ? `计划 v${version}` : "Plan";
 }
 
 /** How agent-facing texts name the last-message surface (several messages when the picker is offered). */
 export function lastMessageSubject(messageCount: number): string {
-	return messageCount > 1 ? "your recent messages" : "your last message";
+	return messageCount > 1 ? "你最近的几条消息" : "你的上一条消息";
 }
 
 /** How user-facing notices name the same surface. */
 export function lastMessageUserSubject(messageCount: number): string {
-	return messageCount > 1 ? "the agent's recent messages" : "the agent's last message";
+	return messageCount > 1 ? "智能体最近的几条消息" : "智能体的上一条消息";
 }
 
 function plural(count: number, one: string, many: string): string {
@@ -278,7 +278,7 @@ export function commentCountSuffix(annotations: unknown): string {
 /** The notification after the agent closed a review: nothing is delivered for it. */
 export function agentClosedNotice(review: Pick<PiOpenReview, "id" | "subject" | "userSubject">, unsent: number | undefined): string {
 	const saved = typeof unsent === "number" && unsent > 0
-		? ` ${plural(unsent, "unsent comment", "unsent comments")} kept in the draft.`
+		? ` ${plural(unsent, "unsent comment", "unsent comments")} 已保留在草稿中。`
 		: "";
-	return `Plannotator: the agent closed ${review.userSubject ?? review.subject} (${review.id}).${saved} Nothing was sent to the agent.`;
+	return `Plannotator：智能体已关闭${review.userSubject ?? review.subject}（${review.id}）。${saved}未向智能体发送任何内容。`;
 }

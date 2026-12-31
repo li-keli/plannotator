@@ -12,7 +12,7 @@ export const SIZES_DIFFER_CLASS = 'rounded border border-border px-1 leading-4';
 /** One line of the row (`leading-5`). */
 export const IMAGE_META_LINE_HEIGHT = 20;
 /** The widest "% of pixels differ" text: its room is kept while the real one is computed. */
-export const WIDEST_DIFFERENCES_TEXT = '· 100.0% of pixels differ';
+export const WIDEST_DIFFERENCES_TEXT = "· 100.0% 的像素不同";
 
 export interface ImageMetaRow {
   mode: 'swipe' | 'onion';
@@ -55,7 +55,7 @@ export function imageMetaRowHeight(row: ImageMetaRow, width: number): number {
   const hit = cache.get(key);
   if (hit != null) return hit;
   measurer.style.width = `${width}px`;
-  const items: HTMLElement[] = [span(`Before ${row.before}`)];
+  const items: HTMLElement[] = [span(`变更前 ${row.before}`)];
   if (row.mode === 'onion') {
     const slider = document.createElement('input');
     slider.type = 'range';
@@ -64,8 +64,8 @@ export function imageMetaRowHeight(row: ImageMetaRow, width: number): number {
   } else {
     items.push(span('→', ''));
   }
-  items.push(span(`After ${row.after}`), span(row.delta));
-  if (row.sizesDiffer) items.push(span('sizes differ', SIZES_DIFFER_CLASS));
+  items.push(span(`变更后 ${row.after}`), span(row.delta));
+  if (row.sizesDiffer) items.push(span("尺寸不同", SIZES_DIFFER_CLASS));
   if (row.differences) items.push(span(WIDEST_DIFFERENCES_TEXT));
   measurer.replaceChildren(...items);
   const measured = measurer.offsetHeight;
@@ -132,7 +132,7 @@ export function imageErrorRowHeight(): number {
   probe.setAttribute('aria-hidden', 'true');
   probe.className = IMAGE_ERROR_ROW_CLASS;
   probe.style.cssText = 'position:absolute;left:-10000px;top:0;width:400px;visibility:hidden;pointer-events:none;margin:0';
-  probe.textContent = 'After: could not be loaded';
+  probe.textContent = "变更后：无法加载";
   document.body.appendChild(probe);
   const height = probe.getBoundingClientRect().height;
   probe.remove();

@@ -40,7 +40,7 @@ export function excalidrawDrawingsOn(): boolean {
 
 /** The host's draw function; a failed load is dropped so the next call tries again. */
 export function loadExcalidrawDrawing(): Promise<ExcalidrawDraw> {
-  if (loader === null) return Promise.reject(new Error('No Excalidraw drawing is registered.'));
+  if (loader === null) return Promise.reject(new Error("未注册任何 Excalidraw 绘图。"));
   if (pending === null) {
     const attempt = loader().catch((error: unknown) => {
       if (pending === attempt) pending = null;

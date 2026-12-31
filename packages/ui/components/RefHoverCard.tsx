@@ -88,9 +88,9 @@ function timeAgo(iso: string, now = Date.now()): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const s = Math.max(0, Math.round((now - t) / 1000));
-  if (s < 60) return 'just now';
+  if (s < 60) return "刚刚";
   const m = Math.round(s / 60);
-  if (m < 60) return `${m} min ago`;
+  if (m < 60) return `${m} 分钟前`;
   const h = Math.round(m / 60);
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
@@ -103,17 +103,17 @@ const forgeName = (p: ForgeRef['platform']) => FORGE_SPECS[p].name;
 
 /** "Issue", "Pull request", "Merge request". */
 export function refKindName(ref: Pick<ForgeRef, 'platform' | 'kind'>): string {
-  return ref.kind === 'issue' ? 'Issue' : FORGE_SPECS[ref.platform].pullName;
+  return ref.kind === 'issue' ? "议题" : FORGE_SPECS[ref.platform].pullName;
 }
 
 /** Bitbucket has no CLI: Plannotator reads it with an API token, so its failures keep their own lines (`unavailable` also: no answer at all). */
 const BITBUCKET_FAILURE_TEXT: Record<ForgeRefCardError, string> = {
-  unsupported: 'Details show for Bitbucket Cloud pull requests in the Inbox.',
-  cli_missing: "Details couldn't load right now.",
-  signed_out: "Plannotator couldn't sign in to Bitbucket. Check its API token setup to see details here.",
-  not_found: "Your Bitbucket API token can't see this one, or it doesn't exist.",
-  rate_limited: 'Bitbucket asked for a short break. Details come back in a minute.',
-  unavailable: "Details couldn't load right now.",
+  unsupported: "仅显示收件箱中 Bitbucket Cloud 拉取请求的详情。",
+  cli_missing: "暂时无法加载详情。",
+  signed_out: "Plannotator 无法登录 Bitbucket。请检查 Bitbucket 的 API 令牌设置，以便在此查看详情。",
+  not_found: "你的 Bitbucket API 令牌无权访问此项，或此项不存在。",
+  rate_limited: "Bitbucket 暂时限制了请求。一分钟后即可再次查看详情。",
+  unavailable: "暂时无法加载详情。",
 };
 
 type Tone = 'open' | 'merged' | 'closed' | 'neutral';
@@ -121,17 +121,17 @@ type Tone = 'open' | 'merged' | 'closed' | 'neutral';
 function stateOf(data: ForgeRefCardData): { label: string; tone: Tone } {
   switch (data.state) {
     case 'open':
-      return { label: 'Open', tone: 'open' };
+      return { label: "打开", tone: 'open' };
     case 'draft':
-      return { label: 'Draft', tone: 'neutral' };
+      return { label: "草稿", tone: 'neutral' };
     case 'merged':
-      return { label: 'Merged', tone: 'merged' };
+      return { label: "已合并", tone: 'merged' };
     case 'completed':
-      return { label: 'Closed', tone: 'merged' };
+      return { label: "已关闭", tone: 'merged' };
     case 'not_planned':
-      return { label: 'Not planned', tone: 'neutral' };
+      return { label: "暂无计划", tone: 'neutral' };
     default:
-      return { label: 'Closed', tone: data.kind === 'pull' ? 'closed' : 'neutral' };
+      return { label: "已关闭", tone: data.kind === 'pull' ? 'closed' : 'neutral' };
   }
 }
 
@@ -192,13 +192,13 @@ function Avatar({ person, size = 18 }: { person: ForgeRefPerson; size?: number }
 export function checksText(checks: ForgeRefChecks, platform: ForgeRef['platform']): string {
   if (platform === 'gitlab') {
     const jobs = (n: number) => `${n} job${n === 1 ? '' : 's'}`;
-    if (checks.state === 'failure') return `Pipeline failed${checks.total ? ` · ${checks.failed} of ${jobs(checks.total)}` : ''}`;
-    if (checks.state === 'pending') return `Pipeline running${checks.total ? ` · ${checks.pending} of ${jobs(checks.total)} left` : ''}`;
-    return `Pipeline passed${checks.total ? ` · ${jobs(checks.total)}` : ''}`;
+    if (checks.state === 'failure') return `流水线失败${checks.total ? ` · ${checks.failed} of ${jobs(checks.total)}` : ''}`;
+    if (checks.state === 'pending') return `流水线运行中${checks.total ? ` · ${checks.pending} of ${jobs(checks.total)} left` : ''}`;
+    return `流水线已通过${checks.total ? ` · ${jobs(checks.total)}` : ''}`;
   }
   if (checks.failed > 0) return `${checks.failed} failing${checks.pending ? `, ${checks.pending} running` : ''} · ${checks.passed} passed`;
   if (checks.pending > 0 || checks.state === 'pending') return `${checks.pending} running · ${checks.passed} passed`;
-  return `All ${checks.total} check${checks.total === 1 ? '' : 's'} passed`;
+  return `全部 ${checks.total} 项检查均已通过`;
 }
 
 function ChecksLine({ checks, platform }: { checks: ForgeRefChecks; platform: ForgeRef['platform'] }) {
@@ -214,9 +214,9 @@ function ChecksLine({ checks, platform }: { checks: ForgeRefChecks; platform: Fo
 }
 
 const REVIEW_TEXT = {
-  approved: { text: 'Approved', cls: 'text-success' },
-  changes_requested: { text: 'Changes requested', cls: 'text-destructive' },
-  review_required: { text: 'Review required', cls: 'text-warning' },
+  approved: { text: "已批准", cls: 'text-success' },
+  changes_requested: { text: "已要求修改", cls: 'text-destructive' },
+  review_required: { text: "需要审阅", cls: 'text-warning' },
 } as const;
 
 /** Body markdown with images and links made harmless (the renderer still sanitizes HTML). An empty title: the alt text says it, and no native tooltip shows. */
@@ -372,13 +372,13 @@ function SafeMarkdown({ markdown }: { markdown: string }) {
         <RenderedMarkdown markdown={markdown} softLineBreaks resolveImage={NO_IMAGES} resolveLocalLink={NO_LOCAL_LINKS} />
       </div>
       {confirm ? (
-        <div className="mt-1.5 flex items-center gap-2 rounded-md border border-border bg-muted/50 px-2 py-1.5 text-[11.5px]" role="group" aria-label="Open this link?" data-ref-card-confirm="">
+        <div className="mt-1.5 flex items-center gap-2 rounded-md border border-border bg-muted/50 px-2 py-1.5 text-[11.5px]" role="group" aria-label={"打开此链接？"} data-ref-card-confirm="">
           <ConfirmUrl url={confirm} />
           <a href={confirm} target="_blank" rel="noopener noreferrer nofollow" className="font-medium text-primary hover:underline" onClick={() => setConfirm(null)}>
-            Open
+            打开
           </a>
           <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setConfirm(null)}>
-            Cancel
+            取消
           </button>
         </div>
       ) : null}
@@ -427,7 +427,7 @@ function commentForms(comments: number, pinned: boolean): { key: string; node: R
             node: (
               <span className="inline-flex items-center gap-1">
                 <span aria-hidden="true">💬</span> {words}
-                <span className="ml-1.5 text-muted-foreground/80">· pinned</span>
+                <span className="ml-1.5 text-muted-foreground/80">· 已置顶</span>
               </span>
             ),
           },
@@ -579,10 +579,10 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
           {closeIcon ? (
             <>
               <span aria-hidden="true" className="text-[15px] leading-none">×</span>
-              <span className="sr-only">Close</span>
+              <span className="sr-only">关闭</span>
             </>
           ) : (
-            'Close'
+            "关闭"
           )}
         </button>
       ) : null}
@@ -604,7 +604,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
         className={`${btn} inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-md bg-primary/10 font-medium text-primary hover:bg-primary/15`}
         data-ref-card-open=""
       >
-        Open on {forge} <span aria-hidden="true">↗</span>
+        打开平台： {forge} <span aria-hidden="true">↗</span>
       </a>
     </>
   );
@@ -690,7 +690,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
           <div className="flex items-center gap-1.5 pr-7 text-[11.5px] text-muted-foreground">
             <span className="truncate">{d.repo || repoName}</span>
             <span aria-hidden="true">·</span>
-            <span className="flex-none">opened {timeAgo(d.createdAt)}</span>
+            <span className="flex-none">创建于 {timeAgo(d.createdAt)}</span>
           </div>
           <div className="mt-1.5 flex items-start gap-2">
             <StateIcon kind={d.kind} tone={state.tone} className="mt-[3px]" />
@@ -710,10 +710,10 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
             ) : null}
             {d.closedAt && d.state !== 'open' && d.state !== 'draft' ? (
               <span>
-                {d.state === 'merged' ? 'merged' : 'closed'} {timeAgo(d.closedAt)}
+                {d.state === 'merged' ? "已合并" : "已关闭"} {timeAgo(d.closedAt)}
               </span>
             ) : (
-              <span>updated {timeAgo(d.updatedAt)}</span>
+              <span>更新于 {timeAgo(d.updatedAt)}</span>
             )}
           </div>
           {p ? (
@@ -728,11 +728,11 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
                   <span className="text-success">+{fmt(p.additions)}</span> <span className="text-destructive">−{fmt(p.deletions)}</span>
                   <span className="text-muted-foreground">
                     {' '}
-                    · {fmt(p.files)} file{p.files === 1 ? '' : 's'}
+                    · {fmt(p.files)} 文件{p.files === 1 ? '' : 's'}
                     {recap && d.comments > 0 ? (
                       <span data-ref-card-comments="">
                         {' '}
-                        · {fmt(d.comments)} comment{d.comments === 1 ? '' : 's'}
+                        · {fmt(d.comments)} 评论{d.comments === 1 ? '' : 's'}
                       </span>
                     ) : null}
                   </span>
@@ -755,7 +755,7 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
                 </span>
               ))}
               {d.assignees.length > 0 ? (
-                <span className="ml-auto inline-flex items-center gap-1" role="img" aria-label={`Assigned to ${d.assignees.map((a) => a.login).join(', ')}`}>
+                <span className="ml-auto inline-flex items-center gap-1" role="img" aria-label={`已分配给 ${d.assignees.map((a) => a.login).join(', ')}`}>
                   {d.assignees.map((a) => (
                     <Avatar key={a.login} person={a} size={16} />
                   ))}
@@ -771,11 +771,11 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
           data-ref-card-body=""
           {...(together ? {} : { ...scroller, 'aria-label': `${refKindName(ref)} description` })}
         >
-          {d.body.trim() ? <SafeMarkdown markdown={d.body} /> : <p className="text-[12px] italic text-muted-foreground">No description.</p>}
-          {d.bodyCut ? <p className="mt-1 text-[11px] text-muted-foreground">The rest is on {forge}.</p> : null}
+          {d.body.trim() ? <SafeMarkdown markdown={d.body} /> : <p className="text-[12px] italic text-muted-foreground">暂无描述。</p>}
+          {d.bodyCut ? <p className="mt-1 text-[11px] text-muted-foreground">其余内容请前往 {forge}.</p> : null}
           {d.linked.length > 0 ? (
             <div className="mt-2.5 space-y-1">
-              <div data-ref-card-linked-label="" className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">{d.kind === 'pull' ? 'Closes' : 'Closed by'}</div>
+              <div data-ref-card-linked-label="" className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">{d.kind === 'pull' ? "将关闭" : "关闭者："}</div>
               {d.linked.map((l) => (
                 <div key={l.number} className="flex items-center gap-1.5 text-[12px]">
                   <StateIcon kind={d.kind === 'pull' ? 'issue' : 'pull'} tone={l.state === 'open' ? 'open' : l.state === 'merged' || d.kind === 'pull' ? 'merged' : 'closed'} />
@@ -789,9 +789,9 @@ export function RefCardView({ target, href, result, pinned, onClose, sheet, tigh
             <div className="mt-2.5 rounded-md border border-border bg-muted/30 px-2.5 py-2" data-ref-card-comment="">
               <div className="mb-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 {d.lastComment.author ? <Avatar person={d.lastComment.author} size={14} /> : null}
-                <span className="font-medium text-foreground">{d.lastComment.author?.login ?? 'someone'}</span>
-                <span>commented {timeAgo(d.lastComment.at)}</span>
-                <span className="ml-auto">latest</span>
+                <span className="font-medium text-foreground">{d.lastComment.author?.login ?? "某人"}</span>
+                <span>评论于 {timeAgo(d.lastComment.at)}</span>
+                <span className="ml-auto">最新</span>
               </div>
               <SafeMarkdown markdown={d.lastComment.body} />
             </div>

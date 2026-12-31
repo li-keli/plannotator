@@ -51,14 +51,14 @@ export function usePRContext(prMetadata: PRMetadata | null) {
       }
       const data: unknown = await res.json();
       const context = parsePRContext(data);
-      if (!context) throw new Error('Invalid PR context response');
+      if (!context) throw new Error("PR 上下文响应无效");
       if (requestUrl !== lastUrl.current) return;
       contextRef.current = context;
       setPRContext(context);
       setError(null);
     } catch (err) {
       if (requestUrl !== lastUrl.current) return;
-      const message = err instanceof Error ? err.message : 'Failed to load PR context';
+      const message = err instanceof Error ? err.message : "加载 PR 上下文失败";
       setError(message);
     } finally {
       if (requestUrl === lastUrl.current) setIsLoading(false);

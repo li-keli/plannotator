@@ -151,8 +151,8 @@ const AnnotationEditComposer: React.FC<{
         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => { onChange(e.target.value); mention.onSelect(); }}
         onSelect={mention.onSelect}
         onKeyDown={handleKeyDown}
-        placeholder="Add your comment..."
-        aria-label="Annotation comment"
+        placeholder={"添加评论…"}
+        aria-label={"批注评论"}
         aria-autocomplete={mentionSource ? 'list' : undefined}
         aria-haspopup={mentionSource ? 'listbox' : undefined}
         aria-controls={menuOpen ? listboxId : undefined}
@@ -162,8 +162,8 @@ const AnnotationEditComposer: React.FC<{
         style={{ fieldSizing: 'content', minHeight: 44 } as React.CSSProperties}
       />
       <div className="mt-1.5 flex justify-end gap-1.5">
-        <Button variant="ghost" size="xxs" onClick={onCancel}>Cancel</Button>
-        <Button size="xxs" disabled={!hasUnsavedCommentContent(value, images)} onClick={() => onSave(mention.mentionIds)}>Save</Button>
+        <Button variant="ghost" size="xxs" onClick={onCancel}>取消</Button>
+        <Button size="xxs" disabled={!hasUnsavedCommentContent(value, images)} onClick={() => onSave(mention.mentionIds)}>保存</Button>
       </div>
       <MentionAutocompleteMenu id={listboxId} menu={mention.menu} onSelect={mention.select} />
     </div>
@@ -311,7 +311,7 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
   };
 
   const typeColor = ANNOTATION_TYPE_COLOR[annotation.type] ?? 'text-muted-foreground';
-  const typeLabel = annotationTypeLabel(annotation.type) ?? 'Note';
+  const typeLabel = annotationTypeLabel(annotation.type) ?? "备注";
   const isGlobal = annotation.type === AnnotationType.GLOBAL_COMMENT;
 
   // The edit box, mounted only while editing (see AnnotationEditComposer).
@@ -352,12 +352,12 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
         {region && regionNumber !== undefined && <RegionNumber n={regionNumber} />}
         {region && (
           <span data-annotation-region="true" className="text-[9px] px-1.5 py-0.5 rounded font-medium bg-muted text-muted-foreground">
-            {isImagePin(region.box) ? 'Pin' : 'Region'}
+            {isImagePin(region.box) ? "固定" : "区域"}
           </span>
         )}
         {annotation.diffContext && (
           <span className="text-[9px] px-1.5 py-0.5 rounded font-medium bg-muted text-muted-foreground">
-            diff
+            差异
           </span>
         )}
         {annotation.pageUrl && (
@@ -368,9 +368,9 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
           </HostTitle>
         )}
         {unanchored && (
-          <HostTitle title="This comment no longer matches a location in the document">
+          <HostTitle title={"此评论已无法对应到文档中的位置"}>
             <span data-annotation-unanchored="true" className="text-[9px] px-1.5 py-0.5 rounded font-medium bg-muted text-muted-foreground">
-              Unanchored
+              未锚定
             </span>
           </HostTitle>
         )}
@@ -391,7 +391,7 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
         {!readOnly && (onEdit || onDelete) && (
           <div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
             {onEdit && annotation.type !== AnnotationType.DELETION && !isEditing && (
-              <HostTitle title="Edit annotation" name>
+              <HostTitle title={"编辑批注"} name>
                 <button
                   type="button"
                   onClick={handleStartEdit}
@@ -402,7 +402,7 @@ const AnnotationCardView = forwardRef<HTMLDivElement, AnnotationCardProps>(funct
               </HostTitle>
             )}
             {onDelete && (
-              <HostTitle title="Delete annotation" name>
+              <HostTitle title={"删除批注"} name>
                 <button
                   type="button"
                   onClick={(e: React.MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); onDelete(); }}

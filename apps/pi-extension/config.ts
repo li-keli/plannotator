@@ -111,7 +111,7 @@ function readJsonFile(path: string): { data?: unknown; error?: string } {
   try {
     return { data: JSON.parse(readFileSync(path, "utf-8")) };
   } catch (error) {
-    return { error: `Failed to parse ${path}: ${error instanceof Error ? error.message : String(error)}` };
+    return { error: `无法解析 ${path}：${error instanceof Error ? error.message : String(error)}` };
   }
 }
 
@@ -147,7 +147,7 @@ function normalizeThinking(value: unknown, key: string, ctx: ProfileContext): Co
   // An unrecognized level falls through to the inherited one, which looks
   // exactly like the configured level having been applied (#1304). Say so.
   ctx.warnings.push(
-    `Ignoring unknown ${key} ${JSON.stringify(value)} at ${ctx.scope} in ${ctx.path}: expected one of ${THINKING_LEVELS.map((level) => `"${level}"`).join(", ")}. Keeping the inherited thinking level.`,
+    `已忽略 ${ctx.path} 中 ${ctx.scope} 处的未知 ${key} ${JSON.stringify(value)}：应为 ${THINKING_LEVELS.map((level) => `"${level}"`).join(", ")} 之一。保留继承的思考级别。`,
   );
   return undefined;
 }
@@ -244,7 +244,7 @@ function loadConfigSource(path: string): { config: PlannotatorConfig; warnings: 
     // Unrecognized values fall through to the inherited value (ultimately
     // "automatic"), so say so instead of silently ignoring the key.
     warnings.push(
-      `Ignoring unknown executionMode ${JSON.stringify(raw.executionMode)} in ${path}: expected "automatic" or "external". Falling back to automatic.`,
+      `已忽略 ${path} 中未知的 executionMode 值 ${JSON.stringify(raw.executionMode)}：应为 "automatic" 或 "external"。将回退到 automatic。`,
     );
   }
   if ("defaults" in raw) config.defaults = normalizeProfile(raw.defaults, { path, scope: "defaults", warnings });
@@ -270,7 +270,7 @@ function loadConfigSource(path: string): { config: PlannotatorConfig; warnings: 
   }
   if (obsoleteScopes.length > 0) {
     warnings.push(
-      `Ignoring obsolete "systemPrompt" under ${obsoleteScopes.join(", ")} in ${path}: Plannotator no longer modifies the system prompt. Rename the key to "instructions" to deliver the text as a phase-entry message instead.`,
+      `已忽略 ${path} 中 ${obsoleteScopes.join(", ")} 下已废弃的 "systemPrompt"：Plannotator 不再修改系统提示词。将此键重命名为 "instructions"，即可改为在进入阶段时以消息形式发送该文本。`,
     );
   }
 
@@ -289,7 +289,7 @@ export function loadPlannotatorConfig(
   // and project configs stay optional and silent).
   if (!existsSync(INTERNAL_CONFIG_PATH)) {
     warnings.push(
-      `Built-in config missing at ${INTERNAL_CONFIG_PATH}: phase instructions and planning tools will not apply. Reinstall the extension.`,
+      `${INTERNAL_CONFIG_PATH} 处缺少内置配置：阶段指令和计划工具将不会生效。请重新安装扩展。`,
     );
   }
 

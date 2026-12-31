@@ -73,7 +73,7 @@ export function annotateBundleRelativePath(path: string, root: string): string {
 
 /** "file 2 of 3": where the open file sits in its bundle (1-based). */
 export function annotateBundlePositionText(index: number, total: number): string {
-	return `file ${index} of ${total}`;
+	return `第 ${index} 个文件，共 ${total} 个`;
 }
 
 /**

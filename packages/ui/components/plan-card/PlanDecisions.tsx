@@ -12,7 +12,7 @@ import { Icon } from '../inbox-thread/icons';
 import { planDecisionsWords, type PlanSwitches } from './planDecisionsModel';
 
 /** The note on a card whose agent wrote more decisions than a plan holds (the rest follow as written). */
-export const PLAN_DECISIONS_OVER_WORDS = `Only the first ${INBOX_PLAN_DECISIONS_MAX} are key decisions; the rest follow as written.`;
+export const PLAN_DECISIONS_OVER_WORDS = `仅前 ${INBOX_PLAN_DECISIONS_MAX} 项列为关键决策，其余内容按原文显示。`;
 
 /** The goal: one muted line under the summary, on its left edge; "Goal:" its lead word, no badge. */
 export function PlanGoal({ plan }: { plan: ParsedInboxPlan }) {
@@ -23,12 +23,12 @@ export function PlanGoal({ plan }: { plan: ParsedInboxPlan }) {
     <>
       {plan.goal && (
         <p className="ib-pd-goal" dir="auto" data-plan-goal="">
-          <span className="ib-pd-k">Goal:</span> {plan.goal}
+          <span className="ib-pd-k">目标：</span> {plan.goal}
         </p>
       )}
       {notDoing && (
         <p className="ib-pd-goal" dir="auto" data-plan-not-doing="">
-          <span className="ib-pd-k">Not doing:</span> {notDoing}
+          <span className="ib-pd-k">不做：</span> {notDoing}
         </p>
       )}
     </>
@@ -82,7 +82,7 @@ export function DecisionRows({ plan, switches, onSwitch, counts, open, onToggle,
         <li className="ib-pc-step ib-pd-not" data-plan-not-doing="">
           <span className="ib-pc-n" aria-hidden="true" />
           <div className="ib-pc-body ib-pd-not-w" dir="auto">
-            <span className="ib-pd-k">Not doing:</span> {plan.not_doing}
+            <span className="ib-pd-k">不做：</span> {plan.not_doing}
           </div>
         </li>
       )}
@@ -106,7 +106,7 @@ function DecisionRow({ decision, to, onSwitch, comments, isOpen, onToggle }: { d
   const turnedDown = decision.options.filter((o) => o !== used && o !== pick);
   const choice = (option: typeof pick, agents: boolean) => (
     <p key={decision.options.indexOf(option)} className="ib-pd-alt" data-plan-decision-option={option.label}>
-      <span className="ib-pd-k">{agents ? "Agent's pick:" : 'Turned down:'}</span> {option.label}
+      <span className="ib-pd-k">{agents ? "智能体的选择：" : "未采纳："}</span> {option.label}
       {option.note ? ` (${option.note})` : ''}
       {onSwitch && (
         <>
@@ -114,11 +114,11 @@ function DecisionRow({ decision, to, onSwitch, comments, isOpen, onToggle }: { d
           <button
             type="button"
             className="ib-pd-use annotation-exclude"
-            aria-label={agents ? `Switch back: ${option.label}` : `Use this instead: ${option.label}`}
+            aria-label={agents ? `切换回：${option.label}` : `改用：${option.label}`}
             onClick={() => onSwitch(decision.key, agents ? null : option.label)}
             data-plan-decision-use={agents ? 'back' : option.label}
           >
-            {agents ? 'Switch back' : 'Use this instead'}
+            {agents ? "切换回原选项" : "改用此项"}
           </button>
         </>
       )}
@@ -135,7 +135,7 @@ function DecisionRow({ decision, to, onSwitch, comments, isOpen, onToggle }: { d
             <>
               {' '}
               <span className="ib-pd-changed annotation-exclude" data-plan-decision-changed-mark="">
-                · changed
+                · 已更改
               </span>
             </>
           )}
@@ -146,12 +146,12 @@ function DecisionRow({ decision, to, onSwitch, comments, isOpen, onToggle }: { d
             {changed && choice(pick, true)}
             {decision.why && (
               <p>
-                <span className="ib-pd-k">Why:</span> {decision.why}
+                <span className="ib-pd-k">原因：</span> {decision.why}
               </p>
             )}
             {decision.cost && (
               <p>
-                <span className="ib-pd-k">Cost:</span> {decision.cost}
+                <span className="ib-pd-k">成本：</span> {decision.cost}
               </p>
             )}
             {turnedDown.map((option) => choice(option, false))}

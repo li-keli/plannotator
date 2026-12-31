@@ -48,9 +48,9 @@ export function RailTerminal({
       <span
         aria-label={
           count === "loading"
-            ? "Count is loading"
+            ? "正在加载数量"
             : count === "unavailable"
-              ? "Count is unavailable"
+              ? "无法获取数量"
               : undefined
         }
         className={cn(

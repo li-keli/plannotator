@@ -18,8 +18,8 @@ export function SentComments({ comments, selectedId, onPick, thumbSrc }: { comme
     picked.current?.scrollIntoView({ block: 'nearest' });
   }, [selectedId]);
   return (
-    <section className="pt-3" aria-label="Sent comments" data-sent-comments="">
-      <h3 className="px-2 pb-1 text-[12px] text-muted-foreground">Sent</h3>
+    <section className="pt-3" aria-label={"已发送的评论"} data-sent-comments="">
+      <h3 className="px-2 pb-1 text-[12px] text-muted-foreground">已发送</h3>
       {comments.map(({ annotation, when }) => {
         const region = regionOf(annotation);
         const moment = inboxVideoWhen(annotation);
@@ -43,7 +43,7 @@ export function SentComments({ comments, selectedId, onPick, thumbSrc }: { comme
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-4 break-words text-[13px] leading-snug text-foreground/80">{annotation.text || 'Drawing'}</span>
+              <span className="line-clamp-4 break-words text-[13px] leading-snug text-foreground/80">{annotation.text || "绘图"}</span>
               <span className="mt-0.5 block text-[11.5px] tabular-nums text-muted-foreground">{moment === null ? '' : `${moment} · `}{when}</span>
             </span>
           </button>

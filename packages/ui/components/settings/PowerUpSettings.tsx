@@ -600,7 +600,7 @@ export function usePowerUpSettings(route: string, { load: shouldLoad = true, onC
   const remove = async () => {
     try {
       const res = await send(route, { method: 'DELETE' });
-      if (!res.ok || !(await res.json()).ok) throw new Error('Could not remove key');
+      if (!res.ok || !(await res.json()).ok) throw new Error("无法移除密钥");
     } catch {
       setCheck({ kind: 'error', failure: 'noAnswer' });
       return;

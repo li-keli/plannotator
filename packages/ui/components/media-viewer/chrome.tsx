@@ -46,7 +46,7 @@ export function ViewerIcon({ name, size = 16 }: { name: keyof typeof LINES; size
 /** The media is still on its way: seen only when that takes a while. */
 export function Waiting() {
   return (
-    <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-100 transition-opacity delay-400 duration-200 starting:opacity-0 [:has(>[data-media-waiting]):has([data-lightbox-failed])>&]:hidden" role="status" aria-label="Loading" data-media-waiting="">
+    <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-100 transition-opacity delay-400 duration-200 starting:opacity-0 [:has(>[data-media-waiting]):has([data-lightbox-failed])>&]:hidden" role="status" aria-label={"加载中"} data-media-waiting="">
       <span className="size-8 animate-spin rounded-full border-2 border-white/85 border-r-white/25 bg-clip-padding drop-shadow-[0_0_2px_rgb(0_0_0/0.6)] motion-reduce:animate-pulse" />
     </span>
   );
@@ -73,7 +73,7 @@ export function MoreMenu({ trigger, up = false, children, actions = [], classNam
       <button
         ref={button}
         type="button"
-        aria-label="More"
+        aria-label={"更多"}
         aria-haspopup="menu"
         aria-expanded={open}
         className={trigger.className}

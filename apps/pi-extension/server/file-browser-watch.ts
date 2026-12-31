@@ -82,7 +82,7 @@ export function handleFileBrowserStreamRequest(req: IncomingMessage, res: Server
 	const rawDirPaths = url.searchParams.getAll("dirPath");
 	const rawFilePaths = url.searchParams.getAll("filePath");
 	if ((rawDirPaths.length > 0) === (rawFilePaths.length > 0)) {
-		json(res, { error: "Provide exactly one of dirPath or filePath" }, 400);
+		json(res, { error: "必须且只能提供 dirPath 或 filePath 中的一个" }, 400);
 		return true;
 	}
 
@@ -91,7 +91,7 @@ export function handleFileBrowserStreamRequest(req: IncomingMessage, res: Server
 		for (const rawDirPath of rawDirPaths) {
 			const dirPath = resolveUserPath(rawDirPath);
 			if (!isValidDirectory(dirPath)) {
-				json(res, { error: "Invalid directory path" }, 400);
+				json(res, { error: "目录路径无效" }, 400);
 				return true;
 			}
 			const key = `dir:${dirPath}`;
@@ -109,7 +109,7 @@ export function handleFileBrowserStreamRequest(req: IncomingMessage, res: Server
 		for (const rawFilePath of rawFilePaths) {
 			const filePath = resolveUserPath(rawFilePath);
 			if (!isValidFileTarget(filePath)) {
-				json(res, { error: "Invalid file path" }, 400);
+				json(res, { error: "文件路径无效" }, 400);
 				return true;
 			}
 			const key = `file:${filePath}`;

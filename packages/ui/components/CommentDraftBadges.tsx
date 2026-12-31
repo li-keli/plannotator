@@ -112,8 +112,8 @@ export function CommentDraftBadges({
           style={{ left: p.left, top: p.top }}
           data-comment-draft-badge={p.id}
           data-label="Draft"
-          aria-label={p.quote ? `Draft comment on “${p.quote}”, not sent. Open it` : 'Draft comment, not sent. Open it'}
-          title="Your comment, not sent. Open it"
+          aria-label={p.quote ? `针对“${p.quote}”的评论草稿，尚未发送。点击打开` : "评论草稿，尚未发送。点击打开"}
+          title={"你的评论尚未发送。点击打开"}
           onPointerDown={(event) => event.stopPropagation()}
           onMouseDown={(event) => event.stopPropagation()}
           onMouseUp={(event) => event.stopPropagation()}

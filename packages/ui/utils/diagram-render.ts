@@ -219,7 +219,7 @@ function sanitizeAcceptedDiagramSvg(svg: string, accept: (svg: SVGSVGElement) =>
   return root;
 }
 
-const REFUSED_RESULT: DiagramRenderError = { ok: false, message: 'The diagram is shown as its source.', line: null, runtimeUnavailable: false, refused: true };
+const REFUSED_RESULT: DiagramRenderError = { ok: false, message: "图表以源码形式显示。", line: null, runtimeUnavailable: false, refused: true };
 
 /** The sanitized root, through `accept` when the host gave one. `remoteLoads` absent: the page's policy. */
 function sanitizeFor(svg: string, options: DiagramRenderOptions | undefined, remoteLoads?: boolean): SVGSVGElement | null | typeof REFUSED {
@@ -887,7 +887,7 @@ async function renderMermaid(runtime: Mermaid, renderId: string, source: string,
 function mermaidFailure(error: unknown, chunkFailed: boolean): DiagramRenderResult {
   return {
     ok: false,
-    message: errorMessage(error, 'Failed to render diagram'),
+    message: errorMessage(error, "图表渲染失败"),
     line: chunkFailed ? null : errorLine(error),
     runtimeUnavailable: false,
     ...(chunkFailed ? { chunkFailed: true } : {}),
@@ -923,7 +923,7 @@ async function renderMermaidOnce(runtime: Mermaid, renderId: string, source: str
   const svgNode = sanitizeFor(svg, options);
   if (svgNode === REFUSED) return REFUSED_RESULT;
   if (svgNode === null) {
-    return { ok: false, message: 'The diagram could not be rendered.', line: null, runtimeUnavailable: false };
+    return { ok: false, message: "无法渲染图表。", line: null, runtimeUnavailable: false };
   }
   widenEdgeHitAreas(svgNode);
   keepMathLabelsInPlace(svgNode);
@@ -955,7 +955,7 @@ const mermaidRenderer: DiagramRenderer = {
     } catch (error) {
       return {
         ok: false,
-        message: errorMessage(error, 'Failed to render diagram'),
+        message: errorMessage(error, "图表渲染失败"),
         line: null,
         runtimeUnavailable: true,
       };
@@ -1077,7 +1077,7 @@ const graphvizRenderer: DiagramRenderer = {
     } catch (error) {
       return {
         ok: false,
-        message: errorMessage(error, 'The Graphviz engine could not be loaded.'),
+        message: errorMessage(error, "无法加载 Graphviz 引擎。"),
         line: null,
         runtimeUnavailable: true,
       };
@@ -1086,13 +1086,13 @@ const graphvizRenderer: DiagramRenderer = {
       const result = viz.render(source, { format: 'svg' });
       if (result.status === 'failure') {
         const first = result.errors.find((entry) => entry.level !== 'warning') ?? result.errors[0];
-        const message = first?.message.trim() || 'The graph could not be rendered.';
+        const message = first?.message.trim() || "无法渲染该图。";
         return { ok: false, message, line: errorLine(message), runtimeUnavailable: false };
       }
       const svgNode = sanitizeFor(result.output, options);
       if (svgNode === REFUSED) return REFUSED_RESULT;
       if (svgNode === null) {
-        return { ok: false, message: 'The graph could not be rendered.', line: null, runtimeUnavailable: false };
+        return { ok: false, message: "无法渲染该图。", line: null, runtimeUnavailable: false };
       }
       themeGraphvizSvg(svgNode);
       widenEdgeHitAreas(svgNode);
@@ -1100,7 +1100,7 @@ const graphvizRenderer: DiagramRenderer = {
     } catch (error) {
       return {
         ok: false,
-        message: errorMessage(error, 'Failed to render diagram'),
+        message: errorMessage(error, "图表渲染失败"),
         line: errorLine(error),
         runtimeUnavailable: false,
       };
@@ -1120,10 +1120,10 @@ async function renderPele(renderId: string, source: string, theme: DiagramTheme,
   try {
     runtime = await loadWithRetry(loadPeleRuntime, getMermaidRetryDelayMs());
   } catch (error) {
-    return { ok: false, message: errorMessage(error, 'The Pele engine could not be loaded.'), line: null, runtimeUnavailable: true };
+    return { ok: false, message: errorMessage(error, "无法加载 Pele 引擎。"), line: null, runtimeUnavailable: true };
   }
   if (source.length > PELE_SOURCE_LIMIT) {
-    return { ok: false, message: `Diagram source exceeds the ${PELE_SOURCE_LIMIT.toLocaleString()} character limit.`, line: null, runtimeUnavailable: false };
+    return { ok: false, message: `图表源码超出 ${PELE_SOURCE_LIMIT.toLocaleString()} 个字符的限制。`, line: null, runtimeUnavailable: false };
   }
   let supported = false;
   try {
@@ -1132,7 +1132,7 @@ async function renderPele(renderId: string, source: string, theme: DiagramTheme,
     supported = false;
   }
   if (!supported) {
-    return { ok: false, message: 'Pele does not draw this diagram type.', line: null, runtimeUnavailable: false, unsupported: true };
+    return { ok: false, message: "Pele 不支持绘制此类图表。", line: null, runtimeUnavailable: false, unsupported: true };
   }
   // Math and styled text in labels (`pele-labels.ts`): the source Pele draws, then its svg finished. Inside the
   // try: a step that throws is this fence's error (so 'pele-where-safe' falls back), never a rejected render.
@@ -1151,12 +1151,12 @@ async function renderPele(renderId: string, source: string, theme: DiagramTheme,
     const markup = result.svg.length > PELE_OUTPUT_LIMIT || prepared === null ? result.svg : finishPeleLabels(result.svg, prepared, measurer ?? peleLabelMeasurer(undefined, prepared));
     // Again after the formulas are in: their MathML is not part of what Pele measured.
     if (markup.length > PELE_OUTPUT_LIMIT) {
-      return { ok: false, message: `Rendered diagram exceeds the ${PELE_OUTPUT_LIMIT.toLocaleString()} character limit.`, line: null, runtimeUnavailable: false };
+      return { ok: false, message: `渲染后的图表超出 ${PELE_OUTPUT_LIMIT.toLocaleString()} 个字符的限制。`, line: null, runtimeUnavailable: false };
     }
     const svgNode = sanitizeFor(markup, options);
     if (svgNode === REFUSED) return REFUSED_RESULT;
     if (svgNode === null) {
-      return { ok: false, message: 'The diagram could not be rendered.', line: null, runtimeUnavailable: false };
+      return { ok: false, message: "无法渲染图表。", line: null, runtimeUnavailable: false };
     }
     svgNode.id = peleSvgId(renderId);
     scrubFetchingStyles(svgNode);
@@ -1183,7 +1183,7 @@ async function renderPele(renderId: string, source: string, theme: DiagramTheme,
     widenEdgeHitAreas(svgNode);
     return { ok: true, svgNode, findTarget: PELE_FINDER.findTarget };
   } catch (error) {
-    return { ok: false, message: restorePeleLabelMessage(errorMessage(error, 'Failed to render diagram'), labels), line: peleErrorLine(error), runtimeUnavailable: false };
+    return { ok: false, message: restorePeleLabelMessage(errorMessage(error, "图表渲染失败"), labels), line: peleErrorLine(error), runtimeUnavailable: false };
   }
 }
 
@@ -1251,16 +1251,16 @@ const excalidrawRenderer: DiagramRenderer = {
     try {
       draw = await loadExcalidrawDrawing();
     } catch (error) {
-      return { ok: false, message: errorMessage(error, 'Failed to render diagram'), line: null, runtimeUnavailable: true };
+      return { ok: false, message: errorMessage(error, "图表渲染失败"), line: null, runtimeUnavailable: true };
     }
     try {
       const markup = await draw(source, theme.mode === 'dark');
       const svgNode = markup === null ? null : sanitizeFor(markup, options, false);
       if (svgNode === REFUSED) return REFUSED_RESULT;
-      if (svgNode === null) return { ok: false, message: 'Failed to render diagram', line: null, runtimeUnavailable: false };
+      if (svgNode === null) return { ok: false, message: "图表渲染失败", line: null, runtimeUnavailable: false };
       return { ok: true, svgNode, findTarget: EXCALIDRAW_FINDER.findTarget };
     } catch (error) {
-      return { ok: false, message: errorMessage(error, 'Failed to render diagram'), line: null, runtimeUnavailable: false };
+      return { ok: false, message: errorMessage(error, "图表渲染失败"), line: null, runtimeUnavailable: false };
     }
   },
 };

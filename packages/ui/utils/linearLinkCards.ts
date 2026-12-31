@@ -16,5 +16,5 @@ export const linearLinkCardProvider: RefCardProvider = {
   },
   owns: (ref) => isLinearRef(ref),
   View: LinearRefCardView,
-  label: (ref) => `Linear issue ${ref.repo}-${ref.number}`,
+  label: (ref) => `Linear 议题 ${ref.repo}-${ref.number}`,
 };

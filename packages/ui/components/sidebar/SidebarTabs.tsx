@@ -41,7 +41,7 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = ({
       <button
         onClick={() => onToggleTab("toc")}
         className="sidebar-tab-flag group flex items-center justify-center w-7 h-9 rounded-r-md border border-l-0 border-border/50 bg-card/80 backdrop-blur-sm text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
-        title="Table of Contents"
+        title={"目录"}
       >
         <svg
           className="w-3.5 h-3.5"
@@ -63,7 +63,7 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = ({
         <button
           onClick={() => onToggleTab("versions")}
           className="sidebar-tab-flag group relative flex items-center justify-center w-7 h-9 rounded-r-md border border-l-0 border-border/50 bg-card/80 backdrop-blur-sm text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
-          title="Plan Versions"
+          title={"计划版本"}
         >
           <svg
             className="w-3.5 h-3.5"
@@ -89,7 +89,7 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = ({
         <button
           onClick={() => onToggleTab("messages")}
           className="sidebar-tab-flag group relative flex items-center justify-center w-7 h-9 rounded-r-md border border-l-0 border-border/50 bg-card/80 backdrop-blur-sm text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
-          title="Pick a different message"
+          title={"选择其他消息"}
         >
           <MessagesIcon />
           {hasMessageAnnotations && (
@@ -103,7 +103,7 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = ({
         <button
           onClick={() => onToggleTab("files")}
           className="sidebar-tab-flag group relative flex items-center justify-center w-7 h-9 rounded-r-md border border-l-0 border-border/50 bg-card/80 backdrop-blur-sm text-muted-foreground hover:text-foreground hover:bg-card transition-colors"
-          title="File Browser"
+          title={"文件浏览器"}
         >
           <svg
             className="w-3.5 h-3.5"

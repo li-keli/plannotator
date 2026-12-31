@@ -441,7 +441,7 @@ const PlanCleanDiffViewBody: React.FC<PlanCleanDiffViewProps> = ({
 
   const renderFold = (fold: PlanDiffFold, index: number) => {
     const expanded = expandedFolds.has(fold.key);
-    const noun = fold.sectionCount === 1 ? "section" : "sections";
+    const noun = "章节";
     const row = expanded ? (
       <button
         type="button"
@@ -451,7 +451,7 @@ const PlanCleanDiffViewBody: React.FC<PlanCleanDiffViewProps> = ({
         className="annotation-exclude flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       >
         <FoldChevron expanded />
-        Hide {fold.sectionCount} unchanged {noun}
+        隐藏 {fold.sectionCount} 无变更 {noun}
       </button>
     ) : (
       <button
@@ -462,13 +462,13 @@ const PlanCleanDiffViewBody: React.FC<PlanCleanDiffViewProps> = ({
         className="annotation-exclude flex w-full min-w-0 items-center gap-2 rounded-md bg-muted/40 px-3 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       >
         <FoldChevron expanded={false} />
-        <span className="flex-none">{fold.sectionCount} unchanged {noun}</span>
+        <span className="flex-none">{fold.sectionCount} 无变更 {noun}</span>
         {fold.headings.length > 0 && (
           <span className="min-w-0 truncate text-muted-foreground/70">
             · {fold.headings.join(" · ")}
           </span>
         )}
-        <span className="ml-auto flex-none pl-2">Show</span>
+        <span className="ml-auto flex-none pl-2">将</span>
       </button>
     );
     return (
@@ -572,7 +572,7 @@ function blockGutterLabels(block: PlanDiffBlock): string[] {
   const oldLabel = rangeLabel(block.oldStart, block.oldEnd);
   switch (block.type) {
     case "removed":
-      return oldLabel ? [`old ${oldLabel}`] : [];
+      return oldLabel ? [`旧版${oldLabel}`] : [];
     case "modified":
       return [newLabel, oldLabel ? `old ${oldLabel}` : null].filter((l): l is string => !!l);
     default:
@@ -1236,7 +1236,7 @@ const InlineMarkdown: React.FC<{ text: string }> = ({ text }) => {
       parts.push(
         resolvedImage?.kind === "unavailable" ? (
           <span key={key++} className={UNAVAILABLE_IMAGE_CLASS} title={resolvedImage.title} data-image-unavailable="">
-            {match[1] || "Image"}
+            {match[1] || "图片"}
           </span>
         ) : (
           <img key={key++} src={src} alt={match[1]} title={title} width={resolvedImage?.width} className="max-w-full rounded my-2" loading="lazy" />

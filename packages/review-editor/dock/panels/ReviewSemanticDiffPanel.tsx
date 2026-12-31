@@ -25,17 +25,17 @@ type LoadState =
   | { status: 'error'; error: Error };
 
 const UNREAD_REASON: Record<string, string> = {
-  generated: 'generated file, skipped',
-  'too-large': 'too large to read',
-  unreadable: 'could not be loaded',
-  'timed-out': 'took too long',
+  generated: "自动生成的文件，已跳过",
+  'too-large': "文件过大，无法读取",
+  unreadable: "无法加载",
+  'timed-out': "读取超时",
 };
 
 function unreadLine(data: SemanticDiffOkResponse): { text: string; detail: string } | null {
   const unread = data.unreadFiles ?? [];
   if (unread.length === 0) return null;
   return {
-    text: `Couldn't read ${unread.length} ${unread.length === 1 ? 'file' : 'files'}`,
+    text: `无法读取 ${unread.length} ${"文件"}`,
     detail: unread.map((file) => `${file.path}: ${UNREAD_REASON[file.reason] ?? file.reason}`).join('\n'),
   };
 }
@@ -60,11 +60,11 @@ export function formatSummary(data: SemanticDiffOkResponse): string {
   }
   if (summary.binary > 0) parts.push(`${summary.binary} binary`);
   if (summary.orphan > 0) parts.push(`${summary.orphan} orphans`);
-  return `Summary: ${parts.join(', ')} across ${summary.fileCount} files`;
+  return `摘要：${summary.fileCount} 个文件中共有 ${parts.join(', ')}`;
 }
 
 function formatLoadError(error: Error): string {
-  return error.message || 'Semantic diff failed.';
+  return error.message || "语义差异分析失败。";
 }
 
 
@@ -102,7 +102,7 @@ export function ReviewSemanticDiffPanel() {
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
-        console.error('Failed to load semantic diff:', error);
+        console.error("加载语义差异失败：", error);
         if (onSemanticDiffLoadError()) return;
         setLoadState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) });
       });
@@ -148,7 +148,7 @@ export function ReviewSemanticDiffPanel() {
     return (
       <div className="semantic-diff-panel">
         <div className="semantic-diff-terminal" aria-live="polite">
-          <div className="semantic-diff-loading">Running semantic diff...</div>
+          <div className="semantic-diff-loading">正在分析语义差异…</div>
         </div>
       </div>
     );
@@ -159,14 +159,14 @@ export function ReviewSemanticDiffPanel() {
       <div className="semantic-diff-panel">
         <div className="semantic-diff-terminal" aria-live="polite">
           <div className="semantic-diff-error" role="alert">
-            Semantic diff failed: {formatLoadError(loadState.error)}
+            语义差异分析失败： {formatLoadError(loadState.error)}
           </div>
           <button
             type="button"
             className="semantic-diff-retry"
             onClick={() => setRetryCount((count) => count + 1)}
           >
-            ↻ retry
+            ↻ 重试
           </button>
         </div>
       </div>
@@ -187,7 +187,7 @@ export function ReviewSemanticDiffPanel() {
 
   return (
     <div className="semantic-diff-panel">
-      <div className="semantic-diff-terminal" aria-label="Semantic diff">
+      <div className="semantic-diff-terminal" aria-label={"语义差异"}>
         {shownGroups.map(({ group, limit }) => (
           <section className="semantic-diff-file" key={group.filePath}>
             <header className="semantic-diff-file-header">
@@ -212,7 +212,7 @@ export function ReviewSemanticDiffPanel() {
 
         {loadState.status === 'empty' && (
           <div className="semantic-diff-empty">
-            {data.unreadFiles?.length ? 'No semantic changes found in the files that could be read.' : 'No semantic changes found.'}
+            {data.unreadFiles?.length ? "在可读取的文件中未发现语义变更。" : "未发现语义变更。"}
           </div>
         )}
         <div className="semantic-diff-summary">{formatSummary(data)}</div>

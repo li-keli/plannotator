@@ -35,7 +35,7 @@ const WRAP = '[overflow-wrap:anywhere]';
 // same on every line so the outcomes line up. A name wraps between words; only a word wider than the column breaks.
 const NAME_COLUMN = 'grid-cols-[min(var(--qs-name),40%)_minmax(0,1fr)]';
 
-const PickedNote: React.FC = () => <span className="sr-only">, picked</span>;
+const PickedNote: React.FC = () => <span className="sr-only">，已选中</span>;
 
 const Outcome: React.FC<{ cell: QuestionScenarioCell | undefined; inline: QuestionScenariosProps['inline']; stacked: boolean }> = ({ cell, inline, stacked }) => {
   if (!cell) return null;
@@ -56,7 +56,7 @@ export const QuestionScenarios: React.FC<QuestionScenariosProps> = ({ table, pic
   const { columns, rows } = table;
   const on = columns.map((c) => picked.includes(c.choice));
   const at = TABLE_AT[Math.max(3, Math.min(5, columns.length))]!;
-  const title = rows.length === 1 ? 'Scenario' : 'Scenarios';
+  const title = "场景";
   const last = rows.length - 1;
   const nameWidth = { '--qs-name': `${Math.max(1, ...columns.map((c) => [...c.header].length)) + 1}ch` } as React.CSSProperties;
   return (
@@ -69,7 +69,7 @@ export const QuestionScenarios: React.FC<QuestionScenariosProps> = ({ table, pic
         <thead>
           <tr>
             <th scope="col" className={`${columns.length >= 4 ? 'w-[24%]' : 'w-[30%]'} py-1 ps-0 pe-2 text-start align-top`}>
-              <span className="sr-only">Scenario</span>
+              <span className="sr-only">场景</span>
             </th>
             {columns.map((column, i) => (
               <th

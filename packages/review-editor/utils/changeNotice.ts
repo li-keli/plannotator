@@ -8,14 +8,14 @@ export function changeNotice(patch: string): string | null {
     const removed = body.match(/^-(.*)$/m)?.[1];
     const added = body.match(/^\+(.*)$/m)?.[1];
     if (removed !== undefined && added !== undefined) return `Symlink: ${removed} → ${added}`;
-    if (added !== undefined) return `Symlink to ${added}`;
-    if (removed !== undefined) return `Symlink to ${removed}, removed`;
-    return 'Symlink';
+    if (added !== undefined) return `指向 ${added} 的符号链接`;
+    if (removed !== undefined) return `指向 ${removed} 的符号链接，已移除`;
+    return "符号链接";
   }
   if (hunkAt !== -1 || /^(?:Binary files|GIT binary patch)/m.test(patch)) return null;
   const mode = head.match(/^old mode (\d+)\r?\nnew mode (\d+)$/m);
-  if (mode) return `Mode changed ${mode[1]} → ${mode[2]}`;
-  if (/^new file mode/m.test(head)) return 'Empty file';
-  if (/^deleted file mode/m.test(head)) return 'Empty file, deleted';
+  if (mode) return `模式已更改：${mode[1]} → ${mode[2]}`;
+  if (/^new file mode/m.test(head)) return "空文件";
+  if (/^deleted file mode/m.test(head)) return "空文件，已删除";
   return null;
 }

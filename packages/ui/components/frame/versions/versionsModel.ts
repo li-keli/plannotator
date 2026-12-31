@@ -1,4 +1,4 @@
-export const NO_NAME_RECORDED = "No name recorded";
+export const NO_NAME_RECORDED = "未记录姓名";
 
 export const FOLD_GAP_MS = 30 * 60_000;
 
@@ -63,18 +63,18 @@ function foldKey(author: VersionAuthor): string | null {
 }
 
 export function versionTitle(entry: Pick<FrameVersionEntry, "number">): string {
-  return entry.number === null ? "Earlier version" : `Version ${entry.number}`;
+  return entry.number === null ? "早期版本" : `版本 ${entry.number}`;
 }
 
 export function versionTag(entry: Pick<FrameVersionEntry, "number">): string {
-  return entry.number === null ? "Earlier" : `v${entry.number}`;
+  return entry.number === null ? "更早" : `v${entry.number}`;
 }
 
 export function foldTag(entries: readonly FrameVersionEntry[]): string {
   const newest = entries[0]?.number ?? null;
   const oldest = entries.at(-1)?.number ?? null;
   if (newest === null || oldest === null) return `${entries.length} saves`;
-  return `v${oldest} to v${newest}`;
+  return `v${oldest} 至 v${newest}`;
 }
 
 export function compareEntry(entries: readonly FrameVersionEntry[]): FrameVersionEntry | null {
@@ -85,7 +85,7 @@ export function foldTitle(entries: readonly FrameVersionEntry[]): string {
   const newest = entries[0]?.number ?? null;
   const oldest = entries.at(-1)?.number ?? null;
   if (newest === null || oldest === null) return `${entries.length} versions`;
-  return `Versions ${oldest} to ${newest}`;
+  return `版本 ${oldest} 至 ${newest}`;
 }
 
 function folds(entry: FrameVersionEntry): boolean {

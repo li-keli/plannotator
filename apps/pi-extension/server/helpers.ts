@@ -53,7 +53,7 @@ export function handleApiNotFound(
 	res: import("node:http").ServerResponse,
 	path: string,
 ): void {
-	json(res, { error: "Not found", path }, 404);
+	json(res, { error: "未找到", path }, 404);
 }
 
 /**

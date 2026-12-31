@@ -40,7 +40,7 @@ export const DiagramPending: React.FC<{ block: Block; kind: DiagramKind }> = ({ 
       className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground"
     >
       <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground/70" aria-hidden="true" />
-      Rendering diagram…
+      正在渲染图表…
     </div>
     <DiagramInlineSource block={block} kind={kind} />
   </>

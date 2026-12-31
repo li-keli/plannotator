@@ -16,6 +16,6 @@ export const profileLinkCardProvider: RefCardProvider = {
   },
   owns: (ref) => isProfileRef(ref as { kind: string }) && (ref.platform === 'github' || ref.platform === 'gitlab'),
   View: ProfileRefCardView,
-  label: (ref) => `${ref.platform === 'gitlab' ? 'GitLab' : 'GitHub'} profile @${ref.owner}`,
+  label: (ref) => `${ref.platform === 'gitlab' ? 'GitLab' : 'GitHub'} 个人资料 @${ref.owner}`,
   onlyWithData: true,
 };

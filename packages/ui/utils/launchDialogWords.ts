@@ -4,10 +4,10 @@
  * vote or upvote.
  */
 export const LAUNCH_DIALOG_WORDS = {
-  title: 'Plannotator Inbox is live on Product Hunt',
-  line: 'We launched today. Come see it and tell us what you think.',
-  open: 'See the launch',
-  notNow: 'Not now',
+  title: "Plannotator 收件箱已在 Product Hunt 上线",
+  line: "我们今天正式上线了。快来看看，告诉我们你的想法。",
+  open: "查看发布页",
+  notNow: "暂不查看",
 } as const;
 
 /**

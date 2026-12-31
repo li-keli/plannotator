@@ -116,7 +116,7 @@ export function useDiagramSourceDraft({
         setNewer(null);
       }
     } catch (error) {
-      setSaveError(error instanceof Error && error.message ? error.message : 'The diagram could not be saved.');
+      setSaveError(error instanceof Error && error.message ? error.message : "无法保存图表。");
     } finally {
       setSaving(false);
     }

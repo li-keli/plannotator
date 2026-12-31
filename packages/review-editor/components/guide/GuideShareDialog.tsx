@@ -86,7 +86,7 @@ async function readServerError(res: Response): Promise<string> {
   } catch {
     // Not JSON (or empty). The status line is the best we have.
   }
-  return `Request failed (HTTP ${res.status})`;
+  return `请求失败（HTTP ${res.status}）`;
 }
 
 function formatDate(iso: string): string {
@@ -114,7 +114,7 @@ function LinkRow({ label, value, testId, mono = true }: LinkRowProps) {
         >
           {value}
         </code>
-        <CopyButton text={value} variant="inline" label="Copy" className="shrink-0" />
+        <CopyButton text={value} variant="inline" label={"复制"} className="shrink-0" />
       </div>
     </div>
   );
@@ -178,12 +178,12 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
       }
       const share = parseCreated(await res.json().catch(() => null));
       if (!share) {
-        setError('The server returned an unexpected response.');
+        setError("服务器返回了意外响应。");
         return;
       }
       onCreated(share);
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : 'Could not reach the review server.');
+      setError(err instanceof Error && err.message ? err.message : "无法连接到审阅服务器。");
     } finally {
       setBusy(null);
     }
@@ -201,7 +201,7 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
       }
       onRemoved();
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : 'Could not reach the review server.');
+      setError(err instanceof Error && err.message ? err.message : "无法连接到审阅服务器。");
     } finally {
       setBusy(null);
     }
@@ -230,33 +230,33 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
               <Link2 size={15} />
             </span>
             <DialogTitle className="tracking-normal">
-              {created ? 'Share link created' : showExisting ? 'Share link' : 'Create share link'}
+              {created ? "分享链接已创建" : showExisting ? "分享链接" : "创建分享链接"}
             </DialogTitle>
           </div>
 
           {created ? (
             <div className="flex flex-col gap-4">
               <DialogDescription>
-                Anyone with this link can open the guide.{' '}
+                任何获得此链接的人都可以打开导读。{' '}
                 {publicPreview
-                  ? 'The guide is stored unencrypted so link previews can show its title.'
-                  : 'The key that opens it is the part after # and never leaves this link.'}
+                  ? "导读以未加密形式存储，以便链接预览显示其标题。"
+                  : "打开导读的密钥位于 # 之后，始终只保留在此链接中。"}
               </DialogDescription>
-              <LinkRow label="Link" value={created.url} testId="guide-share-url" />
-              <LinkRow label="Delete token" value={created.deleteToken} testId="guide-share-delete-token" />
+              <LinkRow label={"链接"} value={created.url} testId="guide-share-url" />
+              <LinkRow label={"删除令牌"} value={created.deleteToken} testId="guide-share-delete-token" />
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Keep the delete token somewhere safe: it is shown only this once, and it is what removes the
-                link later.{' '}
+                请妥善保管删除令牌：它只显示这一次，以后移除
+                链接时需要用到它。{' '}
                 {created.recorded ? (
                   <>
-                    Use Remove link here while this Plannotator remembers it, or{' '}
-                    <code className="font-mono text-[11px]">plannotator guide unshare {created.id} --token …</code> anywhere.
+                    趁当前 Plannotator 还记得令牌，可在此点击“移除链接”，或运行{' '}
+                    <code className="font-mono text-[11px]">plannotator guide unshare {created.id} --token …</code> （可在任意位置运行）。
                   </>
                 ) : (
                   <>
-                    This guide is not saved locally, so{' '}
-                    <code className="font-mono text-[11px]">plannotator guide unshare {created.id} --token …</code> is the
-                    only way to remove it.
+                    此导读未保存在本地，因此{' '}
+                    <code className="font-mono text-[11px]">plannotator guide unshare {created.id} --token …</code> 是移除它的
+                    唯一方式。
                   </>
                 )}
               </p>
@@ -264,22 +264,22 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
           ) : showExisting ? (
             <div className="flex flex-col gap-4">
               <DialogDescription>
-                This guide already has a share link, created {formatDate(existing.createdAt)}. Removing it deletes the
-                upload from {host}; the link stops working right away.
+                此导读已有分享链接，创建于 {formatDate(existing.createdAt)}。移除链接会删除上传到以下位置的
+                内容： {host}，链接将立即失效。
               </DialogDescription>
-              <LinkRow label="Link" value={existing.url} testId="guide-share-url" />
+              <LinkRow label={"链接"} value={existing.url} testId="guide-share-url" />
             </div>
           ) : (
             <div className="flex flex-col gap-4">
               <DialogDescription>
-                This uploads the guide and the diff it describes ({formatShareBytes(bytes)}) to {host}. Anyone
-                with the link can open it, without Plannotator.
+                这会将导读及其描述的差异（{formatShareBytes(bytes)}）上传至 {host}。任何获得链接的人
+                都可以打开导读，无需使用 Plannotator。
               </DialogDescription>
               <div className="flex items-start gap-2.5 rounded-lg border border-border bg-muted/25 p-3">
                 <Lock size={14} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  <span className="font-medium text-foreground">End-to-end encrypted:</span> {host} never sees the
-                  code. The key is in the link, after the #, and is not sent to the server.
+                  <span className="font-medium text-foreground">端到端加密：</span> {host} 无法查看
+                  代码。密钥位于链接中的 # 之后，不会发送到服务器。
                 </p>
               </div>
               <label className="flex cursor-pointer select-none items-start gap-2 text-sm text-muted-foreground">
@@ -291,8 +291,8 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
                   data-testid="guide-share-public"
                 />
                 <span>
-                  Allow link previews
-                  <span className="block text-xs text-muted-foreground/80">Stores the guide unencrypted so chat apps can show its title.</span>
+                  允许链接预览
+                  <span className="block text-xs text-muted-foreground/80">以未加密形式存储导读，以便聊天应用显示其标题。</span>
                 </span>
               </label>
             </div>
@@ -316,7 +316,7 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
               disabled={busy !== null}
               className="rounded-md bg-muted px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/80 disabled:opacity-50"
             >
-              {created || showExisting ? 'Close' : 'Cancel'}
+              {created || showExisting ? "关闭" : "取消"}
             </button>
             {(showExisting || created?.recorded) && (
               <button
@@ -328,7 +328,7 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
                 data-testid="guide-share-remove"
               >
                 <Trash2 size={13} />
-                {busy === 'remove' ? 'Removing…' : 'Remove link'}
+                {busy === 'remove' ? "正在移除…" : "移除链接"}
               </button>
             )}
             {!created && !showExisting && (
@@ -340,7 +340,7 @@ export const GuideShareDialog: React.FC<GuideShareDialogProps> = ({
                 className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
                 data-testid="guide-share-create"
               >
-                {busy === 'create' ? 'Uploading…' : 'Create'}
+                {busy === 'create' ? "正在上传…" : "创建"}
               </button>
             )}
           </div>
