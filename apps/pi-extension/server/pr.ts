@@ -10,6 +10,7 @@ import { forgeCliSpawn } from "../generated/cli-lookup.ts";
 import { loadConfig, resolveForgejoToken } from "../generated/config.ts";
 
 import {
+	isNotFoundCommandFailure,
 	type PRMetadata,
 	type PRRef,
 	type PRReviewFileComment,
@@ -151,8 +152,42 @@ export function checkPRAuth(ref: PRRef) {
 export function getPRUser(ref: PRRef) {
 	return getUserCore(prRuntime, ref);
 }
+
+/**
+ * 为自托管 GitLab 的单次评审提供旧版差异接口，其他站点沿用原运行时。
+ *
+ * 仅当同一 MR 的 raw_diffs 和 diffs 都返回 404 时读取 changes。
+ * 旧接口不分页，若服务端截断文件列表则终止读取，避免把部分差异当作完整结果。
+ */
+function reviewRuntime(ref: PRRef): PRRuntime {
+	if (ref.platform !== "gitlab" || ref.host === "gitlab.com") return prRuntime;
+
+	const mr = `projects/${encodeURIComponent(ref.projectPath)}/merge_requests/${ref.iid}`;
+	let rawNotFound = false;
+	return {
+		...prRuntime,
+		/** 保留原命令的主机和取消信号，将旧接口内嵌的差异转换为分页解析器接受的数组。 */
+		async runCommand(cmd, args, options) {
+			const result = await prRuntime.runCommand(cmd, args, options);
+			if (cmd !== "glab" || args[0] !== "api") return result;
+			if (args[1] === `${mr}/raw_diffs`) {
+				rawNotFound = result.exitCode !== 0 && isNotFoundCommandFailure(result.stderr);
+			}
+			if (!rawNotFound || args[1] !== `${mr}/diffs?per_page=100` ||
+				result.exitCode === 0 || !isNotFoundCommandFailure(result.stderr)) return result;
+
+			const legacy = await prRuntime.runCommand(cmd, ["api", `${mr}/changes`, "--hostname", ref.host], options);
+			if (legacy.exitCode !== 0) return legacy;
+			const { changes, overflow } = JSON.parse(legacy.stdout);
+			if (overflow) throw new Error("GitLab /changes 返回的差异已截断，请在 GitLab 网页查看完整变更。");
+			return { ...legacy, stdout: JSON.stringify(changes) };
+		},
+	};
+}
+
+/** 获取评审元数据和补丁；自托管旧版 GitLab 缺少新版接口时改用 changes。 */
 export function fetchPR(ref: PRRef) {
-	return fetchPRCore(prRuntime, ref);
+	return fetchPRCore(reviewRuntime(ref), ref);
 }
 export function fetchPRContext(ref: PRRef) {
 	return fetchPRContextCore(prRuntime, ref);
@@ -167,7 +202,11 @@ export function fetchPRFileBytes(ref: PRRef, sha: string, filePath: string, maxB
 export function fetchPRTree(ref: PRRef, sha: string) {
 	return fetchPRTreeCore(prRuntime, ref, sha);
 }
-/** Submit a review through the Pi Node.js command runtime. */
+/**
+ * 向目标平台提交评审，评论定位与预览使用相同的差异接口。
+ *
+ * 按指定提交、评审动作、正文及行级和文件级评论执行，返回平台提交结果。
+ */
 export function submitPRReview(
 	ref: PRRef,
 	headSha: string,
@@ -177,7 +216,7 @@ export function submitPRReview(
 	fileLevelComments: PRReviewFileLevelComment[] = [],
 ): Promise<PRReviewSubmissionResult> {
 	return submitPRReviewCore(
-		prRuntime,
+		reviewRuntime(ref),
 		ref,
 		headSha,
 		action,
