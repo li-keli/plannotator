@@ -33,7 +33,8 @@ import {
 	parseChecklist,
 	renderCompletedChecklist,
 } from "./generated/checklist.ts";
-import { loadConfig, resolveAgentTool, resolveAutoReload, resolveUseJina } from "./generated/config.ts";
+import { loadConfig, saveConfig, resolveAgentTool, resolveAutoReload, resolveUseJina } from "./generated/config.ts";
+import { truncate } from "@oh-my-pi/pi-tui/text/width";
 import { samePlanText } from "./generated/storage.ts";
 import { resolvePlanAutoApprove } from "./generated/config.ts";
 import { setupAutoReload } from "./auto-reload.ts";
@@ -96,6 +97,15 @@ import {
 	type SessionEventHandle,
 } from "./session-events.ts";
 import { checklistWindow } from "./checklist-window.ts";
+
+// 本地插件的扩展设置由原配置读写器合并保存，不修改上游生成文件。
+declare module "./generated/config.ts" {
+	/** 执行清单的展示偏好独立于计划的完成状态。 */
+	interface PlannotatorConfig {
+		/** 缺省为两行精简模式；展开显示十项以内，隐藏仅保留状态栏。 */
+		progressMode?: "compact" | "expanded" | "hidden";
+	}
+}
 import { isBrowserSessionStoppedError } from "./browser-session-error.ts";
 import { classifyAnnotateOutcome } from "./annotate-outcome.ts";
 import { classifyReviewOutcome } from "./review-outcome.ts";
@@ -463,7 +473,8 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	// tool's registration below.
 	const piHost = detectPiHost(pi);
 	setPiHost(piHost);
-	const agentToolEnabled = resolveAgentTool(loadConfig(), process.env, piHost);
+	const settings = loadConfig();
+	const agentToolEnabled = resolveAgentTool(settings, process.env, piHost);
 	const currentPiSession = registerCurrentPiSession(pi);
 	// "Ask this session": Ask AI answered by this Pi session (review, annotate,
 	// last, plan review). Listeners register once here; each command binds a bridge to its ctx.
@@ -506,6 +517,11 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	 */
 	let approvedPlanContent: string | null = null;
 	let checklistItems: ChecklistItem[] = [];
+	// 仅保存清单的展示偏好；执行状态和任务内容仍由各会话独立维护。
+	const progressLabels = { compact: "精简", expanded: "展开", hidden: "隐藏" } as const;
+	const savedMode = settings.progressMode;
+	let progressMode: keyof typeof progressLabels =
+		savedMode === "expanded" || savedMode === "hidden" ? savedMode : "compact";
 	let savedState: SavedPhaseState | null = null;
 	let settingPhaseModel: { provider: string; id: string } | null = null;
 	let phaseAddedTools: string[] = [];
@@ -624,24 +640,47 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 		}
 	}
 
+	/**
+	 * 按用户偏好展示执行清单，隐藏时只移除组件，保留状态栏进度和待办同步。
+	 *
+	 * 使用宿主提供的实际列宽绘制固定行，避免长任务在窗口缩窄时自动换行。
+	 * 截断和空白合并只作用于显示副本，不修改已批准的计划。
+	 */
 	function updateWidget(ctx: ExtensionContext): void {
-		if (phase === "executing" && checklistItems.length > 0) {
-			// Pi draws at most 10 lines of a widget (#1412): show the 10 items
-			// around the next open one, so what the agent works on stays in view.
-			// UI only: setWidget never reaches the conversation or the prompt.
-			const lines = checklistWindow(checklistItems).map((item) => {
-				if (item.completed) {
-					return (
-						ctx.ui.theme.fg("success", "☑ ") +
-						ctx.ui.theme.fg("muted", ctx.ui.theme.strikethrough(item.text))
-					);
-				}
-				return `${ctx.ui.theme.fg("muted", "☐ ")}${item.text}`;
-			});
-			ctx.ui.setWidget("plannotator-progress", lines);
-		} else {
+		const next = phase === "executing" ? checklistItems.find(item => !item.completed) : undefined;
+		if (!next || progressMode === "hidden") {
 			ctx.ui.setWidget("plannotator-progress", undefined);
+			return;
 		}
+
+		const { theme } = ctx.ui;
+		let lines: string[];
+		if (progressMode === "compact") {
+			const total = checklistItems.length;
+			const done = checklistItems.reduce((count, item) => count + Number(item.completed), 0);
+			const percent = Math.floor(done * 100 / total);
+			const filled = Math.floor(percent / 5);
+			const bar = "━".repeat(filled) + "─".repeat(20 - filled);
+			lines = [
+				theme.fg("accent", `执行计划 ${done}/${total}  ${percent}%  ${bar}`),
+				`→ ${next.text.replace(/\s+/g, " ")}`,
+			];
+		} else {
+			// 展开时沿用原有滑动窗口，始终包含首个未完成任务。
+			lines = checklistWindow(checklistItems).map(item => {
+				const text = item.text.replace(/\s+/g, " ");
+				return item.completed
+					? theme.fg("success", "☑ ") + theme.fg("muted", theme.strikethrough(text))
+					: theme.fg("muted", "☐ ") + text;
+			});
+		}
+
+		ctx.ui.setWidget("plannotator-progress", () => ({
+			/** 终端改变大小时按显示列宽重新截断，保留中文宽字符和样式边界。 */
+			render: (width: number) => lines.map(line => truncate(line, width, "…")),
+			/** 组件没有布局缓存，宿主重绘时直接按新宽度计算。 */
+			invalidate() {},
+		}));
 	}
 
 	/**
@@ -957,6 +996,17 @@ export default function plannotator(pi: ExtensionAPI, deps: PlannotatorExtension
 	}
 
 	// ── Commands & Shortcuts ─────────────────────────────────────────────
+
+	pi.registerCommand("plannotator-progress", {
+		description: "切换执行清单显示：精简 → 展开 → 隐藏（保留状态栏）",
+		/** 立即切换当前清单并将偏好保存到插件配置，不进入或退出计划模式。 */
+		handler: async (_args, ctx) => {
+			progressMode = progressMode === "compact" ? "expanded" : progressMode === "expanded" ? "hidden" : "compact";
+			updateWidget(ctx);
+			const saved = saveConfig({ progressMode });
+			ctx.ui.notify(`执行清单：${progressLabels[progressMode]}${saved ? "" : "（偏好保存失败，仅本次生效）"}`, saved ? "info" : "warning");
+		},
+	});
 
 	pi.registerCommand("plannotator-plan-mode", {
 		description: "切换 Plannotator 计划模式",
