@@ -154,7 +154,7 @@ describe.if(posix)("Antigravity review agent", () => {
     expect(res!.status).toBe(400);
   });
 
-  test("offered with agy on PATH from PATH alone: the capabilities never start agy, and it never turns on Guided Review", async () => {
+  test("agy on PATH enables reviews and guides without starting a session", async () => {
     useFake({ configOptions: [MODELS, EFFORTS] });
     const h = handler(makeMarkerNonce(), new Map());
     const providers = await capabilities(h);
@@ -162,7 +162,7 @@ describe.if(posix)("Antigravity review agent", () => {
     expect(agy.available).toBe(true);
     expect(agy.models).toBeUndefined();
     expect(agy.efforts).toBeUndefined();
-    expect(providers.find((p) => p.id === "guide")!.available).toBe(false);
+    expect(providers.find((p) => p.id === "guide")!.available).toBe(true);
     await capabilities(h);
     await new Promise((r) => setTimeout(r, 200));
     expect(fake.execs()).toEqual([]);

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { AgentCapabilities, AgentJobInfo } from '../types';
 
 /**
- * Antigravity in the Agents tab: offered for a review (never a guide) when the
+ * Antigravity in the Agents tab: offered for reviews and guides when the
  * server lists it, with the models and efforts its own ACP session reported
  * (the capabilities shape packages/server/agent-jobs-antigravity.test.ts
  * checks the server produces), and its runs read like the others'.
@@ -96,20 +96,41 @@ async function render(props: Partial<React.ComponentProps<NonNullable<typeof tab
 
 const q = (sel: string) => host.querySelector(sel) as HTMLElement | null;
 const engineNames = (kind: 'review' | 'guide') =>
-  [...host.querySelectorAll<HTMLElement>(`[data-launch-details="${kind}"] [role="radiogroup"][aria-label="Engine"] [role="radio"]`)].map((b) => b.getAttribute('aria-label'));
+  [...host.querySelectorAll<HTMLElement>(`[data-launch-details="${kind}"] [role="radiogroup"][aria-label="引擎"] [role="radio"]`)].map((b) => b.getAttribute('aria-label'));
 
 async function openDetails(kind: 'review' | 'guide') {
   await act(async () => q(`[data-launch-row="${kind}"] [aria-expanded]`)!.click());
 }
 
 describe.if(hasDom)('Antigravity in the Agents tab', () => {
-  test('offered for a review with its mark, never for a guide', async () => {
+  test('offered for both reviews and guides', async () => {
     await render({ capabilities: withAgy(REPORTED) });
     await openDetails('review');
     await openDetails('guide');
     expect(engineNames('review')).toEqual(['Claude', 'Codex', 'Antigravity']);
-    expect(engineNames('guide')).toEqual(['Claude', 'Codex']);
+    expect(engineNames('guide')).toEqual(['Claude', 'Codex', 'Antigravity']);
     expect(q('[data-launch-details="review"] [role="radio"][aria-label="Antigravity"] img')).not.toBeNull();
+  });
+
+  test('导读按需读取 AGY 目录，选中的模型和档位不影响普通审阅', async () => {
+    const launched: unknown[] = [];
+    await render({ capabilities: withAgy({}), onLaunch: (params) => { launched.push(params); } });
+    await openDetails('guide');
+    await act(async () => q('[data-launch-details="guide"] [aria-label="Antigravity"]')!.click());
+    await settle();
+    const guide = q('[data-launch-details="guide"]')!;
+    await act(async () => guide.querySelector<HTMLElement>('button[aria-expanded]')!.click());
+    await act(async () => [...guide.querySelectorAll('button')].find((b) => b.textContent === 'Pro (test)')!.click());
+    await act(async () => [...guide.querySelectorAll('button')].find((b) => b.textContent === 'Low')!.click());
+    await act(async () => q('[data-launch-start="guide"]')!.click());
+    await openDetails('review');
+    await pickAgy();
+    await act(async () => q('[data-launch-start="review"]')!.click());
+    expect(choiceRequests).toHaveLength(1);
+    expect(launched).toEqual([
+      expect.objectContaining({ provider: 'guide', engine: 'antigravity', model: 'gemini-pro-test', thinking: 'low' }),
+      { provider: 'antigravity', label: '代码审阅' },
+    ]);
   });
 
   test('not installed: not offered at all', async () => {
@@ -124,11 +145,11 @@ describe.if(hasDom)('Antigravity in the Agents tab', () => {
     await render({ capabilities: withAgy(REPORTED), onLaunch: (p) => { launched.push(p); return null; } });
     await openDetails('review');
     await act(async () => q('[data-launch-details="review"] [role="radio"][aria-label="Antigravity"]')!.click());
-    const efforts = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] [role="radiogroup"][aria-label="Effort"] [role="radio"]')].map((b) => b.textContent);
-    expect(efforts).toEqual(['Default', 'Low', 'High']);
-    await act(async () => [...host.querySelectorAll<HTMLElement>('[role="radiogroup"][aria-label="Effort"] [role="radio"]')].find((b) => b.textContent === 'High')!.click());
+    const efforts = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] [role="radiogroup"][aria-label="投入程度"] [role="radio"]')].map((b) => b.textContent);
+    expect(efforts).toEqual(['默认', 'Low', 'High']);
+    await act(async () => [...host.querySelectorAll<HTMLElement>('[role="radiogroup"][aria-label="投入程度"] [role="radio"]')].find((b) => b.textContent === 'High')!.click());
     await act(async () => q('[data-launch-start="review"]')!.click());
-    expect(launched).toEqual([{ provider: 'antigravity', label: 'Code Review', thinking: 'high' }]);
+    expect(launched).toEqual([{ provider: 'antigravity', label: '代码审阅', thinking: 'high' }]);
   });
 
   test('no efforts reported: no effort choice, and Start sends no effort', async () => {
@@ -138,9 +159,9 @@ describe.if(hasDom)('Antigravity in the Agents tab', () => {
     await render({ capabilities: withAgy({ models: [] }), onLaunch: (p) => { launched.push(p); return null; } });
     await openDetails('review');
     await act(async () => q('[data-launch-details="review"] [role="radio"][aria-label="Antigravity"]')!.click());
-    expect(q('[data-launch-details="review"] [role="radiogroup"][aria-label="Effort"]')).toBeNull();
+    expect(q('[data-launch-details="review"] [role="radiogroup"][aria-label="投入程度"]')).toBeNull();
     await act(async () => q('[data-launch-start="review"]')!.click());
-    expect(launched).toEqual([{ provider: 'antigravity', label: 'Code Review' }]);
+    expect(launched).toEqual([{ provider: 'antigravity', label: '代码审阅' }]);
   });
 
   // The server lists Antigravity from PATH alone (no models): its lists are read
@@ -149,7 +170,7 @@ describe.if(hasDom)('Antigravity in the Agents tab', () => {
   const pickClaude = () => act(async () => q('[data-launch-details="review"] [role="radio"][aria-label="Claude"]')!.click());
   const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   const modelOptions = async () => {
-    const row = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] span')].find((s) => s.textContent === 'Model')!.parentElement!;
+    const row = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] span')].find((s) => s.textContent === '模型')!.parentElement!;
     const field = row.querySelector<HTMLElement>('button[aria-expanded]')!;
     await act(async () => field.click());
     const names = [...row.querySelectorAll<HTMLElement>('button[aria-pressed]')].map((b) => b.textContent);
@@ -173,13 +194,13 @@ describe.if(hasDom)('Antigravity in the Agents tab', () => {
     await openDetails('review');
     await pickAgy();
     expect(choiceRequests).toEqual(['POST /api/agents/engine-choices?engine=antigravity']);
-    expect(await modelOptions()).toEqual(['Default']);
-    expect(q('[data-launch-details="review"] [role="radiogroup"][aria-label="Effort"]')).toBeNull();
+    expect(await modelOptions()).toEqual(['默认']);
+    expect(q('[data-launch-details="review"] [role="radiogroup"][aria-label="投入程度"]')).toBeNull();
     await act(async () => release());
     await settle();
-    expect(await modelOptions()).toEqual(['Default', 'Flash (test)', 'Pro (test)']);
-    const efforts = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] [role="radiogroup"][aria-label="Effort"] [role="radio"]')].map((b) => b.textContent);
-    expect(efforts).toEqual(['Default', 'Low', 'High']);
+    expect(await modelOptions()).toEqual(['默认', 'Flash (test)', 'Pro (test)']);
+    const efforts = [...host.querySelectorAll<HTMLElement>('[data-launch-details="review"] [role="radiogroup"][aria-label="投入程度"] [role="radio"]')].map((b) => b.textContent);
+    expect(efforts).toEqual(['默认', 'Low', 'High']);
     await pickClaude();
     await pickAgy();
     expect(choiceRequests.length).toBe(1);
@@ -191,13 +212,13 @@ describe.if(hasDom)('Antigravity in the Agents tab', () => {
     await openDetails('review');
     await pickAgy();
     await settle();
-    expect(await modelOptions()).toEqual(['Default']);
+    expect(await modelOptions()).toEqual(['默认']);
     answerChoices = async () => Response.json(REPORTED_LISTS());
     await pickClaude();
     await pickAgy();
     await settle();
     expect(choiceRequests.length).toBe(2);
-    expect(await modelOptions()).toEqual(['Default', 'Flash (test)', 'Pro (test)']);
+    expect(await modelOptions()).toEqual(['默认', 'Flash (test)', 'Pro (test)']);
   });
 
   test('its run reads Antigravity, the model by its picker name, the effort, and runs again the same', async () => {
@@ -208,7 +229,7 @@ describe.if(hasDom)('Antigravity in the Agents tab', () => {
     } as unknown as AgentJobInfo;
     await render({ capabilities: withAgy(REPORTED), jobs: [job], onLaunch: (p) => { launched.push(p); return null; } });
     expect(q('[data-agent-job-row="done"] [data-agent-job-engine]')!.textContent).toBe('Antigravity · Pro (test) · high');
-    await act(async () => q('[data-agent-job-row="done"] [aria-label="Run again"]')!.click());
+    await act(async () => q('[data-agent-job-row="done"] [aria-label="重新运行"]')!.click());
     expect(launched).toEqual([{ provider: 'antigravity', label: 'Code Review', model: 'gemini-pro-test', thinking: 'high' }]);
   });
 });

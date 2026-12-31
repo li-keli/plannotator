@@ -116,8 +116,7 @@ interface CopilotSection {
   model: string; // '' (default) or a model id from `copilot help config`
 }
 
-// Antigravity (review only): a model and an effort, both as its ACP session
-// names them; '' is its own default.
+/** 普通审阅和导读分别保存 ACP 会话提供的选择，空串使用 AGY 默认值。 */
 interface AntigravitySection {
   model: string;
   effort: string;
@@ -169,6 +168,8 @@ interface AgentSettingsState {
   /** 导读的 OMP 偏好。 */
   guideOmp: OmpSection;
   guideCopilot: CopilotSection;
+  /** 导读专用的 AGY 模型和思考档位，不覆盖普通审阅。 */
+  guideAntigravity: AntigravitySection;
 }
 
 const BUILTIN_DEFAULT_PROFILE = 'builtin:default';
@@ -201,6 +202,7 @@ const initialState: AgentSettingsState = {
   guidePi: { model: DEFAULT_GUIDE_PI_MODEL, thinking: DEFAULT_GUIDE_PI_THINKING },
   guideOmp: { thinking: '' },
   guideCopilot: { model: DEFAULT_GUIDE_COPILOT_MODEL },
+  guideAntigravity: { model: DEFAULT_ANTIGRAVITY_MODEL, effort: DEFAULT_ANTIGRAVITY_EFFORT },
 };
 
 // A saved Claude/Codex section. Stale model ids are NOT migrated here: they
@@ -290,6 +292,11 @@ function readCookie(): AgentSettingsState {
       },
       guideCopilot: {
         model: typeof parsed.guideCopilot?.model === 'string' ? parsed.guideCopilot.model : DEFAULT_GUIDE_COPILOT_MODEL,
+      },
+      // 旧偏好没有导读专用项，使用 AGY 自身的默认设置。
+      guideAntigravity: {
+        model: typeof parsed.guideAntigravity?.model === 'string' ? parsed.guideAntigravity.model : DEFAULT_ANTIGRAVITY_MODEL,
+        effort: typeof parsed.guideAntigravity?.effort === 'string' ? parsed.guideAntigravity.effort : DEFAULT_ANTIGRAVITY_EFFORT,
       },
     };
   } catch {
@@ -560,6 +567,16 @@ export function useAgentSettings(catalogs?: ModelCatalogs, omp?: AgentCapability
     setState((s) => ({ ...s, guideCopilot: { ...s.guideCopilot, model } }));
   }, []);
 
+  /** 保存导读使用的 AGY 模型标识，空串恢复默认模型。 */
+  const setGuideAntigravityModel = useCallback((model: string) => {
+    setState((s) => ({ ...s, guideAntigravity: { ...s.guideAntigravity, model } }));
+  }, []);
+
+  /** 保存导读使用的 ACP 思考档位，空串交由 AGY 决定。 */
+  const setGuideAntigravityEffort = useCallback((effort: string) => {
+    setState((s) => ({ ...s, guideAntigravity: { ...s.guideAntigravity, effort } }));
+  }, []);
+
   return {
     savedModels: {
       claude: state.claude.model,
@@ -577,6 +594,7 @@ export function useAgentSettings(catalogs?: ModelCatalogs, omp?: AgentCapability
       guidePi: state.guidePi.model,
       guideOmp: state.guideOmp.model ?? omp?.currentModel ?? '',
       guideCopilot: state.guideCopilot.model,
+      guideAntigravity: state.guideAntigravity.model,
     },
     selectedMode: state.selectedMode,
     reviewEngine,
@@ -607,6 +625,7 @@ export function useAgentSettings(catalogs?: ModelCatalogs, omp?: AgentCapability
     guidePiModel: state.guidePi.model,
     guidePiThinking: state.guidePi.thinking,
     guideCopilotModel: state.guideCopilot.model,
+    guideAntigravityEffort: state.guideAntigravity.effort,
     setSelectedMode,
     setReviewEngine,
     setReviewProfileId,
@@ -632,5 +651,7 @@ export function useAgentSettings(catalogs?: ModelCatalogs, omp?: AgentCapability
     setGuidePiModel,
     setGuidePiThinking,
     setGuideCopilotModel,
+    setGuideAntigravityModel,
+    setGuideAntigravityEffort,
   };
 }

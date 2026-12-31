@@ -67,7 +67,7 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
   // Engine/model resolution + launch-param shapes are shared with GuideView's
   // "Regenerate" hint via useGuideLaunch — this component keeps only the
   // picker UI on top of it.
-  const launch = useGuideLaunch(capabilities);
+  const launch = useGuideLaunch(capabilities, { loadModels: !launchOff });
   const {
     guideClaudeModel,
     guideClaudeEffort,
@@ -288,7 +288,9 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
               ? { value: effectiveCopilotModel, options: copilotOptions, onChange: setGuideCopilotModel }
               : engine === 'omp'
                 ? { value: effectiveOmpModel, options: ompOptions, onChange: (model) => setOmpModel('guide', model) }
-                : { value: effectivePiModel, options: piOptions, onChange: setGuidePiModel };
+                : engine === 'antigravity'
+                  ? { ...launch.antigravityModel, onChange: launch.settings.setGuideAntigravityModel }
+                  : { value: effectivePiModel, options: piOptions, onChange: setGuidePiModel };
 
   const canLaunch = launch.canLaunch && !launching;
 
@@ -440,7 +442,7 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
 
       {!guideAvailable || availableEngines.length === 0 ? (
         <p className="mt-8 text-xs text-muted-foreground/70">
-          导读式审阅需要本机有可用的智能体 CLI（Claude、Codex、Cursor、OpenCode、Pi、Oh My Pi 或 Copilot）。
+          引导式审阅需要本机有可用的智能体 CLI（Claude、Codex、Cursor、OpenCode、Pi、Oh My Pi、Copilot 或 Antigravity）。
         </p>
       ) : (
         <>
@@ -464,6 +466,9 @@ export const GuideEmptyState: React.FC<GuideEmptyStateProps> = ({ capabilities, 
               )}
               {engine === 'omp' && ompThinking.options.length > 0 && (
                 <InlinePicker label={"思考"} {...ompThinking} onChange={(value) => setOmpThinking('guide', value)} />
+              )}
+              {engine === 'antigravity' && launch.antigravityEffort.options.length > 0 && (
+                <InlinePicker label="投入程度" {...launch.antigravityEffort} onChange={launch.settings.setGuideAntigravityEffort} />
               )}
               {engine === 'pi' && (
                 <InlinePicker label={"思考"} value={guidePiThinking} options={PI_THINKING} onChange={setGuidePiThinking} />

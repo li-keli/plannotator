@@ -2,7 +2,8 @@ import type { AgentCapabilities } from '@plannotator/ui/types';
 import type { AgentLaunchParams } from '@plannotator/ui/hooks/useAgentJobs';
 import { useEffect } from 'react';
 import { useAgentSettings } from '@plannotator/ui/hooks/useAgentSettings';
-import { markerModelChoices, markerModelInUse, ompThinkingChoices, type OmpThinkingChoices } from '@plannotator/ui/hooks/useLaunchConfig';
+import { useEngineChoices } from '@plannotator/ui/hooks/useEngineChoices';
+import { antigravityEffortChoices, markerModelChoices, markerModelInUse, ompThinkingChoices, type OmpThinkingChoices } from '@plannotator/ui/hooks/useLaunchConfig';
 import { useModelCatalogs, type ModelCatalogs } from '@plannotator/ui/hooks/useModelCatalogs';
 import type { ReviewEngine } from '@plannotator/ui/hooks/useAgentSettings';
 import { REVIEW_ENGINE_LABEL } from '@plannotator/ui/components/AgentsTab';
@@ -18,6 +19,7 @@ const COPILOT_FALLBACK = [{ value: '', label: "默认" }];
 
 export type GuideModelOption = { value: string; label: string };
 
+/** 导读启动页和重新生成入口共用的选项与启动参数，调用方应使用生效值而非过期偏好。 */
 export interface GuideLaunchState {
   /** The persisted agent settings bundle (pickers read/write through this). */
   settings: ReturnType<typeof useAgentSettings>;
@@ -41,6 +43,10 @@ export interface GuideLaunchState {
   /** 导读实际使用的 OMP selector；空串让 CLI 自选。 */
   effectiveOmpModel: string;
   effectiveCopilotModel: string;
+  /** AGY 模型选择器，空值使用会话默认模型。 */
+  antigravityModel: { value: string; options: GuideModelOption[] };
+  /** ACP 未报告思考档位时选项为空，不显示控件也不传档位。 */
+  antigravityEffort: { value: string; options: GuideModelOption[] };
   /** Whether a guide launch can be attempted at all on this machine. */
   canLaunch: boolean;
   /** Build the launch params for the current effective engine + models.
@@ -88,6 +94,12 @@ export function useGuideLaunch(
   // 与智能体面板一致：旧引擎不可用时优先选回打开评审的 OMP。
   const fromOmp = capabilities?.providers.some((p) => p.id === 'omp' && p.currentModel !== undefined && p.available);
   const engine: ReviewEngine = providerAvailable(guideEngine) ? guideEngine : fromOmp ? 'omp' : (availableEngines[0] ?? guideEngine);
+  // 阅读未过期的导读时不启动 AGY 探测，仅在启动或重新生成时加载。
+  const listed = useEngineChoices(capabilities, loadModels ? engine : '');
+  const agyModels = markerModelChoices(listed, 'antigravity');
+  const agyEfforts = antigravityEffortChoices(listed);
+  const agyModel = markerModelInUse(settings.savedModels.guideAntigravity, agyModels);
+  const agyEffort = agyEfforts.length ? markerModelInUse(settings.guideAntigravityEffort, agyEfforts) : '';
   const loadCatalog = catalogs.load;
   useEffect(() => {
     if (loadModels) loadCatalog(engine);
@@ -141,8 +153,17 @@ export function useGuideLaunch(
     return live ? { ...params, instructions: live } : params;
   };
 
+  /** 按实际引擎生成启动参数；默认模型和档位不覆盖 ACP 会话选择。 */
   const buildEngineParams = (): AgentLaunchParams =>
-    engine === 'cursor'
+    engine === 'antigravity'
+      ? {
+          provider: 'guide',
+          label: "引导式审阅",
+          engine,
+          ...(agyModel ? { model: agyModel } : {}),
+          ...(agyEffort ? { thinking: agyEffort } : {}),
+        }
+    : engine === 'cursor'
       ? {
           provider: 'guide',
           label: "引导式审阅",
@@ -210,6 +231,8 @@ export function useGuideLaunch(
     effectiveOpencodeModel,
     effectivePiModel,
     effectiveCopilotModel,
+    antigravityModel: { value: agyModel, options: agyModels },
+    antigravityEffort: { value: agyEffort, options: agyEfforts },
     canLaunch: guideAvailable && availableEngines.length > 0 && modelsReady,
     buildParams,
   };

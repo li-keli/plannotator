@@ -107,7 +107,7 @@ afterEach(() => {
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 describe.if(posix)("pi: Antigravity review agent", () => {
-	test("not offered without agy; offered with it from PATH alone (agy not started), never turning on Guided Review", async () => {
+	test("not offered without agy; agy on PATH enables reviews and guides without starting a session", async () => {
 		const first = await serve(makeMarkerNonce(), new Map());
 		try {
 			const body = (await (await fetch(`${first.base}/api/agents/capabilities`)).json()) as { providers: { id: string; available: boolean }[] };
@@ -122,7 +122,7 @@ describe.if(posix)("pi: Antigravity review agent", () => {
 			const agy = body.providers.find((p) => p.id === "antigravity")!;
 			expect(agy.available).toBe(true);
 			expect(agy.models).toBeUndefined();
-			expect(body.providers.find((p) => p.id === "guide")!.available).toBe(false);
+			expect(body.providers.find((p) => p.id === "guide")!.available).toBe(true);
 			await new Promise((r) => setTimeout(r, 200));
 			expect(fake.execs()).toEqual([]);
 		} finally {

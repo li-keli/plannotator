@@ -25,9 +25,6 @@ export const PI_THINKING: LaunchChoice[] = PI_THINKING_LEVELS
 /** OMP 是独立引擎，非 OMP 宿主仍沿用原有的首选顺序。 */
 export const ENGINE_ORDER: ReviewEngine[] = ['claude', 'codex', 'cursor', 'opencode', 'pi', 'omp', 'copilot', 'antigravity'];
 
-/** Engines that run code reviews but never a Guided Review. */
-const REVIEW_ONLY_ENGINES: ReadonlySet<ReviewEngine> = new Set(['antigravity']);
-
 type MarkerEngine = 'cursor' | 'opencode' | 'pi' | 'omp' | 'copilot' | 'antigravity';
 const MARKER_FALLBACK: Record<MarkerEngine, LaunchChoice[]> = {
   cursor: [{ value: 'auto', label: "自动" }],
@@ -140,15 +137,14 @@ export function useLaunchConfig(
     [capabilities],
   );
   const engines = useMemo(() => ENGINE_ORDER.filter(providerOn), [providerOn]);
-  const guideEngines = useMemo(() => engines.filter((e) => !REVIEW_ONLY_ENGINES.has(e)), [engines]);
   // 旧偏好在本机不可用时，优先回到打开评审的 OMP，而不是无关的第一个 CLI。
   const fromOmp = capabilities?.providers.some((p) => p.id === 'omp' && p.currentModel !== undefined && p.available);
   const pick = (saved: ReviewEngine, from: ReviewEngine[]) => (from.includes(saved) ? saved : fromOmp ? 'omp' : (from[0] ?? saved));
   const reviewEngine = pick(s.reviewEngine, engines);
-  const guideEngine = pick(s.guideEngine, guideEngines);
+  const guideEngine = pick(s.guideEngine, engines);
 
-  // An engine whose lists come from its own session (Antigravity) is asked only once picked here.
-  const listed = useEngineChoices(capabilities, reviewEngine);
+  // 任一入口选中 AGY 才读取会话目录，两个入口共用同一次探测。
+  const listed = useEngineChoices(capabilities, guideEngine === 'antigravity' ? guideEngine : reviewEngine);
 
   const loadCatalog = catalogs.load;
   useEffect(() => loadCatalog(reviewEngine), [loadCatalog, reviewEngine]);
@@ -180,9 +176,8 @@ export function useLaunchConfig(
     const engine = guide ? guideEngine : reviewEngine;
     const engineName = GUIDE_ENGINE_LABEL[engine] ?? engine;
     const setEngine = guide ? s.setGuideEngine : s.setReviewEngine;
-    const sideEngines = guide ? guideEngines : engines;
-    const available = sideEngines.length > 0 && (!guide || (providerOn('guide') && guideLaunchable));
-    const base = { kind, available, engines: sideEngines, engine, setEngine };
+    const available = engines.length > 0 && (!guide || (providerOn('guide') && guideLaunchable));
+    const base = { kind, available, engines, engine, setEngine };
 
     if (engine === 'claude' || engine === 'codex') {
       const catalog = catalogs[engine];
@@ -237,14 +232,14 @@ export function useLaunchConfig(
       pi: guide ? s.setGuidePiModel : s.setPiModel,
       omp: (value: string) => s.setOmpModel(kind, value),
       copilot: guide ? s.setGuideCopilotModel : s.setCopilotModel,
-      antigravity: s.setAntigravityModel,
+      antigravity: guide ? s.setGuideAntigravityModel : s.setAntigravityModel,
     }[marker];
     const agy = marker === 'antigravity';
     // 只显示当前引擎提供的档位，避免把 Pi 的固定列表或旧模型的选择发给 OMP。
     const omp = marker === 'omp' ? ompThinkingChoices(listed, model, guide ? s.guideOmpThinking : s.ompThinking) : null;
     const efforts = omp?.options ?? (agy ? antigravityEffortChoices(listed) : marker === 'pi' ? PI_THINKING : []);
-    const thinking = omp?.value ?? (agy ? markerModelInUse(s.antigravityEffort, efforts) : guide ? s.guidePiThinking : s.piThinking);
-    const setThinking = omp ? (value: string) => s.setOmpThinking(kind, value) : agy ? s.setAntigravityEffort : guide ? s.setGuidePiThinking : s.setPiThinking;
+    const thinking = omp?.value ?? (agy ? markerModelInUse(guide ? s.guideAntigravityEffort : s.antigravityEffort, efforts) : guide ? s.guidePiThinking : s.piThinking);
+    const setThinking = omp ? (value: string) => s.setOmpThinking(kind, value) : agy ? (guide ? s.setGuideAntigravityEffort : s.setAntigravityEffort) : guide ? s.setGuidePiThinking : s.setPiThinking;
     const discovered = (listed?.providers.find((p) => p.id === marker)?.models ?? []).length > 0;
     const label = choices.find((c) => c.value === model)?.label ?? (model || "默认");
     const sendModel = model && !(marker === 'cursor' && model.toLowerCase() === 'auto');

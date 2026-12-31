@@ -437,20 +437,34 @@ describe("createGuideSession with Copilot CLI (#3798)", () => {
   });
 });
 
-// Antigravity (an ACP engine) runs code reviews only. A guide job naming it,
-// sent straight to the API, must never be built (it would run through agy).
-// guide-review.ts is vendored into the Pi server, so this covers both runtimes.
-describe("createGuideSession refuses an ACP engine", () => {
+// 两个运行时共用导读会话。验证 ACP 文本能落成可阅读的章节，修复不会沿用高档位。
+describe("Antigravity Guided Review", () => {
   for (const repair of [undefined, { payload: '{"sections": [' }]) {
-    it(repair ? "for a repair" : "for a guide", async () => {
+    it(repair ? "repairs malformed output at low effort" : "turns ACP output into guide sections", async () => {
       const session = createGuideSession();
-      await expect(session.buildCommand({
+      const built = await session.buildCommand({
         cwd: "/tmp",
         patch: "diff --git a/small.ts b/small.ts\n+const line = 1;\n",
         diffType: "uncommitted" as DiffType,
-        config: { engine: "antigravity" },
-        ...(repair && { repair }),
-      })).rejects.toThrow("code reviews only");
+        config: { engine: "antigravity", model: "gemini-test", thinking: "high" },
+        repair,
+      });
+      expect(built.command).toEqual(["agy", "acp", "--sandbox"]);
+      expect(built.thinking).toBe(repair ? "low" : "high");
+      expect(built.model).toBe("gemini-test");
+      if (repair) {
+        expect(built.stdinPrompt).toContain(repair.payload);
+        return;
+      }
+      const nonce = extractMarkerNonce(built.stdinPrompt!);
+      const guide = guideJson([{ title: "Constant", overview: "Add line", diffs: [{ file: "small.ts", summary: "Define line" }] }]);
+      const stdout = JSON.stringify({ type: "text", text: `${markerOpen(nonce!)}\n${guide}\n${markerClose(nonce!)}` });
+      await session.onJobComplete({
+        job: { id: "agy-guide", engine: built.engine, prompt: built.prompt },
+        meta: { stdout },
+        changedFiles: ["small.ts"],
+      });
+      expect(session.getGuide("agy-guide")?.sections[0]?.diffs[0]?.file).toBe("small.ts");
     });
   }
 });
