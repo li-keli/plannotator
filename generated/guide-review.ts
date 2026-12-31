@@ -5,7 +5,7 @@ import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { getPlannotatorDataDir } from "./data-dir.ts";
 import { codexAskAiConfigArgs, readCodexConfigTexts } from "./ai/providers/ask-ai-env.ts";
 import { loadConfig, resolveClaudeSandbox, resolveCursorSandbox } from "./config.ts";
-import { claudeJobIsolationArgs, claudeJobToolArgs, findClaudeStructuredOutput, type ClaudeJobCommandOptions } from "./claude-review.ts";
+import { CLAUDE_JOB_SHELL_GUIDANCE, claudeJobIsolationArgs, claudeJobToolArgs, findClaudeStructuredOutput, type ClaudeJobCommandOptions } from "./claude-review.ts";
 import {
   GUIDE_NO_SECTIONS_ERROR,
   GUIDE_REVIEW_PROMPT,
@@ -238,14 +238,13 @@ chapter over dumping it in unplacedFiles.`;
 }
 
 /**
- * Compose a marker engine's guide prompt: the guide methodology (GUIDE_REVIEW_PROMPT,
- * unchanged from the claude/codex paths, plus any reviewer extra instructions
- * via composeGuideMethodology) + the marker output contract (nonce-tagged)
- * + the user message. Mirrors composeMarkerReviewPrompt's shape; guide has no
- * custom-profile concept, so there is no "replace the methodology" branch.
+ * 组合导读指令、带任务标记的输出要求和待审阅内容。
+ *
+ * ACP 任务在输出要求之前说明沙箱允许的命令，避免智能体尝试被拒绝的组合命令。
  */
-export function composeGuideMarkerPrompt(userMessage: string, nonce: string, extraInstructions?: string): string {
-  return composeGuideMethodology(extraInstructions) + "\n\n" + buildGuideMarkerOutputContract(nonce) + "\n\n---\n\n" + userMessage;
+export function composeGuideMarkerPrompt(userMessage: string, nonce: string, extraInstructions?: string, shellGuidance?: string): string {
+  const shell = shellGuidance ? `\n\n## Shell access\n${shellGuidance}` : "";
+  return composeGuideMethodology(extraInstructions) + shell + "\n\n" + buildGuideMarkerOutputContract(nonce) + "\n\n---\n\n" + userMessage;
 }
 
 // ---------------------------------------------------------------------------
@@ -688,6 +687,7 @@ function extractClaudeFailedPayload(stdout: string): string {
   return stdout;
 }
 
+/** 创建独立的导读会话，按任务保存生成结果、待修复内容及启动时的审阅快照。 */
 export function createGuideSession(): GuideSession {
   const guideResults = new Map<string, CodeGuideOutput>();
   const guideReviewed = new Map<string, boolean[]>();
@@ -702,12 +702,9 @@ export function createGuideSession(): GuideSession {
     launchChangedFiles,
     launchReviews,
 
+    /** 按引擎构造导读生成或修复任务；ACP 由任务执行器发送提示，不通过命令行传递。 */
     async buildCommand({ cwd, patch, diffType, options, prMetadata, changedFiles, config, repair }) {
       const engine = (typeof config?.engine === "string" ? config.engine : "claude") as "claude" | "codex" | MarkerEngineId;
-      // An ACP engine (Antigravity) runs code reviews only: a guide job naming
-      // one, sent straight to the API, is refused before anything starts.
-      const acpEngine = MARKER_ENGINES[engine as MarkerEngineId];
-      if (acpEngine?.acp) throw new Error(`${acpEngine.name} runs code reviews only, not Guided Reviews.`);
       const explicitModel = typeof config?.model === "string" && config.model ? config.model : null;
       // "sonnet" is a Claude model, so we must NOT pass it to Codex or the
       // marker engines (Cursor, OpenCode, Pi) when no model is explicitly
@@ -725,8 +722,8 @@ export function createGuideSession(): GuideSession {
         // re-analysis, and should be fast and cheap.
         const markerEngine = MARKER_ENGINES[engine as MarkerEngineId];
         if (markerEngine) {
-          // OMP 的可用档位由模型决定，未必支持 minimal，修复时使用其默认档位。
-          const thinking = engine === "omp" ? undefined : "minimal";
+          // AGY 不接受 minimal，修复用 low；OMP 仍由模型决定默认档位。
+          const thinking = engine === "omp" ? undefined : markerEngine.acp ? "low" : "minimal";
           const nonce = makeMarkerNonce();
           const markerPrompt = composeGuideMarkerRepairPrompt(repair.payload, nonce);
           const { command, stdinPrompt } = buildMarkerCommand(markerEngine, markerPrompt, model || undefined, cwd, { thinking, cursorSandbox: resolveCursorSandbox(loadConfig()) });
@@ -760,7 +757,7 @@ export function createGuideSession(): GuideSession {
         : prMetadata;
       const userMessage = buildGuideUserMessage(patch, diffType, options, promptPRMetadata, changedFiles);
 
-      // Marker engines (Cursor, OpenCode, Pi) — none has a schema flag, so the
+      // Marker engines (including Antigravity) have no schema flag, so the
       // guide contract's marker-delimited JSON block (composeGuideMarkerPrompt)
       // is the only way to get structured output back. Mirrors review.ts's
       // marker branch: per-job nonce embedded in the prompt, recovered from
@@ -770,7 +767,7 @@ export function createGuideSession(): GuideSession {
       if (markerEngine) {
         const thinking = typeof config?.thinking === "string" && config.thinking ? config.thinking : undefined;
         const nonce = makeMarkerNonce();
-        const markerPrompt = composeGuideMarkerPrompt(userMessage, nonce, extraInstructions);
+        const markerPrompt = composeGuideMarkerPrompt(userMessage, nonce, extraInstructions, markerEngine.acp ? CLAUDE_JOB_SHELL_GUIDANCE : undefined);
         const { command, stdinPrompt } = buildMarkerCommand(markerEngine, markerPrompt, model || undefined, cwd, { thinking, cursorSandbox: resolveCursorSandbox(loadConfig()) });
         return { command, ...(stdinPrompt !== undefined && { stdinPrompt }), prompt: markerPrompt, cwd, label: "Guided Review", captureStdout: true, engine: markerEngine.id, model, thinking };
       }

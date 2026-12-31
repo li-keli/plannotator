@@ -23,7 +23,6 @@ export const GUIDE_ENGINE_LABEL = {
   // OMP 使用独立的模型目录和命令，不与 Pi 共用引擎标识。
   omp: 'Oh My Pi',
   copilot: 'Copilot',
-  // A review agent only (never a guide engine); named here with the others.
   antigravity: 'Antigravity',
 } as const;
 
