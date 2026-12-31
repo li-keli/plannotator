@@ -725,7 +725,8 @@ export function createGuideSession(): GuideSession {
         // re-analysis, and should be fast and cheap.
         const markerEngine = MARKER_ENGINES[engine as MarkerEngineId];
         if (markerEngine) {
-          const thinking = "minimal";
+          // OMP 的可用档位由模型决定，未必支持 minimal，修复时使用其默认档位。
+          const thinking = engine === "omp" ? undefined : "minimal";
           const nonce = makeMarkerNonce();
           const markerPrompt = composeGuideMarkerRepairPrompt(repair.payload, nonce);
           const { command, stdinPrompt } = buildMarkerCommand(markerEngine, markerPrompt, model || undefined, cwd, { thinking, cursorSandbox: resolveCursorSandbox(loadConfig()) });

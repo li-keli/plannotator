@@ -19,11 +19,9 @@ import {
 } from "./review-findings.ts";
 
 /**
- * Marker Review Engines — the shared machinery for review CLIs that expose NO
- * schema-validation flag, so their final review output is prose. Cursor (the
- * `cursor-agent` binary, or `agent` when that is Cursor's), OpenCode (`opencode run`), and Pi (`pi --mode json`) are the
- * three. Because they can't be told to emit validated structured output, they
- * are instead told to emit a marker-delimited JSON block, and we extract the
+ * Marker Review Engines — the shared machinery for review CLIs run without
+ * schema validation. Engines including Pi and OMP are prompted to emit a
+ * marker-delimited JSON block in their answer, and we extract the
  * LAST complete block from the reconstructed canonical text.
  *
  * Everything else — the finding model (nullable file/line/end_line, classified
@@ -193,19 +191,25 @@ export function validateMarkerReviewOutput(parsed: unknown): MarkerReviewOutput 
 // MarkerEngine descriptor — the ONLY per-engine surface. Six fields.
 // ---------------------------------------------------------------------------
 
+/** CLI 发现的可选模型，供两种审阅的启动面板使用。 */
 export interface MarkerModel {
+  /** 启动 CLI 时原样传入的模型标识；OMP 使用完整的 provider/model selector。 */
   id: string;
+  /** 供用户区分模型的名称，OMP 同时展示供应商。 */
   label: string;
+  /** 模型声明的推理档位；未提供时不推断可选值。 */
+  thinking?: string[];
 }
 
 /** One parsed stream event, opaque to the shared reducer (each engine reads it). */
 export type MarkerStreamEvent = Record<string, unknown>;
 
 /** Optional per-engine run knobs. Engines ignore fields they have no flag
- *  for — today Pi consumes `thinking` (its unified reasoning level) and
+ *  for — Pi and OMP consume `thinking` and
  *  Cursor consumes `cursorSandbox`. */
 export interface MarkerBuildOptions {
-  /** Pi: `--thinking off|minimal|low|medium|high|xhigh` (Pi's default is
+  /** OMP: use the selected model's advertised level.
+   *  Pi: `--thinking off|minimal|low|medium|high|xhigh` (Pi's default is
    *  medium; xhigh is accepted only by codex-max models — Pi errors clearly
    *  otherwise, surfaced as a failed job). */
   thinking?: string;
@@ -221,7 +225,7 @@ export interface MarkerBuildOptions {
 
 /** Stable ids of the marker engines — the single union every cast/lookup
  *  should use, so adding an engine is one edit here plus a descriptor below. */
-export type MarkerEngineId = "cursor" | "opencode" | "pi" | "copilot" | "antigravity";
+export type MarkerEngineId = "cursor" | "opencode" | "pi" | "omp" | "copilot" | "antigravity";
 
 export interface MarkerEngine {
   /** Stable engine id — also the provider id used by the server. */
@@ -617,8 +621,8 @@ function sanitizeProviderError(message: unknown, fallback: string): string {
   return redacted.slice(0, MAX_PROVIDER_ERROR_CHARS - 1).trimEnd() + "…";
 }
 
-/** Read Pi's final assistant-message outcome contract without trusting it. */
-function piAssistantError(message: unknown): string | null | undefined {
+/** 从 Pi 或 OMP 的助手消息中提取脱敏错误；缺少诊断时用实际引擎名提示。 */
+function piAssistantError(message: unknown, engine = "Pi"): string | null | undefined {
   if (!message || typeof message !== "object") return undefined;
   if (Reflect.get(message, "role") !== "assistant") return undefined;
 
@@ -629,7 +633,7 @@ function piAssistantError(message: unknown): string | null | undefined {
       : undefined;
   }
 
-  const fallback = stopReason === "aborted" ? "Pi request aborted" : "Pi request failed";
+  const fallback = stopReason === "aborted" ? `${engine} request aborted` : `${engine} request failed`;
   return sanitizeProviderError(Reflect.get(message, "errorMessage"), fallback);
 }
 
@@ -808,6 +812,53 @@ function piBuildArgv(prompt: string, model?: string, cwd?: string, opts?: Marker
 function piPromptOnStdin(argv: string[]): { command: string[]; stdin: string } | null {
   if (argv.length < 2 || argv[argv.length - 2] !== "-p") return null;
   return { command: argv.slice(0, -1), stdin: argv[argv.length - 1]! };
+}
+
+/** 从 OMP 的聊天模型目录读取完整选择器和各模型独立的推理档位。 */
+function ompParseModels(stdout: string): MarkerModel[] {
+  let catalog;
+  try {
+    catalog = JSON.parse(stdout);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(catalog?.models)) return [];
+
+  const models: MarkerModel[] = [];
+  for (const row of catalog.models) {
+    // 同一模型可能由多个供应商提供，且模型名本身可含斜杠，不能从短 id 重建 selector。
+    const { selector, name, provider, thinking } = row ?? {};
+    if (typeof selector !== "string" || typeof provider !== "string" || !provider ||
+        !selector.startsWith(`${provider}/`) || selector.length === provider.length + 1) continue;
+    const model: MarkerModel = {
+      id: selector,
+      label: typeof name === "string" && name ? `${name} (${provider})` : selector,
+    };
+    if (Array.isArray(thinking)) {
+      model.thinking = thinking.filter((level): level is string => typeof level === "string" && level.length > 0);
+    }
+    models.push(model);
+  }
+  return models;
+}
+
+/** 构造独立、临时的 OMP 审阅命令；工作目录由启动进程指定。 */
+function ompBuildArgv(prompt: string, model?: string, _cwd?: string, opts?: MarkerBuildOptions): string[] {
+  return [
+    "omp", "--mode", "json", "--no-session",
+    // --no-tools 关闭扩展和默认工具，只保留查代码与执行 git diff 等命令所需的内置工具。
+    "--no-tools", "--tools", "read,grep,glob,bash", "--no-skills",
+    ...(model?.trim() && model !== "auto" ? ["--model", model] : []),
+    ...(opts?.thinking ? ["--thinking", opts.thinking] : []),
+    "-p", prompt,
+  ];
+}
+
+/** 读取 OMP 最终助手文本，避免把自动重试前已作废的回答当成审阅结果。 */
+function ompExtractText(event: MarkerStreamEvent): string | null {
+  if (event.type !== "message_end") return null;
+  const reason = (event.message as { stopReason?: unknown } | undefined)?.stopReason;
+  return reason === "error" || reason === "aborted" ? null : piExtractText(event);
 }
 
 // ---------------------------------------------------------------------------
@@ -1012,7 +1063,7 @@ export function copilotPromptOnStdin(
 }
 
 // ---------------------------------------------------------------------------
-// The four descriptors + registry.
+// Engine descriptors + registry.
 // ---------------------------------------------------------------------------
 
 const CURSOR_ENGINE: MarkerEngine = {
@@ -1051,6 +1102,22 @@ const PI_ENGINE: MarkerEngine = {
   extractError: piExtractError,
   modelsArgv: ["--list-models"],
   parseModels: piParseModels,
+  formatLogEvent: piFormatLogEvent,
+  promptOnStdin: piPromptOnStdin,
+};
+
+/** OMP 独立发现模型和启动审阅；其 JSON 消息、工具日志及 -p 管道输入与 Pi 兼容。 */
+const OMP_ENGINE: MarkerEngine = {
+  id: "omp",
+  name: "OMP",
+  binary: "omp",
+  author: "OMP",
+  buildArgv: ompBuildArgv,
+  extractText: ompExtractText,
+  // OMP 在 message_end 给出完整结果，重试成功时清除上一轮的错误。
+  extractError: (event) => event.type === "message_end" ? piAssistantError(event.message, "OMP") : undefined,
+  modelsArgv: ["models", "--json", "--kind", "chat", "--no-extensions"],
+  parseModels: ompParseModels,
   formatLogEvent: piFormatLogEvent,
   promptOnStdin: piPromptOnStdin,
 };
@@ -1166,6 +1233,7 @@ export const MARKER_ENGINES: Record<MarkerEngineId, MarkerEngine> = {
   cursor: CURSOR_ENGINE,
   opencode: OPENCODE_ENGINE,
   pi: PI_ENGINE,
+  omp: OMP_ENGINE,
   copilot: COPILOT_ENGINE,
   antigravity: ANTIGRAVITY_ENGINE,
 };
