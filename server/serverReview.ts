@@ -120,6 +120,7 @@ import {
 	type RepoFilesUnavailable,
 } from "../generated/repo-files.ts";
 import { createReviewRepoWatch } from "./review-repo-watch.ts";
+import { handleReviewBlameRequest } from "../generated/review-blame.ts";
 import {
 	REVIEW_IMAGE_ENDPOINT,
 	REVIEW_IMAGE_READ_CONCURRENCY,
@@ -354,7 +355,7 @@ export interface ReviewServerResult {
 	hostControl: HostControl;
 }
 
-/** 启动评审服务，将打开页面时的宿主模型交给审阅任务选择器。 */
+/** 启动评审服务，提供差异和旧行历史查询，将打开页面时的宿主模型交给审阅任务选择器。 */
 export async function startReviewServer(options: {
 	/** OMP 当前模型的 provider/id；未选模型时为空，非 OMP 宿主不传。 */
 	ompCurrentModel?: string;
@@ -3801,6 +3802,16 @@ export async function startReviewServer(options: {
 				loadListing: loadRepoListing,
 				read: readListedRepoFile,
 				readWorkingTree: readRepoWorkingTreeFile,
+			});
+			json(res, result.body, result.status);
+		} else if (url.pathname === "/api/review-blame" && req.method === "GET") {
+			// 历史标注与 Bun 共用补丁校验、旧版本选择和作者识别逻辑。
+			const result = await handleReviewBlameRequest({
+				params: url.searchParams, patch: currentPatch, snapshotId: currentSnapshotId,
+				git: reviewRuntime, platform: prCommandRuntime, staticPatch: isStaticPatchMode,
+				context: options.gitContext, repo: repoInfo, workspace, diffType: currentDiffType as DiffType,
+				base: resolveReviewBase(url.searchParams.get("base") ?? currentBase),
+				pr: prMeta, scope: currentPRDiffScope, prCwd: isPRMode ? resolvePRLocalCwd() : undefined,
 			});
 			json(res, result.body, result.status);
 		} else if (url.pathname === "/api/file-content" && req.method === "GET") {

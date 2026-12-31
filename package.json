@@ -84,5 +84,5 @@
     "@earendil-works/pi-coding-agent": ">=0.79.1"
   },
   "//engines": "No engines field on purpose (#902): for a bare or range install npm passes over a release whose engines the running Node misses, so Pi on an older Node silently stayed on an old Plannotator. runtime-tls.ts warns once per start instead. package-engines.test.ts fails if a node engines field comes back.",
-  "ompSourceCommit": "f935fa01a2634455ca4ac34f1fb2c533da8dc671"
+  "ompSourceCommit": "0448c318a391297108045ec196ef1816f8c8ee2d"
 }
