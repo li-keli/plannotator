@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Plannotator Pi extension - interactive plan review with annotations, annotate agent messages, and review code/PRs",
   "author": "backnotprop",
-  "license": "MIT OR Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE.MITNC-1.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/li-keli/plannotator.git"
@@ -84,5 +84,5 @@
     "@earendil-works/pi-coding-agent": ">=0.79.1"
   },
   "//engines": "No engines field on purpose (#902): for a bare or range install npm passes over a release whose engines the running Node misses, so Pi on an older Node silently stayed on an old Plannotator. runtime-tls.ts warns once per start instead. package-engines.test.ts fails if a node engines field comes back.",
-  "ompSourceCommit": "a47134fa0b9b66a623798f3044fb695fbeb6eeff"
+  "ompSourceCommit": "985881836969f040fba658797f21f228e8b8c74f"
 }
