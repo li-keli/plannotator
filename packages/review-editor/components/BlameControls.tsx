@@ -45,12 +45,13 @@ function update({ mode, scope }: BlameSettings): void {
   for (const listener of listeners) listener();
 }
 
-/** 右键审查行号切换历史标注，保留代码、行内操作按钮和其他差异视图的原生菜单。 */
+/** 右键行号或历史栏切换标注，保留代码和行内操作按钮的原生菜单。 */
 function toggleAtLineNumber(event: MouseEvent): void {
   // Pierre 的行号在 Shadow DOM 内；只沿实际命中路径向外寻找已启用的审查宿主。
   const path = event.composedPath();
   const target = path[0];
-  if (!(target instanceof Element) || !target.matches('[data-column-number], [data-line-number-content]')) return;
+  // 展开后原行号位置变成作者标签、合并行的空标签或未标注行的栏内留白。
+  if (!(target instanceof Element) || !target.matches('[data-column-number], [data-line-number-content], [data-blame-label], [data-blame-column]')) return;
   if (!path.some(node => node instanceof Element && node.hasAttribute('data-blame-enabled'))) return;
   event.preventDefault();
   const { mode, scope } = snapshot();
@@ -76,21 +77,24 @@ const MODES = [['off', '关闭', ''], ['compact', '精简', '作者 · 72 px'], 
 const SCOPES = [['changes', '仅变更行'], ['all', '全部历史行']] as const;
 const ITEM = 'flex min-h-7 cursor-default select-none items-center gap-2 rounded-md px-2 text-xs outline-none data-[highlighted]:bg-foreground/8';
 
-/** 在审查顶部工具栏提供历史标注模式和范围，两项可以独立选择。 */
+/** 在审查工具栏和导读文件摘要旁切换历史标注，各入口共享模式和范围。 */
 export const BlameControls: React.FC<{
   /** 由所在工具栏提供与相邻按钮一致的尺寸和交互样式。 */
   className: string;
-}> = ({ className }) => {
+  /** 导读卡片显示文字入口；新增文件可以切换全局偏好，但自身没有旧行。 */
+  guideFile?: 'added' | 'existing';
+}> = ({ className, guideFile }) => {
   const { mode, scope } = useBlameSettings();
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger
         data-blame-controls={mode}
         aria-label="历史标注"
-        title="历史标注（右键行号可快速开关）"
+        title="历史标注（右键行号或历史栏可快速开关）"
         className={`${className} data-popup-open:bg-muted ${mode !== 'off' ? 'bg-primary/10' : ''}`}
       >
         <History className={`h-3.5 w-3.5 ${mode !== 'off' ? 'text-primary' : ''}`} aria-hidden="true" />
+        {guideFile && '历史标注'}
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={4} className="z-50 outline-none">
@@ -114,7 +118,9 @@ export const BlameControls: React.FC<{
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
-            <p className="px-2 py-1 text-xs text-muted-foreground">右键行号可快速开关</p>
+            <p className="px-2 py-1 text-xs text-muted-foreground">
+              {guideFile === 'added' ? '新增文件没有旧行。设置对其他文件同样生效。' : '右键行号或历史栏可快速开关'}
+            </p>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

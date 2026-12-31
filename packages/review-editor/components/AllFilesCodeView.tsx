@@ -4882,10 +4882,9 @@ const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
 
   const reviewState = useReviewStateOptional();
   // 宿主自行提供内容时没有对应的审查服务端；引导章节与普通对比共享同一个快照。
-  const { render: renderBlame, popup: blamePopup } = useBlameGutter(
-    readOnly || fetchFileContent || disableLineNumbers || !contextExpansionAvailable ? undefined : reviewState?.snapshotId,
-    reviewBase,
-  );
+  const blameSnapshot = readOnly || fetchFileContent || disableLineNumbers || !contextExpansionAvailable
+    ? undefined : reviewState?.snapshotId;
+  const { render: renderBlame, popup: blamePopup } = useBlameGutter(blameSnapshot, reviewBase);
   const steadyReviewStateRef = useRef(reviewState);
   if (!reviewStateMatchesIgnoringFocus(steadyReviewStateRef.current, reviewState)) steadyReviewStateRef.current = reviewState;
   const steadyReviewState = steadyReviewStateRef.current;
@@ -4940,6 +4939,8 @@ const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
       className="relative h-full"
       // The hidden trailing row's room, given back (flushFiles): the next file's header meets the last code row.
       style={flushesFiles && trailingUnread ? { marginBottom: -separatorHeight } : undefined}
+      // 普通对比和导读都允许从新增文件切换全局偏好，但不为新增文件查询历史。
+      data-blame-enabled={blameSnapshot ? '' : undefined}
       data-history-owner={editSession.editingItemId ? 'edit-session' : undefined}
       onPointerMove={markdownPreview ? (event) => { pointerRef.current = { x: event.clientX, y: event.clientY }; } : undefined}
       onPointerLeave={markdownPreview ? () => { pointerRef.current = null; } : undefined}

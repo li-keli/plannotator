@@ -9,7 +9,7 @@ let currentSnapshot: string | undefined;
  * 返回当前可见旧行的提交区间，缺失的连续行合并查询。
  *
  * 行号按显示顺序传入。折叠区域不在列表中，不为两个相距很远的改动读取整份历史。
- * 失败只影响当次显示，后续重新打开文件时可以重试。
+ * 同一快照中无历史的行也复用结果，网络或服务异常则允许下次重新查询。
  */
 export async function readBlame(snapshot: string, base: string | undefined, path: string, lines: number[]) {
   if (currentSnapshot !== snapshot) {
@@ -33,6 +33,8 @@ export async function readBlame(snapshot: string, base: string | undefined, path
     while (lines[i + 1] === end + 1 && !reads.has(end + 1)) end = lines[++i];
     const request = fetch(`/api/review-blame?${key}&start=${start}&end=${end}`)
       .then(async (response): Promise<ReviewBlameRange[]> => {
+        // 滚动时多个可见行会重复命中同一区间，避免反复查询没有历史的区间。
+        if (response.status === 404) return [];
         if (!response.ok) throw new Error(`Blame: ${response.status}`);
         return (await response.json()).ranges;
       })

@@ -648,10 +648,9 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
     paused: !!bodyOverride,
   });
 
-  const { render: renderBlame, popup: blamePopup } = useBlameGutter(
-    disableLineNumbers || !contextExpansionAvailable || status === 'added' ? undefined : imageSnapshotId ?? reviewSnapshotId,
-    reviewBase,
-  );
+  // 新增文件也允许右键行号切换偏好，但没有可查询的旧行。
+  const blameSnapshot = disableLineNumbers || !contextExpansionAvailable ? undefined : imageSnapshotId ?? reviewSnapshotId;
+  const { render: renderBlame, popup: blamePopup } = useBlameGutter(status === 'added' ? undefined : blameSnapshot, reviewBase);
   /** 保留语义绘制保护，同时让历史标注跟随单文件的重绘和卸载。 */
   const onDiffRendered = useCallback((node: HTMLElement, instance: object, phase: string) => {
     guardSemantic(node, instance, phase);
@@ -1362,7 +1361,7 @@ export const DiffViewer: React.FC<DiffViewerProps> = ({
                 agentFindingSources={agentFindingSources}
                 explainDisabled={isAILoading}
               />
-              <div ref={diffContentRef} data-diff-content="" hidden={svgShown || hideLfsSource || undefined}>
+              <div ref={diffContentRef} data-diff-content="" data-blame-enabled={blameSnapshot ? '' : undefined} hidden={svgShown || hideLfsSource || undefined}>
                 <div ref={splitSurfaceRef} className="relative min-w-0" style={splitGridStyle}>
                   {isSplitLayout && diffOverflow !== 'wrap' && (
                     <div

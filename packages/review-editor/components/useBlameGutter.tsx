@@ -40,6 +40,8 @@ interface Detail {
   anchor: HTMLElement;
   /** 当前旧行最后一次修改的提交。 */
   commit: ReviewBlameRange;
+  /** 鼠标实际停留的旧行；同一提交的连续行共用元数据但跳转位置不同。 */
+  line: number;
 }
 
 /** 将提交时间按本地日历格式化为固定八位日期。 */
@@ -60,22 +62,16 @@ export function useBlameGutter(snapshot: string | undefined, base: string | unde
   const [detail, setDetail] = useState<Detail | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
-  /** 鼠标跨过行与浮层之间的间隙时保留操作时间。 */
-  const closeSoon = useCallback(() => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setDetail(null), 180);
-  }, []);
+  const card = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const files = mounted.current;
     setDetail(null);
-    if (!snapshot) return;
+    if (!snapshot || mode === 'off') return;
     /** 为单个文件跟踪可见旧行；折叠和异步替换后不复用已失效的行节点。 */
     attach.current = (node, file) => {
       const root = node.shadowRoot;
       if (!root) return;
-      node.dataset.blameEnabled = '';
-      if (mode === 'off') return;
       const style = document.createElement('style');
       style.textContent = styles;
       root.append(style);
@@ -129,9 +125,10 @@ export function useBlameGutter(snapshot: string | undefined, base: string | unde
             row.append(label);
             label.onpointerenter = () => {
               window.clearTimeout(timer.current);
-              timer.current = window.setTimeout(() => setDetail({ anchor: label!, commit }), 200);
+              timer.current = window.setTimeout(() => setDetail({ anchor: label!, commit, line }), 200);
             };
-            label.onpointerleave = closeSoon;
+            // 离开只取消尚未打开的卡片；已打开时由下方的指针区域判断是否关闭。
+            label.onpointerleave = () => window.clearTimeout(timer.current);
             // 历史栏不属于行号拖选区域。
             label.onpointerdown = event => event.stopPropagation();
           }
@@ -209,14 +206,13 @@ export function useBlameGutter(snapshot: string | undefined, base: string | unde
     return () => {
       window.clearTimeout(timer.current);
       attach.current = undefined;
-      for (const [node, file] of files) {
+      for (const file of files.values()) {
         file.dispose?.();
         delete file.dispose;
         delete file.refresh;
-        delete node.dataset.blameEnabled;
       }
     };
-  }, [snapshot, base, mode, scope, closeSoon]);
+  }, [snapshot, base, mode, scope]);
 
   /** 节点被回收或换文件时先释放前一文件，避免迟到的查询标到新文件上。 */
   const render = useCallback((node: HTMLElement, instance: unknown, path: string | undefined) => {
@@ -228,7 +224,6 @@ export function useBlameGutter(snapshot: string | undefined, base: string | unde
     }
     if (previous) {
       previous.dispose?.();
-      delete node.dataset.blameEnabled;
       files.delete(node);
     }
     if (path) {
@@ -241,24 +236,50 @@ export function useBlameGutter(snapshot: string | undefined, base: string | unde
   }, []);
 
   useLayoutEffect(() => {
-    if (!detail) return;
-    const close = () => setDetail(null);
-    document.addEventListener('scroll', close, true);
-    return () => document.removeEventListener('scroll', close, true);
+    const popup = card.current;
+    if (!detail || !popup) return;
+    const anchor = detail.anchor.getBoundingClientRect();
+    let closing: number | undefined;
+    /** 行号比卡片窄，斜向链接移动时可能先穿过代码区；在两者之间不计时关闭。 */
+    const track = (event: PointerEvent) => {
+      const box = popup.getBoundingClientRect();
+      const inside = event.clientX >= Math.min(anchor.left, box.left) && event.clientX <= Math.max(anchor.right, box.right)
+        && event.clientY >= Math.min(anchor.top, box.top) && event.clientY <= Math.max(anchor.bottom, box.bottom);
+      if (inside) {
+        window.clearTimeout(closing);
+        closing = undefined;
+      } else if (closing === undefined) {
+        closing = window.setTimeout(() => setDetail(null), 180);
+      }
+    };
+    /** 仅在锚点滚离原位置时收起，忽略其他窗格和卡片内部的滚动。 */
+    const checkPosition = () => {
+      const current = detail.anchor.getBoundingClientRect();
+      if (current.top !== anchor.top || current.left !== anchor.left) setDetail(null);
+    };
+    document.addEventListener('pointermove', track, true);
+    document.addEventListener('scroll', checkPosition, true);
+    return () => {
+      window.clearTimeout(closing);
+      document.removeEventListener('pointermove', track, true);
+      document.removeEventListener('scroll', checkPosition, true);
+    };
   }, [detail]);
   const rect = detail?.anchor.getBoundingClientRect();
   const commit = detail?.commit;
   const years = commit ? Math.floor((Date.now() - commit.time) / (365.25 * 86400000)) : 0;
   const popup = rect && commit && detail.anchor.isConnected ? createPortal(
-    <div className="fixed z-[100] w-80 max-w-[95vw] rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg break-words"
-      style={{ left: Math.max(4, Math.min(rect.left, window.innerWidth - 328)), ...(rect.bottom + 170 < window.innerHeight ? { top: rect.bottom } : { bottom: window.innerHeight - rect.top }) }}
-      onPointerEnter={() => window.clearTimeout(timer.current)} onPointerLeave={closeSoon}>
+    <div ref={card} className="fixed z-[100] w-80 max-w-[95vw] rounded-lg border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg break-words"
+      style={{ left: Math.max(4, Math.min(rect.left, window.innerWidth - 328)), ...(rect.bottom + 170 < window.innerHeight ? { top: rect.bottom } : { bottom: window.innerHeight - rect.top }) }}>
       <strong>{commit.author}{commit.mine && '（我）'}</strong>
       <div className="mt-1 text-muted-foreground">{new Date(commit.time).toLocaleString('zh-CN')}{years > 0 && ` · 约 ${years} 年前`}</div>
       <p className="my-2 line-clamp-3">{commit.summary}</p>
       <div className="flex items-center justify-between">
         <CopyButton variant="inline" text={commit.sha} label={commit.sha.slice(0, 8)} />
-        {commit.url && <a href={commit.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">在 {commit.url.includes('/-/commit/') ? 'GitLab' : 'GitHub'} 查看</a>}
+        {commit.fileUrl && <a href={`${commit.fileUrl}#L${(commit.sourceStart ?? commit.start) + detail.line - commit.start}`}
+          target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+          在 {commit.fileUrl.includes('/-/blob/') ? 'GitLab' : 'GitHub'} 查看
+        </a>}
       </div>
     </div>, document.body,
   ) : null;

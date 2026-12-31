@@ -182,15 +182,17 @@ describe("code review with color forced on in the user's git config (#1661)", ()
       patch: diff.patch, snapshotId: () => "current", git: gitRuntime,
       context: await getBunVcsContext(repo, "git"), staticPatch: false,
       diffType: "unstaged", base: "main", scope: "layer",
+      repo: { host: "altssh.gitlab.com", display: "group/repo" },
       platform: {
         /** 暂存区的行只能由本地仓库定位，不能查询托管平台。 */
         async runCommand() { throw new Error("本地历史不应访问平台"); },
       },
     });
     expect(result.body).toMatchObject({ ranges: [
-      { start: 2, end: 2, summary: "init" },
-      { start: 3, end: 3, summary: "feat: change a" },
-      { start: 4, end: 4, summary: "init" },
+      { start: 2, end: 2, sourceStart: 1, summary: "init" },
+      { start: 3, end: 3, sourceStart: 2, summary: "feat: change a",
+        fileUrl: `https://gitlab.com/group/repo/-/blob/${run("git", repo, ["rev-parse", "HEAD^"]).trim()}/a.txt` },
+      { start: 4, end: 4, sourceStart: 3, summary: "init" },
     ] });
   });
 
@@ -232,7 +234,7 @@ describe("code review with color forced on in the user's git config (#1661)", ()
     const result = await lookup("range");
     expect(result.body).toMatchObject({ ranges: [
       { start: 7, end: 7, sha, time: Date.UTC(2026, 0, 1), mine: false },
-      { start: 8, end: 8, sha: "d".repeat(40) },
+      { start: 8, end: 8, sha: "d".repeat(40), fileUrl: `https://gitlab.example.org/group/repo/-/blob/${sha}/src/old.ts` },
     ] });
     expect(JSON.stringify(result.body)).not.toMatch(/private source|other@example.invalid/);
     expect((await lookup("whole")).body).toEqual(result.body);

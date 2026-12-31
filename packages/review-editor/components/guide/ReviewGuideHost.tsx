@@ -3,6 +3,7 @@ import { GuideAwayContext, holdGuideSearch, type GuideSearchHold } from './guide
 import { GuideHostProvider, type GuideDiffRendererContext, type GuideGlobalComments, type GuideHostValue } from '@plannotator/guide-viewer/host';
 import { useReviewState } from '../../dock/ReviewStateContext';
 import { AllFilesCodeView, type AllFilesCodeViewProps } from '../AllFilesCodeView';
+import { BlameControls } from '../BlameControls';
 import { storage } from '@plannotator/ui/utils/storage';
 import { chapterDiagramRenderer, overviewDiagramRenderer } from './overviewDiagram';
 
@@ -37,6 +38,7 @@ const GuideDiffRenderer: React.FC<AllFilesCodeViewProps> = (props) => {
   return <AllFilesCodeView {...props} isActive={!away && props.isActive !== false} />;
 };
 
+/** 将审阅状态接入导读，让每张文件卡都能直接切换与顶部工具栏同步的历史标注。 */
 export const ReviewGuideHost: React.FC<{
   children: React.ReactNode;
   globalComments?: GuideGlobalComments;
@@ -73,6 +75,7 @@ export const ReviewGuideHost: React.FC<{
       pendingSelection: focused ? state.pendingSelection : null,
       reviewBase: state.reviewBase,
       reviewSnapshotId: state.feedbackDiffContext?.snapshotId,
+      contextExpansionAvailable: state.contextExpansionAvailable,
       onLineSelection: state.onLineSelection,
       onAddAnnotationForFile: state.onAddAnnotationForFile,
       onEditAnnotation: state.onEditAnnotation,
@@ -115,6 +118,13 @@ export const ReviewGuideHost: React.FC<{
       files: state.files,
       DiffRenderer: GuideDiffRenderer,
       getDiffRendererProps,
+      // 文件卡随章节滚动，操作入口不依赖页面顶栏是否仍在视野内。
+      renderFileActions: file => (
+        <BlameControls
+          guideFile={file.status === 'added' ? 'added' : 'existing'}
+          className="inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+        />
+      ),
       revealFile: state.guideRevealFile,
       onRevealFile: state.onGuideRevealFile,
       activeSearchMatch: guideMatch,
